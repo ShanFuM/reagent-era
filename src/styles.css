@@ -1719,6 +1719,23 @@ button:disabled {
   letter-spacing: 1px;
 }
 
+.rotate-skip {
+  margin-top: 18px;
+  padding: 9px 18px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.rotate-skip:hover {
+  color: var(--lime);
+  border-color: rgba(194, 240, 74, 0.5);
+}
+
 /* ---------- 动画 ---------- */
 @keyframes float {
   0%,
