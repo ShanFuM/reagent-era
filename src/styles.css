@@ -1692,48 +1692,41 @@ button:disabled {
   justify-content: center;
 }
 
-/* ---------- 横屏提示 ---------- */
-.rotate-hint {
+/* ---------- 竖屏提示（不拦截操作） ---------- */
+.rotate-tip {
   position: fixed;
-  inset: 0;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 99;
-  background: #05080c;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  font-size: 18px;
-  letter-spacing: 2px;
-}
-
-.rotate-icon {
-  font-size: 52px;
-  color: var(--lime);
-  animation: spin 2.4s linear infinite;
-}
-
-.rotate-sub {
-  font-size: 12px;
-  color: var(--dim-2);
+  gap: 7px;
+  padding: 8px 16px;
+  font-size: 13px;
   letter-spacing: 1px;
-}
-
-.rotate-skip {
-  margin-top: 18px;
-  padding: 9px 18px;
-  font-size: 12px;
-  letter-spacing: 1px;
-  color: var(--dim);
-  background: transparent;
-  border: 1px solid var(--line-2);
+  color: #d8e6a0;
+  background: rgba(10, 16, 22, 0.86);
+  border: 1px solid rgba(194, 240, 74, 0.35);
   border-radius: 999px;
-  cursor: pointer;
+  pointer-events: none;
+  animation: tip-in 0.35s ease both;
 }
 
-.rotate-skip:hover {
+.rotate-tip-icon {
+  font-size: 15px;
   color: var(--lime);
-  border-color: rgba(194, 240, 74, 0.5);
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* ---------- 动画 ---------- */

@@ -21,12 +21,17 @@ function deviceIsPortrait(): boolean {
  * 尺寸取自「容器自身」而不是 window：预览面板 / iframe / 浏览器缩放
  * 都会让 window.innerWidth 和真正能看见的区域不一致，按 window 算会整体偏出屏幕。
  * 这里同时取 visualViewport 与元素尺寸的最小值，保证画布一定落在可视区域内。
+ *
+ * 手机竖屏时不缩成中间一条，而是把整块画布旋转 90° 铺满屏幕 —— 玩家看到的是
+ * 横着的界面，自然会去把手机转过来。
  */
 export default function Stage({ children }: { children: React.ReactNode }) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
-  const [portrait, setPortrait] = useState(false);
-  const [skipHint, setSkipHint] = useState(false);
+  const [rotated, setRotated] = useState(false);
+  const [showTip, setShowTip] = useState(false);
+  const tipTimer = useRef<number | null>(null);
+  const wasRotated = useRef(false);
 
   useEffect(() => {
     const el = outerRef.current;
@@ -45,13 +50,20 @@ export default function Stage({ children }: { children: React.ReactNode }) {
       );
       const w = Math.min(...widths);
       const h = Math.min(...heights);
-      setScale(Math.min(w / BASE_W, h / BASE_H));
 
-      // 只有「设备竖着 + 屏幕窄 + 视口本身不是横的」才提示旋转。
-      // 之前只看宽高比，微信等 webview 旋转后仍按竖屏报尺寸，导致提示永远不消失。
       const narrow = Math.min(w, h) < 820;
       const clearlyLandscape = w > h * 1.05;
-      setPortrait(narrow && !clearlyLandscape && deviceIsPortrait());
+      // 竖着拿、屏幕窄、视口本身不是横的 → 旋转铺满
+      const portrait = narrow && !clearlyLandscape && deviceIsPortrait();
+
+      if (portrait) {
+        // 旋转后「宽」对应屏幕高度、「高」对应屏幕宽度
+        setScale(Math.min(h / BASE_W, w / BASE_H));
+        setRotated(true);
+      } else {
+        setScale(Math.min(w / BASE_W, h / BASE_H));
+        setRotated(false);
+      }
     };
 
     measure();
@@ -95,21 +107,40 @@ export default function Stage({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // 第一次进入竖屏时给一条短提示，几秒后自动消失，不挡操作
+  useEffect(() => {
+    if (rotated && !wasRotated.current) {
+      wasRotated.current = true;
+      setShowTip(true);
+      if (tipTimer.current) window.clearTimeout(tipTimer.current);
+      tipTimer.current = window.setTimeout(() => setShowTip(false), 6000);
+    }
+    if (!rotated) {
+      wasRotated.current = false;
+      setShowTip(false);
+    }
+  }, [rotated]);
+
+  useEffect(() => {
+    return () => {
+      if (tipTimer.current) window.clearTimeout(tipTimer.current);
+    };
+  }, []);
+
   return (
     <div className="stage-outer" ref={outerRef}>
-      {portrait && !skipHint && (
-        <div className="rotate-hint">
-          <div className="rotate-icon">⟳</div>
-          <div>请把手机横过来</div>
-          <div className="rotate-sub">试剂纪元 需要横屏才能展开战场</div>
-          <button className="rotate-skip" onClick={() => setSkipHint(true)}>
-            仍然进入（画面会比较小）
-          </button>
-        </div>
-      )}
-      <div className="stage" style={{ transform: `scale(${scale})` }}>
+      <div
+        className="stage"
+        style={{ transform: rotated ? `rotate(90deg) scale(${scale})` : `scale(${scale})` }}
+      >
         {children}
       </div>
+      {rotated && showTip && (
+        <div className="rotate-tip">
+          <span className="rotate-tip-icon">↻</span>
+          横过来玩更舒服
+        </div>
+      )}
     </div>
   );
 }
