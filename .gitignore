@@ -8,3 +8,7 @@ dist-single/
 .vite/
 *.zip
 install.log
+
+# Python
+__pycache__/
+*.pyc
