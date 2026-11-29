@@ -15,6 +15,8 @@
     "check:ui": "vite build --ssr scripts/smoke.tsx --outDir .check/ui --emptyOutDir && node .check/ui/smoke.js",
     "check:sim": "vite build --ssr scripts/sim.ts --outDir .check/sim --emptyOutDir && node .check/sim/sim.js",
     "check": "pnpm check:data && pnpm check:types && pnpm check:chem && pnpm check:ui",
+    "deploy": "wrangler pages deploy dist --project-name=reagent-era --branch=main --commit-dirty=true",
+    "ship": "pnpm build && pnpm build:single && pnpm deploy",
     "test": "node scripts/formula.test.mjs"
   },
   "dependencies": {
@@ -25,8 +27,10 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "puppeteer-core": "^25.19.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",
-    "vite-plugin-singlefile": "^2.0.3"
+    "vite-plugin-singlefile": "^2.0.3",
+    "wrangler": "^4.169.0"
   }
 }

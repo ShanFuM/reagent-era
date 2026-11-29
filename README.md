@@ -1,4 +1,4 @@
-﻿# 试剂纪元 · Reagent Era
+# 试剂纪元 · Reagent Era
 
 [![check](https://github.com/ShanFuM/reagent-era/actions/workflows/ci.yml/badge.svg)](https://github.com/ShanFuM/reagent-era/actions/workflows/ci.yml)
 
@@ -84,6 +84,8 @@ AGENTS.md        给「两个人的 AI」看的项目宪法
 
 ## 部署
 
+**线上地址：https://reagent-era.pages.dev**（Cloudflare Pages，项目名 `reagent-era`）
+
 三种产物都来自同一份代码：
 
 | 目标 | 命令 | 产物 |
@@ -92,11 +94,33 @@ AGENTS.md        给「两个人的 AI」看的项目宪法
 | 离线单文件 | `pnpm build:single` | `dist-single/index.html`，双击即玩 |
 | 桌面 exe | 暂不做 | — |
 
+更新线上版本：
+
+```bash
+pnpm ship     # build + build:single + 部署到 Cloudflare Pages
+```
+
+> 部署需要 Cloudflare 登录态（`wrangler login`），凭证存在本机 `~/.wrangler`。
+> 首次部署若报网络超时，重跑一次即可。
+
 静态托管选型（国内访问 + 备案成本已在 `docs/GDD.md` 讨论过）：
 
-- **Cloudflare Pages**：连 GitHub，push 自动部署，自带 HTTPS，5 分钟上线；国内访问一般
+- **Cloudflare Pages**：已采用。连 GitHub，push 自动部署，自带 HTTPS；国内访问一般
 - **阿里云 OSS 香港节点 + 自有域名**：无需备案，国内速度更好，约 10 元/月
 - **阿里云大陆节点**：必须 ICP 备案，2–4 周，赶不上 12-01
+
+## 参赛材料
+
+`submit/` 目录按赛事要求组织：
+
+| 文件 | 对应要求 |
+|---|---|
+| `作品说明.docx` | 作品策划案 / 作品说明（必交） |
+| `运行与玩法说明.txt` | 运行与玩法说明（必交） |
+| `展示图片/` | 展示图片 6 张 + 图片说明（必交） |
+| `运行包/试剂纪元.html` | 可离线运行的本地版 |
+
+教学设计的提交版本见 `docs/教学设计.md`。
 
 ## 现状
 
