@@ -1,8 +1,11 @@
-#!/usr/bin/env python3
-"""把 docs 下的 Markdown 转成排版好的 docx（只支持本文档用到的那部分语法）。
+"""把 Markdown 生成为排版好的 Word 文档（.docx）。
+
+为了能人工编辑后再转 PDF，这里刻意使用 Word 的**内置样式**
+（标题 1/2/3、Quote、List Bullet），而不是手工加粗的普通段落——
+这样 Word 的导航窗格能用，下游的 docx2pdf 也能按样式还原层级。
 
 用法：
-    python scripts/md2docx.py docs/teach-design.md docs/试剂纪元-教学设计.docx
+    python scripts/md2docx.py docs/作品说明.md submit/策划案/作品说明.docx
 """
 
 import re
@@ -15,31 +18,45 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-CN_FONT = "微软雅黑"
-BODY_PT = 11
-ACCENT = RGBColor(0x1F, 0x4E, 0x79)
+FONT = "微软雅黑"
+BODY_PT = 10.5
+ACCENT = RGBColor(0x12, 0x32, 0x5C)
+ACCENT_2 = RGBColor(0x1F, 0x4E, 0x79)
+
+
+def set_style_font(style, name, size, bold=False, color=None):
+    style.font.name = name
+    style.font.size = Pt(size)
+    style.font.bold = bold
+    if color is not None:
+        style.font.color.rgb = color
+    rpr = style.element.get_or_add_rPr()
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = rpr.makeelement(qn("w:rFonts"), {})
+        rpr.append(rfonts)
+    for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(attr), name)
 
 
 def style_run(run, size=BODY_PT, bold=False, color=None):
-    run.font.name = CN_FONT
+    run.font.name = FONT
     run.font.size = Pt(size)
     run.font.bold = bold
     if color is not None:
         run.font.color.rgb = color
     rpr = run._element.get_or_add_rPr()
-    fonts = rpr.find(qn("w:rFonts"))
-    if fonts is None:
-        fonts = rpr.makeelement(qn("w:rFonts"), {})
-        rpr.append(fonts)
-    fonts.set(qn("w:eastAsia"), CN_FONT)
-    fonts.set(qn("w:ascii"), CN_FONT)
-    fonts.set(qn("w:hAnsi"), CN_FONT)
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = rpr.makeelement(qn("w:rFonts"), {})
+        rpr.append(rfonts)
+    for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(attr), FONT)
 
 
-def add_rich_text(paragraph, text, size=BODY_PT, bold=False, color=None):
-    """处理 **加粗** 和 <br> 换行。"""
-    segments = text.split("<br>")
-    for seg_index, segment in enumerate(segments):
+def add_rich_text(paragraph, text, size=BODY_PT, color=None):
+    """处理 **加粗** 与 <br>。"""
+    for seg_index, segment in enumerate(text.split("<br>")):
         if seg_index > 0:
             br = paragraph.add_run()
             style_run(br, size=size)
@@ -49,12 +66,10 @@ def add_rich_text(paragraph, text, size=BODY_PT, bold=False, color=None):
                 continue
             is_bold = chunk.startswith("**") and chunk.endswith("**")
             run = paragraph.add_run(chunk[2:-2] if is_bold else chunk)
-            style_run(run, size=size, bold=bold or is_bold, color=color)
+            style_run(run, size=size, bold=is_bold, color=color)
 
 
-def flush_table(doc, rows):
-    if not rows:
-        return
+def add_table(doc, rows):
     header, *body = rows
     table = doc.add_table(rows=1, cols=len(header))
     table.style = "Table Grid"
@@ -62,24 +77,22 @@ def flush_table(doc, rows):
     for i, cell_text in enumerate(header):
         cell = table.rows[0].cells[i]
         cell.text = ""
-        add_rich_text(cell.paragraphs[0], cell_text, size=9.5, bold=True)
+        add_rich_text(cell.paragraphs[0], cell_text, size=9)
+        for run in cell.paragraphs[0].runs:
+            run.font.bold = True
     for row in body:
         cells = table.add_row().cells
         for i, cell_text in enumerate(row[: len(header)]):
             cells[i].text = ""
-            add_rich_text(cells[i].paragraphs[0], cell_text, size=9.5)
+            add_rich_text(cells[i].paragraphs[0], cell_text, size=9)
     doc.add_paragraph()
-
-
-def parse_row(line):
-    parts = [p.strip() for p in line.strip().strip("|").split("|")]
-    return parts
 
 
 def convert(src: Path, dst: Path):
     lines = src.read_text(encoding="utf-8").splitlines()
 
     doc = Document()
+
     section = doc.sections[0]
     section.page_height = Cm(29.7)
     section.page_width = Cm(21.0)
@@ -88,105 +101,85 @@ def convert(src: Path, dst: Path):
     section.left_margin = Cm(2.6)
     section.right_margin = Cm(2.6)
 
-    normal = doc.styles["Normal"]
-    normal.font.name = CN_FONT
-    normal.font.size = Pt(BODY_PT)
-    normal.element.rPr.rFonts.set(qn("w:eastAsia"), CN_FONT)
+    styles = doc.styles
+    set_style_font(styles["Normal"], FONT, BODY_PT)
+    styles["Normal"].paragraph_format.line_spacing = 1.5
+    styles["Normal"].paragraph_format.space_after = Pt(4)
+
+    set_style_font(styles["Title"], FONT, 20, bold=True, color=ACCENT)
+    styles["Title"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    styles["Title"].paragraph_format.space_after = Pt(10)
+
+    set_style_font(styles["Heading 2"], FONT, 14, bold=True, color=ACCENT)
+    styles["Heading 2"].paragraph_format.space_before = Pt(16)
+    styles["Heading 2"].paragraph_format.space_after = Pt(6)
+
+    set_style_font(styles["Heading 3"], FONT, 11.5, bold=True, color=ACCENT_2)
+    styles["Heading 3"].paragraph_format.space_before = Pt(10)
+    styles["Heading 3"].paragraph_format.space_after = Pt(4)
+
+    set_style_font(styles["Quote"], FONT, 9.5)
+    styles["Quote"].font.color.rgb = RGBColor(0x3B, 0x4A, 0x60)
 
     table_rows = []
-    list_mode = None
-
-    def end_list():
-        nonlocal list_mode
-        list_mode = None
 
     for raw in lines:
         line = raw.rstrip()
 
-        # 表格
         if line.startswith("|"):
-            cells = parse_row(line)
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
                 continue
             table_rows.append(cells)
             continue
         if table_rows:
-            flush_table(doc, table_rows)
+            add_table(doc, table_rows)
             table_rows = []
 
         if not line.strip():
-            end_list()
             continue
 
-        # 分隔线
         if re.fullmatch(r"-{3,}", line.strip()):
-            doc.add_paragraph()
             continue
 
-        # 标题
         m = re.match(r"^(#{1,3})\s+(.*)$", line)
         if m:
-            end_list()
             level = len(m.group(1))
-            text = m.group(2).strip()
+            text = re.sub(r"\*\*(.+?)\*\*", r"\1", m.group(2)).strip()
             if level == 1:
-                p = doc.add_paragraph()
-                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                add_rich_text(p, text, size=20, bold=True, color=ACCENT)
-                p.paragraph_format.space_after = Pt(6)
+                doc.add_paragraph(text, style="Title")
             elif level == 2:
-                p = doc.add_paragraph()
-                add_rich_text(p, text, size=14, bold=True, color=ACCENT)
-                p.paragraph_format.space_before = Pt(14)
-                p.paragraph_format.space_after = Pt(6)
+                doc.add_paragraph(text, style="Heading 2")
             else:
-                p = doc.add_paragraph()
-                add_rich_text(p, text, size=12, bold=True)
-                p.paragraph_format.space_before = Pt(10)
-                p.paragraph_format.space_after = Pt(4)
+                doc.add_paragraph(text, style="Heading 3")
             continue
 
-        # 引用
         if line.startswith("> "):
-            end_list()
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.6)
-            add_rich_text(p, line[2:], size=BODY_PT - 0.5)
+            p = doc.add_paragraph(style="Quote")
+            add_rich_text(p, line[2:], size=9.5)
             continue
 
-        # 无序列表（用字面符号，避免依赖模板样式）
         m = re.match(r"^[-*]\s+(.*)$", line)
         if m:
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.75)
-            p.paragraph_format.first_line_indent = Cm(-0.45)
-            p.paragraph_format.space_after = Pt(3)
-            p.paragraph_format.line_spacing = 1.4
-            add_rich_text(p, "• " + m.group(1))
-            list_mode = "ul"
+            p = doc.add_paragraph(style="List Bullet")
+            p.paragraph_format.space_after = Pt(2)
+            add_rich_text(p, m.group(1))
             continue
 
-        # 有序列表（保留原编号，避免 Word 跨列表续号）
         m = re.match(r"^(\d+)\.\s+(.*)$", line)
         if m:
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.75)
             p.paragraph_format.first_line_indent = Cm(-0.45)
-            p.paragraph_format.space_after = Pt(3)
-            p.paragraph_format.line_spacing = 1.4
+            p.paragraph_format.space_after = Pt(2)
             add_rich_text(p, f"{m.group(1)}. {m.group(2)}")
-            list_mode = "ol"
             continue
 
-        # 普通段落（连续行合并）
         p = doc.add_paragraph()
-        p.paragraph_format.line_spacing = 1.5
-        p.paragraph_format.space_after = Pt(6)
         add_rich_text(p, line.strip())
-        end_list()
 
     if table_rows:
-        flush_table(doc, table_rows)
+        add_table(doc, table_rows)
 
     dst.parent.mkdir(parents=True, exist_ok=True)
     doc.save(dst)
