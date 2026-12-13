@@ -1,6 +1,6 @@
-import { REACTIONS, lookupReaction, playableReactions, substance } from './data';
+import { REACTIONS, availableReactionCards, lookupReaction, playableReactions, reactionCardOptions, substance } from './data';
 import type { BossPhase, Level, Reaction, ReactionType } from './data';
-import { checkBalance } from './formula.js';
+import { checkBalance, gcdAll } from './formula.js';
 
 export type Accuracy = 'none' | 'perfect' | 'correct' | 'wrong' | 'skip';
 export type Phase = 'select' | 'balance' | 'resolving' | 'misfire' | 'win' | 'lose';
@@ -19,6 +19,7 @@ export interface TurnResult {
   weak: boolean;
   resist: boolean;
   accuracy: Accuracy;
+  balanceFeedback?: string;
   effects: string[];
   comboBonus: number;
   boosted: boolean;
@@ -58,7 +59,7 @@ export interface BattleState {
   coefficients: number[];
   lastResult: TurnResult | null;
   /** 选错组合时记录的「不反应」信息，界面据此弹提示 */
-  misfire: { names: string[] } | null;
+  misfire: { names: string[]; suggestion: string } | null;
   /** 提示功能：本关剩余次数 */
   hintsLeft: number;
   /** 当前高亮的手牌下标 */
@@ -125,6 +126,7 @@ const TYPE_PROFILE: Record<ReactionType, { base: number; effect: string }> = {
   化合: { base: 1.5, effect: 'none' },
   燃烧: { base: 2.0, effect: 'burn' },
   氧化还原: { base: 1.6, effect: 'burn' },
+  水解: { base: 1.1, effect: 'shield' },
   复分解: { base: 1.1, effect: 'shield' },
 };
 
@@ -202,23 +204,20 @@ function isOffChainStep(s: BattleState, key: string): boolean {
 }
 
 /**
- * 工序推进时自动入手牌的主要产物。
- * 规则：优先取「既不是气体、也不是沉淀」的第一个产物；都不满足时退回第一个产物。
- * 这样 Na[Al(OH)4] 这类不在试剂架上的中间物能自动续上，
- * 而不用在引擎里写死任何物质。
+ * 工序的产物优先取下一步所需的原料，最后一步取手写数据中的首个产物。
  */
-function mainProductOf(reaction: Reaction): string | null {
-  const gas = new Set(reaction.gas ?? []);
-  const precipitate = new Set(reaction.precipitate ?? []);
-  const main = reaction.products.find(([id]) => !gas.has(id) && !precipitate.has(id));
+function chainProductOf(reaction: Reaction, following?: Reaction): string | null {
+  const main = reaction.products.find(([id]) => following?.reactants.some(([input]) => input === id));
   return (main ?? reaction.products[0])?.[0] ?? null;
 }
 
 function addCardToHand(s: BattleState, id: string): BattleState {
-  // 已经有这张就不重复加：工序产物常常本来就是原料（如氧化铝），重复会让玩家困惑
   if (s.hand.includes(id)) return s;
-  // 出招时至少会移除 1 张手牌，所以这里加上 1 张不会突破 HAND_LIMIT
-  return { ...s, hand: [...s.hand, id] };
+  const hand = [...s.hand, id];
+  const inDeck = s.deck.indexOf(id);
+  if (inDeck >= 0) return { ...s, hand, deck: s.deck.filter((_, index) => index !== inDeck) };
+  const inDiscard = s.discard.indexOf(id);
+  return { ...s, hand, discard: s.discard.filter((_, index) => index !== inDiscard) };
 }
 
 /** 阶段 2 的 NH₃ → NO → NO₂ → HNO₃ 这类链条，统一由这里生成节点与状态。 */
@@ -234,7 +233,8 @@ export function chainView(s: BattleState): ChainView | null {
     nodes.push({ id: startId, name: substance(startId).name, status: 'done' });
   }
   steps.forEach((reactionId, index) => {
-    const productId = REACTIONS[reactionId]?.products[0]?.[0];
+    const reaction = REACTIONS[reactionId];
+    const productId = reaction && chainProductOf(reaction, REACTIONS[steps[index + 1]]);
     if (!productId) return;
     const status = index < s.chainStep ? 'done' : index === s.chainStep ? 'current' : 'pending';
     nodes.push({ id: productId, name: substance(productId).name, status });
@@ -291,31 +291,36 @@ function drawCards(s: BattleState, n: number): BattleState {
   return { ...s, hand, deck, discard };
 }
 
-/**
- * 在给定的一组牌里找一组能反应的组合，返回下标。
- * preferWeakness 里列出的反应类型优先（提示更「有用」），同优先级下取张数最少的。
- */
-function findCombo(hand: string[], preferWeakness: ReactionType[] = []): number[] | null {
-  const found: { idx: number[]; weak: boolean }[] = [];
-  const isWeak = (type: ReactionType) => preferWeakness.includes(type);
+/** 找一组可出的牌，先比较方程式使用次数，再比较弱点和张数。 */
+function findCombo(
+  hand: string[],
+  { counts = {}, weakness = [], preferFewest = true }: {
+    counts?: BattleState['reactionCounts'];
+    weakness?: ReactionType[];
+    preferFewest?: boolean;
+  } = {},
+): number[] | null {
+  const found: { idx: number[]; used: number; weak: boolean }[] = [];
+  const add = (idx: number[]) => {
+    const match = lookupReaction(idx.map((i) => hand[i]));
+    if (match) found.push({ idx, used: counts[match.id] ?? 0, weak: weakness.includes(match.reaction.type) });
+  };
 
   for (let i = 0; i < hand.length; i += 1) {
-    const one = lookupReaction([hand[i]]);
-    if (one) found.push({ idx: [i], weak: isWeak(one.reaction.type) });
+    add([i]);
     for (let j = i + 1; j < hand.length; j += 1) {
-      const two = lookupReaction([hand[i], hand[j]]);
-      if (two) found.push({ idx: [i, j], weak: isWeak(two.reaction.type) });
+      add([i, j]);
       for (let k = j + 1; k < hand.length; k += 1) {
-        const three = lookupReaction([hand[i], hand[j], hand[k]]);
-        if (three) found.push({ idx: [i, j, k], weak: isWeak(three.reaction.type) });
+        add([i, j, k]);
       }
     }
   }
 
   if (found.length === 0) return null;
   found.sort((a, b) => {
+    if (a.used !== b.used) return a.used - b.used;
     if (a.weak !== b.weak) return a.weak ? -1 : 1;
-    return a.idx.length - b.idx.length;
+    return preferFewest ? a.idx.length - b.idx.length : b.idx.length - a.idx.length;
   });
   return found[0].idx;
 }
@@ -328,7 +333,7 @@ function ensurePlayable(s: BattleState): BattleState {
   if (handHasMove(s.hand)) return s;
 
   const pool = shuffle([...s.deck, ...s.hand, ...s.discard]);
-  const combo = findCombo(pool);
+  const combo = findCombo(pool, { counts: s.reactionCounts });
   const target = Math.min(s.level.handSize, HAND_LIMIT);
 
   if (!combo) {
@@ -351,14 +356,43 @@ function ensurePlayable(s: BattleState): BattleState {
   );
 }
 
-/** 这一回合发牌要围绕哪条反应：有工序的阶段优先给当前这一步，其余随机取一条可打反应。 */
-function chooseDealReaction(s: BattleState): Reaction | null {
-  const phase = bossPhaseOf(s);
-  const stepId = phase?.required?.[s.chainStep];
-  if (stepId && REACTIONS[stepId]) return REACTIONS[stepId];
-  const list = playableReactions(s.level);
-  if (list.length === 0) return null;
-  return list[Math.floor(Math.random() * list.length)][1];
+/** 工序优先，其次是本关尚未出过的预设反应。最后在牌池里挑使用次数最少的组合。 */
+function chooseDealCards(s: BattleState, available: ReadonlySet<string>): string[] | null {
+  const stepId = requiredSteps(s)[s.chainStep];
+  const step = REACTIONS[stepId];
+  const required = step && availableReactionCards(step, available);
+  if (required) return required;
+
+  const fresh = playableReactions(s.level).flatMap(([id, reaction]) => {
+    if (s.reactionCounts[id]) return [];
+    const cards = availableReactionCards(reaction, available);
+    return cards ? [cards] : [];
+  });
+  if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
+
+  const pool = shuffle([...available]);
+  const combo = findCombo(pool, { counts: s.reactionCounts, weakness: enemyWeaknessOf(s) });
+  return combo && combo.map((i) => pool[i]);
+}
+
+/** 补一张最少新凑出旧方程式的牌。同等情况下优先从牌堆拿。 */
+function chooseFiller(hand: string[], deck: string[], discard: string[], played: string[][][]): string {
+  const pool = [...deck, ...discard];
+  let bestScore = Infinity;
+  const choices: string[] = [];
+  for (const [index, card] of pool.entries()) {
+    const repeats = played.filter((options) => options.some((cards) =>
+      cards.includes(card) && cards.every((id) => id === card || hand.includes(id)),
+    )).length;
+    // 弃牌只在重复反应更少时胜出。
+    const score = repeats * 2 + Number(index >= deck.length);
+    if (score < bestScore) {
+      bestScore = score;
+      choices.length = 0;
+    }
+    if (score === bestScore) choices.push(card);
+  }
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 
 /**
@@ -367,38 +401,30 @@ function chooseDealReaction(s: BattleState): Reaction | null {
  * 牌堆里没有就先翻弃牌堆，保证凑得齐。
  */
 function dealHand(s: BattleState): BattleState {
-  const reaction = chooseDealReaction(s);
-  if (!reaction) return s;
+  const cards = chooseDealCards(s, new Set([...s.deck, ...s.discard]));
+  if (!cards) return s;
 
   let deck = s.deck.slice();
   let discard = s.discard.slice();
   const hand: string[] = [];
 
-  const take = (id?: string) => {
-    let idx = id ? deck.indexOf(id) : -1;
+  const take = (id: string) => {
+    let idx = deck.indexOf(id);
     if (idx < 0) {
-      if (id) {
-        if (discard.length === 0) return;
-        deck = shuffle([...deck, ...discard]);
-        discard = [];
-        idx = deck.indexOf(id);
-        if (idx < 0) return;
-      } else {
-        if (deck.length === 0) {
-          if (discard.length === 0) return;
-          deck = shuffle([...deck, ...discard]);
-          discard = [];
-        }
-        if (deck.length === 0) return;
-        idx = Math.floor(Math.random() * deck.length);
-      }
+      deck = shuffle([...deck, ...discard]);
+      discard = [];
+      idx = deck.indexOf(id);
+      if (idx < 0) return;
     }
     hand.push(deck[idx]);
     deck.splice(idx, 1);
   };
 
-  for (const [id] of reaction.reactants) take(id);
-  for (let i = 0; i < 3; i += 1) take();
+  for (const id of cards) take(id);
+  const played = Object.keys(s.reactionCounts).filter((id) => s.reactionCounts[id] > 0).map(reactionCardOptions);
+  for (let i = 0; i < 3 && deck.length + discard.length > 0; i += 1) {
+    take(chooseFiller(hand, deck, discard, played));
+  }
 
   return { ...s, hand, deck, discard };
 }
@@ -466,10 +492,10 @@ export function toggleCard(s: BattleState, index: number): BattleState {
   const selected = s.selected.includes(index)
     ? s.selected.filter((i) => i !== index)
     : [...s.selected, index];
-  return { ...s, selected, hint: [] };
+  return { ...s, selected };
 }
 
-/** 消耗一次提示机会，高亮一组能反应的手牌（优先命中弱点的组合） */
+/** 消耗一次提示机会，优先提示当前工序或尚未用过的方程式。 */
 export function useHint(s: BattleState): BattleState {
   if (s.phase !== 'select' || s.hintsLeft <= 0) return s;
 
@@ -478,18 +504,19 @@ export function useHint(s: BattleState): BattleState {
   if (stepId) {
     const step = REACTIONS[stepId];
     if (step) {
-      const combo = step.reactants.map(([id]) => s.hand.indexOf(id));
-      if (combo.every((i) => i >= 0)) {
+      const cards = availableReactionCards(step, new Set(s.hand));
+      if (cards) {
+        const combo = cards.map((id) => s.hand.indexOf(id));
         return pushLog(
           { ...s, hintsLeft: s.hintsLeft - 1, hint: combo, selected: [] },
           'info',
-          `提示：按工序，这一步要打「${step.reactants.map(([id]) => substance(id).name).join(' + ')}」（本关还剩 ${s.hintsLeft - 1} 次）。`,
+          `提示：按工序，这一步要打「${cards.map((id) => substance(id).name).join(' + ')}」（本关还剩 ${s.hintsLeft - 1} 次）。`,
         );
       }
     }
   }
 
-  const combo = findCombo(s.hand, s.level.enemy.weakness);
+  const combo = findCombo(s.hand, { counts: s.reactionCounts, weakness: enemyWeaknessOf(s) });
   if (!combo) {
     return pushLog(s, 'warn', '手牌里确实没有能反应的组合了，只能先弃一回合。');
   }
@@ -511,13 +538,26 @@ export function submitSelection(s: BattleState): BattleState {
   const hit = lookupReaction(ids);
   if (!hit) {
     const names = ids.map((id) => substance(id).name);
+    const selected = new Set(ids);
+    const nearby = selected.size === 2 && ids.length === 2
+      ? playableReactions(s.level).find(([, reaction]) =>
+          reaction.reactants.length === 3 && reaction.reactants.filter(([id]) => selected.has(id)).length === 2,
+        )?.[1]
+      : undefined;
+    const missing = nearby?.reactants.find(([id]) => !selected.has(id))?.[0];
+    const combo = findCombo(ids, { preferFewest: false });
+    const suggestion = missing
+      ? `可以再选「${substance(missing).name}」完成这条反应${nearby?.conditionDetail ? `（${nearby.conditionDetail}）` : ''}。`
+      : combo
+        ? `试试只选「${combo.map((index) => names[index]).join(' + ')}」。多余的牌无需选，系数会在配平时填写。`
+        : '核对参与反应的物质和条件。反应物每种只需选一张牌。';
     // 不立刻结算敌方回合：先让界面把「不反应」讲清楚，玩家关掉弹窗再推进
     const next = pushLog(
       s,
       'warn',
-      `「${names.join(' + ')}」之间没有可发生的反应——这一回合被浪费了。`,
+      `「${names.join(' + ')}」没有匹配到本作支持的反应，本回合出招失败。`,
     );
-    return { ...next, selected: [], boost: false, phase: 'misfire', misfire: { names } };
+    return { ...next, selected: [], hint: [], boost: false, phase: 'misfire', misfire: { names, suggestion } };
   }
   const coeffCount = hit.reaction.reactants.length + hit.reaction.products.length;
   if (s.level.requireBalance) {
@@ -579,7 +619,7 @@ export function previewDamage(
 /** 工序推进一步：记录进度，并把主要产物塞进手牌（不写死任何物质）。 */
 function advanceChain(s: BattleState, reaction: Reaction, total: number): BattleState {
   const step = s.chainStep + 1;
-  const productId = mainProductOf(reaction);
+  const productId = chainProductOf(reaction, REACTIONS[requiredSteps(s)[step]]);
   let next: BattleState = { ...s, chainStep: step };
   if (productId) next = addCardToHand(next, productId);
   next = pushLog(
@@ -673,6 +713,7 @@ function settle(
   reaction: Reaction,
   accuracy: Accuracy,
   perfect: boolean,
+  balanceFeedback?: string,
 ): BattleState {
   const boosted = s.boost && s.energy > 0;
   const onChain = isOnChainStep(s, key);
@@ -704,6 +745,7 @@ function settle(
       ...s.stats,
       dealt: s.stats.dealt + damage,
       perfect: s.stats.perfect + (perfect ? 1 : 0),
+      turns: s.stats.turns + 1,
       boostUsed: s.stats.boostUsed + (boosted ? 1 : 0),
     },
     lastResult: {
@@ -713,6 +755,7 @@ function settle(
       weak,
       resist,
       accuracy,
+      balanceFeedback,
       effects: [profile.effect],
       comboBonus,
       boosted,
@@ -729,6 +772,8 @@ function settle(
       ? '完美配平！'
       : accuracy === 'correct'
         ? '配平正确。'
+        : accuracy === 'wrong'
+          ? '配平有误。'
         : accuracy === 'skip'
           ? '跳过了配平。'
           : '';
@@ -742,7 +787,7 @@ function settle(
   if (offChain) {
     const steps = requiredSteps(s);
     const nextStep = REACTIONS[steps[s.chainStep]];
-    const nextName = nextStep?.products[0]?.[0];
+    const nextName = nextStep && chainProductOf(nextStep, REACTIONS[steps[s.chainStep + 1]]);
     next = pushLog(
       next,
       'warn',
@@ -784,46 +829,44 @@ function settle(
       break;
   }
 
-  if (next.enemyHp <= 0) {
-    next = resolveEnemyDefeat(next, '被彻底分解');
-  }
   return next;
 }
 
 export function confirmBalance(s: BattleState, coefficients: number[], perfect: boolean): BattleState {
   if (s.phase !== 'balance' || !s.pending || !s.pendingKey) return s;
-  const ordered = coefficients.map((n) => Math.max(1, Math.round(n)));
-  const left = s.pending.reactants.map(([id], i) => ({ formula: id, n: ordered[i] }));
-  const offset = s.pending.reactants.length;
-  const right = s.pending.products.map(([id], i) => ({
-    formula: id,
-    n: ordered[offset + i],
-  }));
-  const correct = isCorrectBalance(left, right);
+  const feedback = balanceFeedback(s.pending, coefficients);
+  const correct = feedback === undefined;
   return settle(
     s,
     s.pendingKey,
     s.pending,
     correct ? (perfect ? 'perfect' : 'correct') : 'wrong',
     correct && perfect,
+    feedback,
   );
 }
 
-function isCorrectBalance(
-  left: { formula: string; n: number }[],
-  right: { formula: string; n: number }[],
-): boolean {
-  const res = checkBalance(left, right) as { balanced: boolean };
-  if (!res.balanced) return false;
-  const nums = [...left.map((t) => t.n), ...right.map((t) => t.n)];
-  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-  const all = nums.reduce((a, b) => gcd(a, b), 0);
-  return all === 1;
+function balanceFeedback(reaction: Reaction, coefficients: number[]): string | undefined {
+  const offset = reaction.reactants.length;
+  if (
+    coefficients.length !== offset + reaction.products.length ||
+    !Array.from(coefficients).every((n) => Number.isSafeInteger(n) && n > 0)
+  ) {
+    return '请为每个物质填写一个正整数系数。';
+  }
+  const left = reaction.reactants.map(([formula], i) => ({ formula, n: coefficients[i] }));
+  const right = reaction.products.map(([formula], i) => ({ formula, n: coefficients[offset + i] }));
+  const { atomDiff, chargeDiff } = checkBalance(left, right);
+  const elements = Object.keys(atomDiff);
+  if (elements.length > 0) return `重新数一数左右两边的原子：${elements.join('、')} 的数目还不相等。`;
+  if (chargeDiff !== 0) return '等号两边总电荷还不相等。';
+  const divisor = gcdAll(coefficients);
+  if (divisor > 1) return `原子数和电荷已守恒，所有系数再同时除以 ${divisor}，就得到最简整数比。`;
 }
 
-export function skipBalance(s: BattleState): BattleState {
+export function skipBalance(s: BattleState, timedOut = false): BattleState {
   if (s.phase !== 'balance' || !s.pending || !s.pendingKey) return s;
-  return settle(s, s.pendingKey, s.pending, 'skip', false);
+  return settle(s, s.pendingKey, s.pending, 'skip', false, timedOut ? '配平时间已用尽，本次按基础伤害结算。' : undefined);
 }
 
 export function enemyTurn(s: BattleState): BattleState {
@@ -865,6 +908,12 @@ export function endTurn(s: BattleState): BattleState {
   let next = s;
   if (next.phase === 'win' || next.phase === 'lose') return next;
 
+  // 最后一击也先让玩家看完方程式，再判断胜负或切换 Boss 形态。
+  if (next.enemyHp === 0 && next.phase === 'resolving') {
+    next = resolveEnemyDefeat(next, '被彻底分解');
+    if (next.phase === 'win' || next.phaseSwitch) return next;
+  }
+
   if (next.burn > 0) {
     const burnDmg = 6;
     next = {
@@ -899,7 +948,6 @@ export function endTurn(s: BattleState): BattleState {
     hint: [],
     phase: 'select',
     phaseSwitch: false,
-    stats: { ...next.stats, turns: next.stats.turns + 1 },
   };
   if (next.turn > next.maxTurns) {
     next = { ...next, phase: 'lose' };
@@ -916,7 +964,7 @@ export function advance(s: BattleState): BattleState {
 /** 玩家看完「这两种物质不反应」的提示后继续；这一回合照常被浪费 */
 export function resolveMisfire(s: BattleState): BattleState {
   if (s.phase !== 'misfire') return s;
-  return endTurn({ ...s, misfire: null });
+  return endTurn({ ...s, misfire: null, stats: { ...s.stats, turns: s.stats.turns + 1 } });
 }
 
 /** 平衡关的选择题：答对给 1 点能量，答错不给 */

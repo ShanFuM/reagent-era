@@ -1,27 +1,29 @@
-export default function TitleScreen({ onStart }: { onStart: () => void }) {
+import type { ReactNode } from 'react';
+import SoundButton from './SoundButton';
+import { TitlePlayerSprite } from './Sprite';
+
+export default function TitleScreen({ onStart, audioControl }: { onStart: () => void; audioControl?: ReactNode }) {
   return (
     <div className="title-screen">
-      <div className="title-glow" />
+      {audioControl && <div className="title-tools">{audioControl}</div>}
       <div className="title-inner">
-        <div className="title-kicker">2026 波克 AI 游戏创作大赛 · 寓教于游</div>
+        <div className="title-kicker">2026 波克 AI 游戏创作大赛</div>
         <h1 className="title-main">试剂纪元</h1>
-        <div className="title-en">R E A G E N T &nbsp; E R A</div>
-        <div className="title-formulas">
-          <span>Zn + 2HCl → ZnCl₂ + H₂↑</span>
-          <span>2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂↑ + 8H₂O</span>
-          <span>Al(OH)₃ + NaOH → Na[Al(OH)₄]</span>
-        </div>
+        <div className="title-en">REAGENT ERA</div>
         <p className="title-desc">
           你是裂谷里最后一个配方师。
           <br />
-          挑出能反应的那几种试剂，配平，方程式才会真正发生。
+          选取试剂、配平方程式，用化学反应击败对手。
         </p>
-        <button className="btn-primary big" onClick={onStart}>
+        <SoundButton sound="enter" className="btn-primary big" onClick={onStart}>
           开始实验
-        </button>
-        <div className="title-foot">横屏游玩 · 28 关 · 四条年级线 · 150 条方程式</div>
-        <div className="title-team">化出界限　·　邹梓轩 / 张峻搏</div>
+        </SoundButton>
+        <div className="title-formula">2H₂ + O₂ → 2H₂O</div>
       </div>
+      <div className="title-visual">
+        <TitlePlayerSprite />
+      </div>
+      <div className="title-team">化出界限　·　邹梓轩 / 张峻搏</div>
     </div>
   );
 }

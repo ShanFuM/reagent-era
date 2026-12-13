@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   advance,
   applyQuizResult,
@@ -20,10 +21,13 @@ import type { BattleState } from '../engine/battle';
 import { nextLevelInLine, solutionReactions, substance } from '../engine/data';
 import type { GradeLine, Level } from '../engine/data';
 import { formatFormula } from '../engine/formula.js';
-import { equationText } from '../engine/equation';
-import { isMuted, setMuted, sfx } from '../audio/sound';
+import { conditionText, equationText } from '../engine/equation';
+import { playAttackSound, setMusicFocus, sfx } from '../audio/sound';
 import BalancePad from './BalancePad';
+import ReactionConditions from './ReactionConditions';
 import { EnemySprite, PlayerSprite, CardIcon } from './Sprite';
+import { CombatEffect, enemyCombatLook, reactionCombatLook, PLAYER_HIT_EFFECT, SHIELD_EFFECT } from './CombatEffect';
+import SoundButton from './SoundButton';
 
 const KIND_CLASS: Record<string, string> = {
   单质: 'element',
@@ -37,7 +41,9 @@ const KIND_CLASS: Record<string, string> = {
 };
 
 const verdictText = (accuracy: string): string =>
-  accuracy === 'perfect'
+  accuracy === 'none'
+    ? '反应成立'
+    : accuracy === 'perfect'
     ? '完美配平'
     : accuracy === 'correct'
       ? '配平正确'
@@ -46,7 +52,13 @@ const verdictText = (accuracy: string): string =>
         : '跳过了配平';
 
 const verdictClass = (accuracy: string): string =>
-  accuracy === 'perfect' || accuracy === 'correct' ? 'ok' : accuracy === 'wrong' ? 'no' : 'skip';
+  accuracy === 'none' || accuracy === 'perfect' || accuracy === 'correct'
+    ? 'ok'
+    : accuracy === 'wrong' ? 'no' : 'skip';
+
+function cancelMotion(...elements: (Element | null)[]): void {
+  for (const element of elements) element?.getAnimations().forEach((animation) => animation.cancel());
+}
 
 interface Props {
   level: Level;
@@ -55,58 +67,87 @@ interface Props {
   onExit: () => void;
   onCleared: (id: number) => void;
   onNext: (id: number) => void;
+  audioControl?: ReactNode;
 }
 
-export default function BattleScreen({ level, line, onExit, onCleared, onNext }: Props) {
+export default function BattleScreen({ level, line, onExit, onCleared, onNext, audioControl }: Props) {
   const [state, setState] = useState<BattleState>(() => createBattle(level));
   const [hintOpen, setHintOpen] = useState(false);
-  const [cast, setCast] = useState<{ id: number; cards: string[] } | null>(null);
-  const prevTaken = useRef(state.stats.taken);
-  const [hurt, setHurt] = useState(false);
+  const previousBattle = useRef(state);
+  const playerMotion = useRef<HTMLDivElement>(null);
+  const enemyMotion = useRef<HTMLDivElement>(null);
+  const enemyCounterEffect = useRef<SVGSVGElement>(null);
+  const playerHitEffect = useRef<SVGSVGElement>(null);
+  const playerShieldEffect = useRef<SVGSVGElement>(null);
   const [chainTip, setChainTip] = useState(false);
   const tipShown = useRef(false);
-  const prevHandLen = useRef(state.hand.length);
   const [dealing, setDealing] = useState(true);
-  /** 配平结束后弹出「正确方程式」，由玩家自己关闭才继续 */
-  const [solutionOpen, setSolutionOpen] = useState(false);
   /** 平衡关：方程卡之后追加一道「平衡向哪移动」的选择题 */
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizPicked, setQuizPicked] = useState<number | null>(null);
-  const [soundOff, setSoundOff] = useState(isMuted());
-  const [damagePop, setDamagePop] = useState<{ id: number; value: number; weak: boolean } | null>(null);
+  const balancing = state.phase === 'balance';
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDealing(false), 820);
+    if (!balancing) return;
+    setMusicFocus(true);
+    sfx('cast');
+    return () => setMusicFocus(false);
+  }, [balancing]);
+
+  useEffect(() => {
+    setDealing(true);
+    if (state.turn > 1) sfx('deal', 0.16);
+    const timer = window.setTimeout(() => setDealing(false), 500);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [state.turn]);
 
   useEffect(() => {
-    if (state.hand.length > prevHandLen.current) {
-      setDealing(true);
-      const timer = window.setTimeout(() => setDealing(false), 860);
-      prevHandLen.current = state.hand.length;
-      return () => window.clearTimeout(timer);
+    const previous = previousBattle.current;
+    previousBattle.current = state;
+    const hitPlayer = state.stats.taken > previous.stats.taken;
+    // 护盾全挡也会看到反击。切换 Boss 阶段时清空护盾不属于反击。
+    const shieldBlocked = state.shield < previous.shield && state.bossIndex === previous.bossIndex;
+    if ((!hitPlayer && !shieldBlocked) || state.logSeq < previous.logSeq) return;
+    playAttackSound(enemyCombatLook(state.level.id, previous.bossIndex), true);
+    sfx(hitPlayer ? 'hurt' : 'block', 0.085);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    cancelMotion(enemyMotion.current, playerMotion.current, enemyCounterEffect.current,
+      playerHitEffect.current, playerShieldEffect.current);
+    enemyMotion.current?.animate([
+      { transform: 'none' },
+      { transform: 'translate(5px, -3px) rotate(1deg)', offset: 0.18 },
+      { transform: 'translate(-24px, 5px) rotate(-4deg)', offset: 0.4 },
+      { transform: 'none' },
+    ], { duration: 245, easing: 'ease-out' });
+    enemyCounterEffect.current?.animate([
+      { transform: 'translate(48px, -8px) scale(.48)', opacity: 0 },
+      { opacity: .9, offset: .26 },
+      { transform: 'translate(-94px, 5px) scale(.96)', opacity: .82, offset: .6 },
+      { transform: 'translate(-214px, 14px) scale(1.14)', opacity: 0 },
+    ], { duration: 290, easing: 'ease-out' });
+
+    const contact = hitPlayer ? playerHitEffect.current : playerShieldEffect.current;
+    contact?.animate([
+      { transform: 'scale(.58)', opacity: 0 },
+      { transform: 'scale(.94)', opacity: .9, offset: .28 },
+      { transform: 'scale(1.21)', opacity: 0 },
+    ], { duration: 195, delay: 85, easing: 'ease-out' });
+    if (hitPlayer) {
+      playerMotion.current?.animate([
+        { transform: 'none' },
+        { transform: 'translateX(-9px) rotate(-6deg)', offset: 0.25 },
+        { transform: 'translateX(2px) rotate(2deg)', offset: 0.55 },
+        { transform: 'none' },
+      ], { duration: 185, delay: 65, easing: 'ease-out' });
     }
-    prevHandLen.current = state.hand.length;
-    return undefined;
-  }, [state.hand.length]);
+  }, [state]);
 
   useEffect(() => {
-    if (state.stats.taken === prevTaken.current) return;
-    const increased = state.stats.taken > prevTaken.current;
-    prevTaken.current = state.stats.taken;
-    if (!increased) return; // 重开时计数归零，不触发受击
-    setHurt(true);
-    const timer = window.setTimeout(() => setHurt(false), 620);
-    return () => window.clearTimeout(timer);
-  }, [state.stats.taken]);
-
-  useEffect(() => {
-    if (state.phase !== 'resolving') return;
-    if (solutionOpen || quizOpen) return; // 玩家还在看卡片，别自动推进
+    if (!state.phaseSwitch) return;
     const timer = window.setTimeout(() => setState((s) => advance(s)), 1600);
     return () => window.clearTimeout(timer);
-  }, [state.phase, state.logSeq, solutionOpen, quizOpen]);
+  }, [state.phaseSwitch]);
 
   useEffect(() => {
     if (state.phase === 'win') onCleared(level.id);
@@ -116,21 +157,23 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
     if (!state.lastResult?.offChain || tipShown.current) return;
     tipShown.current = true;
     setChainTip(true);
+  }, [state.lastResult]);
+
+  useEffect(() => {
+    if (!chainTip) return;
     const timer = window.setTimeout(() => setChainTip(false), 4600);
     return () => window.clearTimeout(timer);
-  }, [state.logSeq, state.lastResult]);
+  }, [chainTip]);
 
-  // 每次命中后都弹「正确方程式」——包括第 1、2 关这种不要求配平的关卡
   useEffect(() => {
-    if (state.phase === 'resolving' && state.lastResult) setSolutionOpen(true);
-  }, [state.phase, state.logSeq, state.lastResult]);
-
-  // 结算音效：命中弱点用更重的音，普通命中用短促的
-  useEffect(() => {
-    if (state.phase === 'resolving' && state.lastResult) {
-      sfx(state.lastResult.weak ? 'crit' : 'hit');
-    }
-  }, [state.logSeq, state.phase, state.lastResult]);
+    const result = state.lastResult;
+    if (!result) return;
+    playAttackSound(reactionCombatLook(result.reaction));
+    if (result.damage > 0) sfx(result.weak ? 'crit' : 'hit', 0.055);
+    if (result.accuracy === 'perfect') sfx('perfect', 0.135);
+    else if (result.accuracy === 'correct') sfx('right', 0.135);
+    else if (result.accuracy === 'wrong') sfx('wrong', 0.135);
+  }, [state.lastResult]);
 
   useEffect(() => {
     if (state.phase === 'misfire') sfx('miss');
@@ -138,7 +181,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
 
   useEffect(() => {
     if (state.phase === 'win') sfx('win');
-    else if (state.phase === 'lose') sfx('lose');
+    else if (state.phase === 'lose') sfx('lose', 0.21);
   }, [state.phase]);
 
   // Boss 换形态
@@ -146,35 +189,28 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
     if (state.bossIndex > 0) sfx('phase');
   }, [state.bossIndex]);
 
-  // 伤害飘字：每次结算在敌人身上弹一个数字
-  useEffect(() => {
-    const result = state.lastResult;
-    if (state.phase !== 'resolving' || !result || result.damage <= 0) return;
-    const id = Date.now();
-    setDamagePop({ id, value: result.damage, weak: result.weak });
-    const timer = window.setTimeout(
-      () => setDamagePop((d) => (d && d.id === id ? null : d)),
-      900,
-    );
-    return () => window.clearTimeout(timer);
-  }, [state.logSeq, state.phase, state.lastResult]);
-
   const restart = () => {
     tipShown.current = false;
     setChainTip(false);
-    setSolutionOpen(false);
     setQuizOpen(false);
     setQuizPicked(null);
+    cancelMotion(playerMotion.current, enemyMotion.current, enemyCounterEffect.current,
+      playerHitEffect.current, playerShieldEffect.current);
     setState(createBattle(level));
   };
 
   const submitBalance = (coeffs: number[], perfect: boolean) => {
-    if (perfect) sfx('perfect');
     setState((s) => confirmBalance(s, coeffs, perfect));
   };
 
-  const skip = () => {
-    setState((s) => skipBalance(s));
+  const skip = (timedOut = false) => {
+    if (timedOut) sfx('timeout');
+    setState((s) => skipBalance(s, timedOut));
+  };
+
+  const dismissAnswer = () => {
+    sfx('back');
+    setHintOpen(false);
   };
 
   /** 平衡移动是选必1 内容，只有高二、高三线的学生才出这道题 */
@@ -182,7 +218,6 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
 
   /** 关闭方程校对卡：有平衡题就先答题，没有就直接继续 */
   const closeSolution = () => {
-    setSolutionOpen(false);
     if (quizEnabled && state.lastResult?.reaction.quiz) {
       setQuizPicked(null);
       setQuizOpen(true);
@@ -207,7 +242,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
   };
   const nextLevel = nextLevelInLine(line, level);
   const gate = skillGate(state);
-  const solutions = solutionReactions(level);
+  const solutions = useMemo(() => solutionReactions(level), [level]);
   const hpRatio = state.playerHp / state.playerMaxHp;
   const enemyRatio = state.enemyHp / state.enemyMaxHp;
   const bossPhase = bossPhaseOf(state);
@@ -216,21 +251,17 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
   const nextNode = chain?.nodes.find((n) => n.status === 'current') ?? null;
   const weaknessTags = enemyWeaknessOf(state);
   const resistTags = enemyResistOf(state);
-
-  const castCards = () => {
-    const cards = state.selected.map((i) => state.hand[i]).filter(Boolean);
-    if (!cards.length) return;
-    const id = Date.now();
-    setCast({ id, cards });
-    window.setTimeout(() => setCast((c) => (c && c.id === id ? null : c)), 700);
-  };
+  const readingReaction = state.phase === 'balance' || (state.phase === 'resolving' && !state.phaseSwitch);
+  const counterLook = enemyCombatLook(level.id, state.bossIndex);
+  const showSolution = state.phase === 'resolving' && !state.phaseSwitch && !quizOpen;
+  const resultLook = showSolution && state.lastResult ? reactionCombatLook(state.lastResult.reaction) : null;
 
   return (
-    <div className="battle">
+    <div className={`battle${readingReaction ? ' reading-reaction' : ''}`}>
       <header className="topbar">
-        <button className="btn-ghost small" onClick={onExit}>
+        <SoundButton sound="back" className="btn-ghost small" onClick={onExit}>
           ← 关卡
-        </button>
+        </SoundButton>
         <div className="topbar-title">
           <span className="lv-no">第 {String(level.order).padStart(2, '0')} 关</span>
           <span className="lv-name">{level.name}</span>
@@ -252,39 +283,32 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
           <span className="turn-pill">
             回合 {state.turn} / {state.maxTurns}
           </span>
-          <button
-            className="btn-ghost small btn-sound"
-            onClick={() => {
-              const next = !soundOff;
-              setMuted(next);
-              setSoundOff(next);
-              if (!next) sfx('tap');
-            }}
-            title={soundOff ? '打开声音' : '关闭声音'}
-          >
-            {soundOff ? '🔇' : '🔊'}
-          </button>
-          <button className="btn-ghost small" onClick={() => setHintOpen(true)}>
+          {audioControl}
+          <SoundButton sound="answer" className="btn-ghost small" onClick={() => setHintOpen(true)}>
             📖 答案
-          </button>
-          <button className="btn-ghost small" onClick={restart}>
+          </SoundButton>
+          <SoundButton sound="enter" className="btn-ghost small" onClick={restart}>
             重开
-          </button>
+          </SoundButton>
         </div>
       </header>
 
       <div className="field">
         <aside className="side left">
-          <div className={`panel player-panel ${hurt ? 'hurt' : ''}`}>
+          <div className="panel player-panel">
             <div className="player-head">
-              <PlayerSprite className="player-avatar" />
+              <div ref={playerMotion} className="player-motion">
+                <PlayerSprite className="player-avatar" />
+                <CombatEffect ref={playerHitEffect} look={PLAYER_HIT_EFFECT} className="player-contact-fx" />
+                <CombatEffect ref={playerShieldEffect} look={SHIELD_EFFECT} className="player-contact-fx" />
+              </div>
               <div>
                 <div className="panel-label">配方师</div>
                 <div className="player-sub">第 {state.turn} 回合</div>
               </div>
             </div>
             <div className="bar">
-              <div className={`bar-fill ${hpRatio < 0.3 ? 'low' : ''}`} style={{ width: `${hpRatio * 100}%` }} />
+              <div className={`bar-fill ${hpRatio < 0.3 ? 'low' : ''}`} style={{ transform: `scaleX(${hpRatio})` }} />
               <span className="bar-text">
                 {state.playerHp} / {state.playerMaxHp}
               </span>
@@ -296,7 +320,8 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
                 已用反应 {Object.keys(state.reactionCounts).length} 种
               </span>
             </div>
-            <button
+            <SoundButton
+              sound={state.boost ? 'boostOff' : 'boostOn'}
               className={`energy-btn ${state.boost ? 'on' : ''}`}
               disabled={state.energy <= 0 || state.phase !== 'select'}
               onClick={() => setState((s) => toggleBoost(s))}
@@ -304,7 +329,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
               <span className="energy-dot" />
               强化 ×1.25
               <span className="energy-count">能量 {state.energy}</span>
-            </button>
+            </SoundButton>
           </div>
 
           <div className="panel log-panel">
@@ -319,53 +344,20 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
           </div>
         </aside>
 
-        <main className={`arena ${hurt ? 'hurt' : ''}`}>
-          <div className="arena-grid" />
-          {cast && (
-            <div className="cast-layer" key={cast.id}>
-              {cast.cards.map((id, i) => (
-                <div
-                  key={`${id}-${i}`}
-                  className="cast-card"
-                  style={{
-                    ['--rot' as string]: `${(i - (cast.cards.length - 1) / 2) * 14}deg`,
-                    animationDelay: `${i * 70}ms`,
-                  }}
-                >
-                  {formatFormula(substance(id).formula)}
-                </div>
-              ))}
+        <main className="arena">
+          <div className="arena-frame" aria-hidden="true" />
+          <div className="enemy">
+            <div className="enemy-platform" aria-hidden="true" />
+            <div ref={enemyMotion} className="enemy-motion">
+              <EnemySprite level={state.level} className="enemy-art" />
             </div>
-          )}
-          {state.phase === 'resolving' && state.lastResult && (
-            <div className="burst-layer" key={`burst-${state.logSeq}`}>
-              <span className={`burst-ring ${state.lastResult.weak ? 'weak' : ''}`} />
-              {Array.from({ length: 14 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`burst-dot ${state.lastResult?.weak ? 'weak' : ''}`}
-                  style={{ ['--a' as string]: `${i * (360 / 14)}deg` }}
-                />
-              ))}
-            </div>
-          )}
-          <div className={`enemy ${state.phase === 'resolving' ? 'hit' : ''}`}>
-            <EnemySprite level={state.level} className="enemy-art" />
-            {damagePop && (
-              <div
-                key={damagePop.id}
-                className={`damage-pop ${damagePop.weak ? 'weak' : ''}`}
-              >
-                -{damagePop.value}
-                {damagePop.weak && <span className="damage-tag">弱点</span>}
-              </div>
-            )}
+            <CombatEffect ref={enemyCounterEffect} look={counterLook} className="enemy-counter-fx" />
             <div className="enemy-name">
               {state.level.enemy.name}
               {bossPhase && <span className="enemy-phase-name"> · {bossPhase.name}</span>}
             </div>
             <div className="bar enemy-bar">
-              <div className="bar-fill enemy-fill" style={{ width: `${enemyRatio * 100}%` }} />
+              <div className="bar-fill enemy-fill" style={{ transform: `scaleX(${enemyRatio})` }} />
               <span className="bar-ticks" />
               <span className="bar-text">
                 {state.enemyHp} / {state.enemyMaxHp}
@@ -405,9 +397,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
                     <span className="chain-item" key={`${node.id}-${index}`}>
                       {index > 0 && <span className="chain-arrow">→</span>}
                       <span
-                        className={`chain-node chain-node--${node.status} ${
-                          chainTip && node.status === 'current' ? 'chain-node--pulse' : ''
-                        }`}
+                        className={`chain-node chain-node--${node.status}`}
                       >
                         <span className="chain-formula">{formatFormula(node.id)}</span>
                         <span className="chain-name">{node.name}</span>
@@ -424,16 +414,6 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
               </div>
             )}
           </div>
-          {state.lastResult && state.phase === 'resolving' && (
-            <div
-              key={state.logSeq}
-              className={`damage-float ${state.lastResult.weak ? 'weak' : ''}`}
-            >
-              -{state.lastResult.damage}
-              {state.lastResult.weak && <span className="dmg-tag">弱点</span>}
-              {state.lastResult.offChain && <span className="dmg-cut">偏离工序 · 伤害减半</span>}
-            </div>
-          )}
           {state.phaseSwitch && bossPhase && (
             <div className="phase-shift" role="status">
               <div className="phase-shift-kicker">阶段切换</div>
@@ -470,27 +450,25 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
             const selected = state.selected.includes(index);
             const label = formatFormula(sub.formula);
             // 长化学式（四羟基合铝酸钠之类）按长度缩字号，否则会撑出卡片
-            const formulaSize = label.length > 9 ? 15 : label.length > 6 ? 19 : 26;
+            const size = label.length > 9 ? ' compact' : label.length > 6 ? ' medium' : '';
             return (
-              <button
+              <SoundButton
+                sound={selected ? 'deselect' : 'select'}
                 key={`${id}-${index}`}
                 className={`card k-${KIND_CLASS[sub.kind] ?? 'element'} ${selected ? 'sel' : ''} ${
                   state.hint.includes(index) ? 'hint' : ''
                 } ${dealing ? 'deal-in' : ''}`}
-                style={{ animationDelay: `${index * 45}ms` }}
-                onClick={() => {
-                  sfx('tap');
-                  setState((s) => toggleCard(s, index));
-                }}
+                style={{ animationDelay: `${Math.min(index, 6) * 22}ms` }}
+                onClick={() => setState((s) => toggleCard(s, index))}
                 disabled={state.phase !== 'select'}
               >
                 <CardIcon kind={sub.kind} />
-                <span className="card-formula" style={{ fontSize: formulaSize }}>
+                <span className={`card-formula${size}`}>
                   {label}
                 </span>
                 <span className="card-name">{sub.name}</span>
                 <span className="card-kind">{sub.kind}</span>
-              </button>
+              </SoundButton>
             );
           })}
         </div>
@@ -499,33 +477,33 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
             {state.selected.length === 0
               ? '选择参与反应的物质，判断它们能否反应'
               : state.selected.length === 1
-                ? '可以再加一种，或直接出招（单质分解）'
+                ? '可以添加其他反应物。若反应物只有一种，可直接出招。'
                 : `已选 ${state.selected.length} 种 · 能反应就命中，不能反应浪费一回合`}
           </div>
-          <button
+          <SoundButton
+            sound="hint"
             className="btn-hint"
             disabled={state.hintsLeft <= 0 || state.phase !== 'select'}
             onClick={() => setState((s) => useHint(s))}
           >
             提示 · 剩 {state.hintsLeft} 次
-          </button>
-          <button
+          </SoundButton>
+          <SoundButton
+            sound={false}
             className="btn-summon"
             disabled={state.selected.length === 0 || state.phase !== 'select'}
-            onClick={() => {
-              sfx('cast');
-              castCards();
-              setState((s) => submitSelection(s));
-            }}
+            onClick={() => setState((s) => submitSelection(s))}
           >
             出 招
-          </button>
+          </SoundButton>
         </div>
       </div>
 
       {state.phase === 'balance' && state.pending && (
         <BalancePad
           reaction={state.pending}
+          implicitWater={state.pending.reactants.some(([id]) => id === 'H2O') &&
+            !state.selected.some((index) => state.hand[index] === 'H2O')}
           timeLimit={level.balanceTime}
           combo={state.combo}
           onConfirm={submitBalance}
@@ -534,7 +512,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
       )}
 
       {hintOpen && (
-        <div className="overlay" onClick={() => setHintOpen(false)}>
+        <div className="overlay" onClick={dismissAnswer}>
           <div className="hint-card" onClick={(e) => e.stopPropagation()}>
             <div className="hint-head">
               <div>
@@ -543,9 +521,9 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
                   弱点：{level.enemy.weakness.join(' / ')}　|　{level.textbook}
                 </div>
               </div>
-              <button className="btn-ghost small" onClick={() => setHintOpen(false)}>
+              <SoundButton sound={false} className="btn-ghost small" onClick={dismissAnswer}>
                 关闭
-              </button>
+              </SoundButton>
             </div>
             <div className="hint-list">
               {solutions.length === 0 && (
@@ -555,8 +533,10 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
                 <div className="hint-item" key={id}>
                   <div className="hint-eq">{equationText(reaction)}</div>
                   <div className="hint-meta">
-                    {reaction.type} · {reaction.condition} · {reaction.phenomenon}
+                    {reaction.type} · {conditionText(reaction)} · {reaction.phenomenon}
                   </div>
+                  {reaction.textbook && <div className="hint-meta">教材 · {reaction.textbook}</div>}
+                  <ReactionConditions reaction={reaction} />
                 </div>
               ))}
             </div>
@@ -565,29 +545,54 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
         </div>
       )}
 
-      {solutionOpen && state.phase === 'resolving' && state.lastResult && (
+      {showSolution && state.lastResult && resultLook && (
         <div className="overlay">
           <div className="solution">
             <div className="solution-head">
+              <div className="combat-cue-slot">
+                <PlayerSprite className="combat-cue cast-cue" />
+                <CombatEffect look={resultLook} className="reaction-cast-fx" />
+              </div>
               <span className="solution-title">正确方程式</span>
               <span className={`solution-verdict ${verdictClass(state.lastResult.accuracy)}`}>
                 {verdictText(state.lastResult.accuracy)}
               </span>
+              {state.lastResult.damage > 0 && (
+                <span className={`solution-impact${state.lastResult.weak ? ' weak' : ''}`}>
+                  <span className="impact-mark" aria-hidden="true">✦</span>
+                  <b>−{state.lastResult.damage}</b>
+                  {state.lastResult.weak ? '弱点伤害' : '伤害'}
+                </span>
+              )}
+              {state.lastResult.damage > 0 && (
+                <div className="combat-cue-slot">
+                  <EnemySprite level={level} className="combat-cue hit-cue" />
+                  <CombatEffect look={{ kind: 'impact', color: state.lastResult.weak ? '#ffce7b' : '#9ae4ef' }} className="reaction-hit-fx" />
+                </div>
+              )}
             </div>
             <div className="solution-eq">{equationText(state.lastResult.reaction)}</div>
             <div className="solution-tags">
               <span className="tag">{state.lastResult.reaction.type}</span>
-              <span className="tag">{state.lastResult.reaction.condition}</span>
+              <span className="tag">{conditionText(state.lastResult.reaction)}</span>
             </div>
             <div className="solution-phen">
               现象 · {state.lastResult.reaction.phenomenon}
             </div>
+            {state.lastResult.reaction.textbook && (
+              <div className="solution-source">教材 · {state.lastResult.reaction.textbook}</div>
+            )}
+            <ReactionConditions reaction={state.lastResult.reaction} />
+            {state.lastResult.balanceFeedback && (
+              <div className="solution-trap">{state.lastResult.balanceFeedback}</div>
+            )}
+            {state.lastResult.offChain && <div className="solution-trap">偏离工序 · 伤害减半</div>}
             {state.lastResult.reaction.trap && (
               <div className="solution-trap">⚠ {state.lastResult.reaction.trap}</div>
             )}
-            <button className="btn-primary" onClick={closeSolution}>
+            <SoundButton className="btn-primary" onClick={closeSolution}>
               记住了 · 继续
-            </button>
+            </SoundButton>
           </div>
         </div>
       )}
@@ -606,14 +611,15 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
                 const picked = quizPicked === index;
                 const cls = !answered ? '' : isAnswer ? 'right' : picked ? 'wrong' : 'dim';
                 return (
-                  <button
+                  <SoundButton
+                    sound={false}
                     key={option}
                     className={`quiz-option ${cls}`}
                     onClick={() => pickQuizOption(index)}
                     disabled={answered}
                   >
                     {option}
-                  </button>
+                  </SoundButton>
                 );
               })}
             </div>
@@ -627,9 +633,9 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
                     : `判断有误 · 正确答案是「${state.lastResult.reaction.quiz.options[state.lastResult.reaction.quiz.answer]}」`}
                 </div>
                 <div className="quiz-explain">{state.lastResult.reaction.quiz.explain}</div>
-                <button className="btn-primary" onClick={closeQuiz}>
+                <SoundButton className="btn-primary" onClick={closeQuiz}>
                   继续
-                </button>
+                </SoundButton>
               </>
             )}
           </div>
@@ -639,23 +645,20 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
       {state.phase === 'misfire' && state.misfire && (
         <div className="overlay">
           <div className="misfire">
-            <div className="misfire-title">
-              {state.misfire.names.length > 2
-                ? `这 ${state.misfire.names.length} 种物质不反应`
-                : '这两种物质不反应'}
+            <div className="misfire-head">
+              <PlayerSprite className="combat-cue cast-cue" />
+              <div className="misfire-title">出招失败</div>
             </div>
             <div className="misfire-pair">{state.misfire.names.join(' + ')}</div>
             <p className="misfire-text">
-              在中学化学范围内，
-              {state.misfire.names.length > 2 ? '这几种物质混合后' : '它们混合后'}不会发生反应。
-              这一回合被浪费了。
+              这组试剂没有匹配到游戏支持的反应，本回合出招失败。
             </p>
             <p className="misfire-hint">
-              可以留意这些能反应的组合：酸 + 碱、金属 + 盐、金属 + 酸、酸 + 碳酸盐、金属氧化物 + 酸。
+              {state.misfire.suggestion}
             </p>
-            <button className="btn-primary" onClick={() => setState((s) => resolveMisfire(s))}>
+            <SoundButton className="btn-primary" onClick={() => setState((s) => resolveMisfire(s))}>
               知道了 · 继续
-            </button>
+            </SoundButton>
           </div>
         </div>
       )}
@@ -663,7 +666,15 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
       {(state.phase === 'win' || state.phase === 'lose') && (
         <div className="overlay">
           <div className={`result ${state.phase === 'win' ? 'win' : 'lose'}`}>
-            <div className="result-title">{state.phase === 'win' ? '实验成功' : '实验失败'}</div>
+            <div className="result-heading">
+              {state.phase === 'lose' && state.playerHp <= 0 && (
+                <div className="combat-cue-slot">
+                  <PlayerSprite className="combat-cue hit-cue" />
+                  <CombatEffect look={PLAYER_HIT_EFFECT} className="reaction-hit-fx" />
+                </div>
+              )}
+              <div className="result-title">{state.phase === 'win' ? '实验成功' : '实验失败'}</div>
+            </div>
             <div className="result-sub">
               {state.phase === 'win'
                 ? state.level.phases
@@ -692,17 +703,17 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext }:
               </div>
             </div>
             <div className="result-actions">
-              <button className="btn-ghost" onClick={restart}>
+              <SoundButton sound="enter" className="btn-ghost" onClick={restart}>
                 再来一次
-              </button>
+              </SoundButton>
               {state.phase === 'win' && nextLevel && (
-                <button className="btn-primary" onClick={() => onNext(nextLevel.id)}>
+                <SoundButton sound="enter" className="btn-primary" onClick={() => onNext(nextLevel.id)}>
                   下一关 · {nextLevel.name}
-                </button>
+                </SoundButton>
               )}
-              <button className="btn-ghost" onClick={onExit}>
+              <SoundButton sound="back" className="btn-ghost" onClick={onExit}>
                 返回关卡
-              </button>
+              </SoundButton>
             </div>
           </div>
         </div>

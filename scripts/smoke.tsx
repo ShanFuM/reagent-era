@@ -3,6 +3,7 @@
  * 只要有组件在渲染期抛错（空引用、坏数据、hooks 误用）就会在这里炸出来。
  */
 import { renderToString } from 'react-dom/server';
+import assert from 'node:assert/strict';
 import TitleScreen from '../src/ui/TitleScreen';
 import LevelSelect from '../src/ui/LevelSelect';
 import BattleScreen from '../src/ui/BattleScreen';
@@ -11,6 +12,8 @@ import { GRADE_LINES, LEVELS, levelsOfLine, nextLevelInLine } from '../src/engin
 const noop = () => undefined;
 
 let html = renderToString(<TitleScreen onStart={noop} />);
+assert.match(html, /开始实验<\/button><div class="title-formula">2H₂ \+ O₂ → 2H₂O<\/div>/);
+assert.doesNotMatch(html, /title-reactor/);
 console.log(`标题界面  OK  ${html.length} 字符`);
 
 // 年级线：每条线都要渲染出它自己的关卡，且不能混进别的线

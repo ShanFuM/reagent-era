@@ -310,7 +310,8 @@
       "Fe2O3",
       "HCl",
       "NaOH",
-      "Fe(OH)3"
+      "Fe(OH)3",
+      "FeSO4"
     ],
     "handSize": 6,
     "energy": 2,
@@ -362,7 +363,8 @@
       "NaOH",
       "H2O",
       "C",
-      "FeCl3"
+      "FeCl3",
+      "FeSO4"
     ],
     "handSize": 7,
     "energy": 2,
@@ -980,7 +982,8 @@
       "Cu",
       "Fe",
       "Br2",
-      "Na2SO3"
+      "Na2SO3",
+      "Mg"
     ],
     "handSize": 6,
     "energy": 2,

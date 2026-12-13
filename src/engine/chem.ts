@@ -11,6 +11,7 @@
  * 手写反应表仍然优先（它有现象、教材出处、陷阱提示），规则引擎只兜底。
  */
 import { parseFormula } from './formula.js';
+import type { ReactionConditionNote } from './data';
 
 // ---------------------------------------------------------------- 离子表
 
@@ -49,6 +50,8 @@ export const CATIONS: CationDef[] = [
 
 export const ANIONS: AnionDef[] = [
   { id: 'Cl', formula: 'Cl', charge: 1, polyatomic: false, label: '氯离子' },
+  { id: 'Br', formula: 'Br', charge: 1, polyatomic: false, label: '溴离子' },
+  { id: 'I', formula: 'I', charge: 1, polyatomic: false, label: '碘离子' },
   { id: 'NO3', formula: 'NO3', charge: 1, polyatomic: true, label: '硝酸根' },
   { id: 'SO4', formula: 'SO4', charge: 2, polyatomic: true, label: '硫酸根' },
   { id: 'CO3', formula: 'CO3', charge: 2, polyatomic: true, label: '碳酸根' },
@@ -81,6 +84,10 @@ const gcdNum = (a: number, b: number): number => (b === 0 ? a : gcdNum(b, a % b)
 
 /** 由阴阳离子拼出化学式，例如 Zn²⁺ + NO₃⁻ → Zn(NO3)2 */
 export function composeSalt(c: CationDef, a: AnionDef): string {
+  // 醋酸及醋酸盐沿用教材写法，保证能与物质表中的 CH3COOH、CH3COONa 匹配。
+  if (a.id === 'CH3COO') {
+    return c.charge === 1 ? `CH3COO${c.element}` : `${c.element}(CH3COO)${c.charge}`;
+  }
   const g = gcdNum(c.charge, a.charge);
   const nCat = a.charge / g;
   const nAn = c.charge / g;
@@ -150,6 +157,8 @@ export function isSoluble(c: CationDef, a: AnionDef): boolean {
     case 'HCO3':
       return true;
     case 'Cl':
+    case 'Br':
+    case 'I':
       return c.id !== 'Ag';
     case 'SO4':
       return c.id !== 'Ba' && c.id !== 'Ca' && c.id !== 'Ag';
@@ -244,21 +253,45 @@ export interface Prediction {
   products: string[];
   type: string;
   condition: string;
+  conditionDetail?: string;
+  otherConditions?: ReactionConditionNote[];
   phenomenon: string;
+  gas?: string[];
+  precipitate?: string[];
 }
 
 const H = cation('H');
+// 水溶液中会水解或发生氧化还原，不能作为简单交换得出的产物。
+const UNSUPPORTED_ION_PRODUCTS = new Set([
+  'Al2(CO3)3', 'Fe2(CO3)3', 'CuCO3', 'AgOH', 'Al2S3', 'Fe2S3', 'Fe2(SO3)3', 'CuI2', 'FeI3',
+]);
+
+function slightlySolubleSulfate(salts: string[]): Pick<Prediction, 'conditionDetail' | 'otherConditions'> {
+  const salt = salts.find((formula) => formula === 'CaSO4' || formula === 'Ag2SO4');
+  if (!salt) return {};
+  return {
+    conditionDetail: `${salt} 的离子浓度达到沉淀条件`,
+    otherConditions: [{ condition: '溶液较稀', outcome: `${salt} 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。` }],
+  };
+}
 
 /** 由金属单质 + 非氧化性酸生成盐和氢气 */
 function metalWithAcid(metal: Extract<Species, { kind: 'metal' }>, acid: Extract<Species, { kind: 'acid' }>): Prediction | null {
   if (acid.anion.id === 'NO3') return null; // 硝酸有强氧化性，不放氢气
   if (metal.activity >= HYDROGEN_ACTIVITY) return null;
+  if (!STRONG_ACIDS.has(composeSalt(H, acid.anion))) return null;
   const salt = composeSalt(metal.ionization, acid.anion);
+  const passivates = acid.anion.id === 'SO4' && ['Fe', 'Al'].includes(metal.element);
   return {
     products: [salt, 'H2'],
     type: '置换',
     condition: '常温',
-    phenomenon: `${metal.element}溶解，产生大量气泡`,
+    conditionDetail: acid.anion.id === 'SO4' ? '稀硫酸' : undefined,
+    otherConditions: passivates
+      ? [{ condition: '室温浓硫酸', outcome: '金属表面钝化，常温下反应受阻。' }]
+      : undefined,
+    phenomenon: '金属逐渐溶解，产生氢气气泡',
+    gas: ['H2'],
   };
 }
 
@@ -268,6 +301,8 @@ function metalWithSalt(
   salt: Extract<Species, { kind: 'salt' }>,
 ): Prediction | null {
   if (!salt.soluble) return null;
+  // Fe³⁺ 可先还原成 Fe²⁺，产物随投料而变。采用手写特例（如铁或铜与氯化铁）。
+  if (salt.cation.id === 'Fe3') return null;
   const displacedActivity = METAL_ACTIVITY[salt.cation.element];
   if (displacedActivity === undefined) return null; // 铵盐等不参与
   if (metal.activity >= displacedActivity) return null;
@@ -286,11 +321,21 @@ function acidWithBase(
   base: Extract<Species, { kind: 'base' }>,
 ): Prediction {
   const salt = composeSalt(base.cation, acid.anion);
+  const precipitates = !isSoluble(base.cation, acid.anion);
+  const alkaliMetal = ['Na', 'K'].includes(base.cation.id);
+  const acidSalt = alkaliMetal && acid.anion.id === 'SO4' ? `${base.cation.element}HSO₄`
+    : alkaliMetal && acid.anion.id === 'S' ? `${base.cation.element}HS` : null;
+  const conditions = acidSalt ? {
+    conditionDetail: '碱足量，完全中和',
+    otherConditions: [{ condition: '碱量不足，酸相对过量', outcome: `可先生成酸式盐 ${acidSalt}。` }],
+  } : slightlySolubleSulfate([salt]);
   return {
     products: [salt, 'H2O'],
     type: '中和',
     condition: '常温',
-    phenomenon: '无明显现象，放热',
+    ...conditions,
+    phenomenon: precipitates ? '发生中和，生成沉淀' : '发生中和，生成盐和水',
+    precipitate: precipitates ? [salt] : [],
   };
 }
 
@@ -299,12 +344,21 @@ function acidWithCarbonate(
   salt: Extract<Species, { kind: 'salt' }>,
 ): Prediction | null {
   if (salt.anion.id !== 'CO3' && salt.anion.id !== 'HCO3') return null;
+  if (!STRONG_ACIDS.has(composeSalt(H, acid.anion)) && acid.anion.id !== 'CH3COO') return null;
   const newSalt = composeSalt(salt.cation, acid.anion);
+  const precipitates = salt.soluble && !isSoluble(salt.cation, acid.anion);
+  const canFormBicarbonate = salt.anion.id === 'CO3' && ['Na', 'K'].includes(salt.cation.id);
   return {
     products: [newSalt, 'H2O', 'CO2'],
     type: '产气',
     condition: '常温',
-    phenomenon: '剧烈冒泡，产生能使石灰水变浑浊的气体',
+    conditionDetail: canFormBicarbonate ? '酸足量' : undefined,
+    otherConditions: canFormBicarbonate
+      ? [{ condition: '酸不足，碳酸盐过量', outcome: '可先生成相应的碳酸氢盐，继续加酸才会放出二氧化碳。' }]
+      : undefined,
+    phenomenon: precipitates ? '生成二氧化碳气泡和沉淀' : '生成二氧化碳气泡',
+    gas: ['CO2'],
+    precipitate: precipitates ? [newSalt] : [],
   };
 }
 
@@ -319,13 +373,26 @@ function acidWithSalt(
   const acidIsStrong = STRONG_ACIDS.has(composeSalt(H, acid.anion));
   if (!precipitates && !(weakAcid && acidIsStrong)) return null;
   if (salt.anion.id === 'CO3' || salt.anion.id === 'HCO3') return null; // 交给碳酸盐规则
+  // 硫化亚铁虽然难溶，但可与非氧化性强酸反应；难溶盐不能通用地套复分解。
+  const ironSulfide = salt.cation.id === 'Fe2' && newAcidAnion.id === 'S';
+  if ((!salt.soluble && !ironSulfide) || acid.anion.id === newAcidAnion.id) return null;
   const newSalt = composeSalt(salt.cation, acid.anion);
-  const newAcid = composeSalt(H, salt.anion);
+  const gasProduct = newAcidAnion.id === 'SO3' ? 'SO2' : newAcidAnion.id === 'S' ? 'H2S' : null;
+  if (gasProduct && (!acidIsStrong || acid.anion.id === 'NO3')) return null;
+  const acidProducts =
+    gasProduct === 'SO2' ? ['SO2', 'H2O'] : [gasProduct ?? composeSalt(H, newAcidAnion)];
+  const conditions = gasProduct === 'SO2' && ['Na', 'K'].includes(salt.cation.id) ? {
+    conditionDetail: '非氧化性酸足量',
+    otherConditions: [{ condition: '酸量不足', outcome: `可先生成 ${salt.cation.element}HSO₃，继续酸化才放出 SO₂。` }],
+  } : slightlySolubleSulfate([newSalt]);
   return {
-    products: [newSalt, newAcid],
-    type: precipitates ? '沉淀' : '产气',
+    products: [newSalt, ...acidProducts],
+    type: precipitates ? '沉淀' : gasProduct ? '产气' : '复分解',
     condition: '常温',
-    phenomenon: precipitates ? '立即出现沉淀' : '产生有刺激性气味的气体',
+    ...conditions,
+    phenomenon: precipitates ? '出现沉淀' : gasProduct ? '有气体生成' : '生成弱酸',
+    gas: gasProduct ? [gasProduct] : [],
+    precipitate: precipitates ? [newSalt] : [],
   };
 }
 
@@ -340,11 +407,23 @@ function baseWithSalt(
   if (newBaseSoluble && newSaltSoluble) return null;
   const newBase = composeSalt(salt.cation, anion('OH'));
   const newSalt = composeSalt(base.cation, salt.anion);
+  const amphoteric = ['Na', 'K'].includes(base.cation.id) && ['Al', 'Zn'].includes(salt.cation.id);
+  const conditions = amphoteric ? {
+    conditionDetail: '碱适量',
+    otherConditions: [{
+      condition: '强碱过量',
+      outcome: salt.cation.id === 'Al'
+        ? 'Al(OH)₃ 沉淀会溶解，形成四羟基合铝酸根 [Al(OH)₄]⁻。'
+        : 'Zn(OH)₂ 沉淀会溶解，形成四羟基合锌酸根 [Zn(OH)₄]²⁻。',
+    }],
+  } : slightlySolubleSulfate([newSalt]);
   return {
     products: [newBase, newSalt],
     type: '沉淀',
     condition: '常温',
+    ...conditions,
     phenomenon: '生成沉淀',
+    precipitate: [...(newBaseSoluble ? [] : [newBase]), ...(newSaltSoluble ? [] : [newSalt])],
   };
 }
 
@@ -363,7 +442,9 @@ function saltWithSalt(
     products: [p1, p2],
     type: '沉淀',
     condition: '常温',
+    ...slightlySolubleSulfate([p1, p2]),
     phenomenon: '生成沉淀',
+    precipitate: [...(s1 ? [p1] : []), ...(s2 ? [p2] : [])],
   };
 }
 
@@ -377,7 +458,7 @@ function basicOxideWithAcid(
     products: [salt, 'H2O'],
     type: '复分解',
     condition: '常温',
-    phenomenon: '固体溶解，溶液变色',
+    phenomenon: '氧化物与酸反应，生成盐和水',
   };
 }
 
@@ -388,16 +469,15 @@ function reducerWithOxide(
 ): Prediction | null {
   if (!REDUCING_NONMETALS.has(red.element)) return null;
   const activity = METAL_ACTIVITY[oxide.cation.element];
-  if (activity === undefined || activity < 6) return null; // 钾钙钠镁铝还原不了
+  if (activity === undefined || activity <= 6) return null; // 锌及更活泼金属的氧化物不套用这一简化规则
   const metal = oxide.cation.element;
   const byCarbon = red.element === 'C';
   return {
     products: byCarbon ? [metal, 'CO2'] : [metal, 'H2O'],
     type: '氧化还原',
     condition: byCarbon ? '高温' : '加热',
-    phenomenon: byCarbon
-      ? '黑色粉末逐渐变红，生成的气体使澄清石灰水变浑浊'
-      : '黑色粉末变红，试管口有水滴生成',
+    phenomenon: byCarbon ? '氧化物被还原，生成金属和二氧化碳' : '氧化物被还原，生成金属和水',
+    gas: byCarbon ? ['CO2'] : [],
   };
 }
 
@@ -409,11 +489,19 @@ function acidicOxideWithBase(
   if (!base.soluble) return null;
   const salt = composeSalt(base.cation, oxide.anion);
   const insoluble = !isSoluble(base.cation, oxide.anion);
+  const gasInExcess = oxide.anion.id === 'CO3'
+    ? { condition: '继续通入 CO₂', outcome: '可生成相应的碳酸氢盐；石灰水中的碳酸钙沉淀会溶解。' }
+    : oxide.anion.id === 'SO3'
+      ? { condition: '继续通入 SO₂', outcome: '可生成相应的亚硫酸氢盐，例如 NaHSO₃。' }
+      : null;
   return {
     products: [salt, 'H2O'],
     type: insoluble ? '沉淀' : '复分解',
     condition: '常温',
+    conditionDetail: gasInExcess ? '碱足量' : undefined,
+    otherConditions: gasInExcess ? [gasInExcess] : undefined,
     phenomenon: insoluble ? '气体被吸收，生成白色沉淀' : '气体被吸收，溶液碱性减弱',
+    precipitate: insoluble ? [salt] : [],
   };
 }
 
@@ -424,13 +512,14 @@ function metalWithOxygen(
 ): Prediction | null {
   if (nonmetal.element !== 'O2') return null;
   if (metal.element === 'Fe') return null; // 铁燃烧生成 Fe₃O₄，交给手写表
+  if (metal.element === 'K' || metal.element === 'Na') return null; // 产物随条件变化，交给手写表
   if (metal.activity > 11) return null; // 铜之后不与氧气反应
   const oxide = composeSalt(metal.ionization, anion('O'));
   return {
     products: [oxide],
     type: '化合',
-    condition: '点燃',
-    phenomenon: '剧烈燃烧，生成固体氧化物',
+    condition: metal.element === 'Cu' ? '加热' : '点燃',
+    phenomenon: '生成固体金属氧化物',
   };
 }
 
@@ -447,7 +536,7 @@ function metalWithChlorine(
     products: [salt],
     type: '化合',
     condition: '点燃',
-    phenomenon: '剧烈燃烧，生成棕黄色的烟',
+    phenomenon: '金属与氯气反应，生成氯化物',
   };
 }
 
@@ -464,6 +553,7 @@ function ammoniumWithBase(
     type: '产气',
     condition: '加热',
     phenomenon: '产生有刺激性气味的气体，使湿润的红色石蕊试纸变蓝',
+    gas: ['NH3'],
   };
 }
 
@@ -474,6 +564,7 @@ function ammoniumWithBase(
 export function predictPair(aFormula: string, aKind: string, bFormula: string, bKind: string): Prediction | null {
   const prediction = predictPairRaw(aFormula, aKind, bFormula, bKind);
   if (!prediction) return null;
+  if (prediction.products.some((product) => UNSUPPORTED_ION_PRODUCTS.has(product))) return null;
   // 兜底：生成物与反应物完全相同的「假反应」一律判为不反应
   if (isNoop(aFormula, bFormula, prediction.products)) return null;
   return prediction;
