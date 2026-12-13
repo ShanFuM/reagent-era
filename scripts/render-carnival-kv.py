@@ -53,7 +53,7 @@ def main():
               font=font("msyh.ttc", 28), fill="#c0c2bf", anchor="ls")
     draw.line((479, 1273, 479, 1310), fill="#a88a65", width=2)
     draw.text((530, 1304), "张峻搏 / 邹梓轩",
-              font=font("msyhbd.ttc", 31), fill="#ddbb8f", anchor="ls")
+              font=font("msyhbd.ttc", 31), fill="#ffffff", anchor="ls")
 
     layers = [
         ("01 Rift and Formulator", scene),
