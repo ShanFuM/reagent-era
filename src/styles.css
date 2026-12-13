@@ -218,7 +218,7 @@ button:focus-visible {
     radial-gradient(ellipse at 50% 51%, rgb(7 9 12 / .63), transparent 70%);
 }
 
-.title-portrait {
+.title-visual .title-portrait {
   position: absolute;
   left: 76.8%;
   bottom: 7.4%;
