@@ -1,5 +1,8 @@
 import { GRADE_LINES, levelsOfLine } from '../engine/data';
 import type { GradeLine, Level } from '../engine/data';
+import type { ReactNode } from 'react';
+import { EnemySprite } from './Sprite';
+import SoundButton from './SoundButton';
 
 interface Props {
   cleared: number[];
@@ -7,6 +10,7 @@ interface Props {
   onLine: (line: GradeLine) => void;
   onPick: (id: number) => void;
   onBack: () => void;
+  audioControl?: ReactNode;
 }
 
 const STAGE_CLASS: Record<string, string> = {
@@ -19,16 +23,16 @@ const STAGE_CLASS: Record<string, string> = {
 /** 每条线的第 4/8 关，以及每线最后 4 关（9–12）是 Boss。 */
 const isBossLevel = (lv: Level) => lv.order % 4 === 0 || lv.order >= 9;
 
-export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: Props) {
+export default function LevelSelect({ cleared, line, onLine, onPick, onBack, audioControl }: Props) {
   const levels = levelsOfLine(line);
   const doneInLine = levels.filter((lv) => cleared.includes(lv.id)).length;
 
   return (
     <div className="select-screen">
       <header className="select-head">
-        <button className="btn-ghost" onClick={onBack}>
+        <SoundButton sound="back" className="btn-ghost" onClick={onBack}>
           ← 返回
-        </button>
+        </SoundButton>
         <div>
           <h2>元素裂谷 · 关卡</h2>
           <p>四条年级线各自从初中四关起步——这四关同时是新手教程。</p>
@@ -36,6 +40,7 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: P
         <div className="select-count">
           已通关 {doneInLine}/{levels.length}
         </div>
+        {audioControl}
       </header>
 
       <nav className="line-tabs" role="tablist" aria-label="年级线">
@@ -44,7 +49,7 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: P
           const done = list.filter((lv) => cleared.includes(lv.id)).length;
           const active = name === line;
           return (
-            <button
+            <SoundButton
               key={name}
               role="tab"
               aria-selected={active}
@@ -55,7 +60,7 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: P
               <span className="line-meta">
                 {done}/{list.length} 关
               </span>
-            </button>
+            </SoundButton>
           );
         })}
       </nav>
@@ -64,7 +69,8 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: P
         {levels.map((lv) => {
           const done = cleared.includes(lv.id);
           return (
-            <button
+            <SoundButton
+              sound="enter"
               key={lv.id}
               className={`level-card ${done ? 'done' : ''} ${isBossLevel(lv) ? 'boss' : ''}`}
               onClick={() => onPick(lv.id)}
@@ -76,7 +82,7 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: P
                   {done ? ' ✓' : ''}
                 </span>
               </div>
-              <div className="level-art">{lv.enemy.art}</div>
+              <div className="level-art"><EnemySprite level={lv} /></div>
               <div className="level-name">{lv.name}</div>
               <div className="level-book">{lv.textbook}</div>
               <div className="level-meta">
@@ -86,7 +92,7 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack }: P
                 </span>
                 <span className="weak-tag">弱点 {lv.enemy.weakness.join('/')}</span>
               </div>
-            </button>
+            </SoundButton>
           );
         })}
       </div>

@@ -75,7 +75,8 @@ pnpm test          # 化学式解析测试
 ## 协作流程
 
 - 一个任务 = 一个 Issue = 一个分支 = 一个 PR
-- 合并前必须：`pnpm validate` 通过、`pnpm build` 通过
+- 合并前必须通过 `pnpm check` 和 `pnpm build`
+- 每次验证通过的改动同步 GitHub 和现有 Cloudflare Pages 正式站。涉及发行文件时，同步离线包和 GitHub Release 中的 Windows 运行包。
 - 每天在 `docs/devlog/YYYY-MM-DD.md` 写 3 行：做了什么 / 明天做什么 / 卡在哪
   （**这是留给对方 AI 的上下文**，比聊天记录可靠）
 - 设计决策写进 `docs/GDD.md`，不要只存在于对话里

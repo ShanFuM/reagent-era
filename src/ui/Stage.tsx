@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const BASE_W = 1600;
-const BASE_H = 900;
+const BASE_H = BASE_W * 9 / 16;
 
 /** 设备是不是竖着拿的。优先用 screen.orientation，部分 webview 旋转后不更新视口尺寸。 */
 function deviceIsPortrait(): boolean {
@@ -67,41 +67,49 @@ export default function Stage({ children }: { children: React.ReactNode }) {
     };
 
     measure();
-    const raf = window.requestAnimationFrame(measure);
+    let frame: number | undefined;
+    const queueMeasure = () => {
+      if (frame !== undefined) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = undefined;
+        measure();
+      });
+    };
 
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(queueMeasure);
     observer.observe(el);
 
     // 旋转后 webview 常常晚一拍才更新尺寸，补几次延时测量
-    const timers: number[] = [];
+    let timers: number[] = [];
     const scheduleMeasure = () => {
-      measure();
-      timers.push(window.setTimeout(measure, 120));
-      timers.push(window.setTimeout(measure, 400));
-      timers.push(window.setTimeout(measure, 900));
+      queueMeasure();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers = [120, 400, 900].map((delay) => window.setTimeout(queueMeasure, delay));
     };
 
-    window.addEventListener('resize', scheduleMeasure);
+    window.addEventListener('resize', queueMeasure);
     window.addEventListener('orientationchange', scheduleMeasure);
-    window.visualViewport?.addEventListener('resize', scheduleMeasure);
-    window.visualViewport?.addEventListener('scroll', measure);
+    window.visualViewport?.addEventListener('resize', queueMeasure);
+    window.visualViewport?.addEventListener('scroll', queueMeasure);
 
     const media = window.matchMedia?.('(orientation: portrait)');
     media?.addEventListener?.('change', scheduleMeasure);
     window.screen?.orientation?.addEventListener?.('change', scheduleMeasure);
 
     // 最后一道保险：轮询。开销只是一次布局读取，但能兜住不派发事件的 webview
-    const poll = window.setInterval(measure, 700);
+    const poll = window.setInterval(() => {
+      if (!document.hidden && navigator.maxTouchPoints > 0) queueMeasure();
+    }, 700);
 
     return () => {
-      window.cancelAnimationFrame(raf);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
       observer.disconnect();
       timers.forEach((t) => window.clearTimeout(t));
       window.clearInterval(poll);
-      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('resize', queueMeasure);
       window.removeEventListener('orientationchange', scheduleMeasure);
-      window.visualViewport?.removeEventListener('resize', scheduleMeasure);
-      window.visualViewport?.removeEventListener('scroll', measure);
+      window.visualViewport?.removeEventListener('resize', queueMeasure);
+      window.visualViewport?.removeEventListener('scroll', queueMeasure);
       media?.removeEventListener?.('change', scheduleMeasure);
       window.screen?.orientation?.removeEventListener?.('change', scheduleMeasure);
     };
@@ -131,7 +139,11 @@ export default function Stage({ children }: { children: React.ReactNode }) {
     <div className="stage-outer" ref={outerRef}>
       <div
         className="stage"
-        style={{ transform: rotated ? `rotate(90deg) scale(${scale})` : `scale(${scale})` }}
+        style={{
+          width: BASE_W,
+          height: BASE_H,
+          transform: `translate(-50%, -50%) rotate(${rotated ? 90 : 0}deg) scale(${scale})`,
+        }}
       >
         {children}
       </div>

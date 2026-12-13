@@ -12,6 +12,7 @@ export type ReactionType =
   | '化合'
   | '燃烧'
   | '氧化还原'
+  | '水解'
   | '复分解';
 
 export interface Substance {
@@ -22,15 +23,27 @@ export interface Substance {
 
 export type Cond = '常温' | '点燃' | '加热' | '高温' | '催化' | '通电';
 
+export interface ReactionConditionNote {
+  condition: string;
+  outcome: string;
+}
+
 export interface Reaction {
   levels: number[];
   reactants: [string, number][];
   products: [string, number][];
+  /** 水溶液或催化剂的选牌变体，仍使用同一条完整方程式配平。 */
+  cardAliases?: string[][];
   type: ReactionType;
   condition: Cond;
+  conditionDetail?: string;
+  otherConditions?: ReactionConditionNote[];
   phenomenon: string;
   gas?: string[];
   precipitate?: string[];
+  colloid?: string[];
+  reversible?: boolean;
+  textbook?: string;
   stars?: number;
   trap?: string;
   /** 平衡关用：配平后追加一道「平衡向哪移动」的选择题 */
@@ -111,14 +124,26 @@ export function nextLevelInLine(line: GradeLine, current: Level): Level | null {
   return levelsOfLine(line).find((l) => l.order === current.order + 1) ?? null;
 }
 
-/** 反应物组合 → 反应。键把物质 id 排序后拼接，保证 (A,B) 与 (B,A) 等价。 */
+function cardCombinations(reaction: Reaction): string[][] {
+  return [reaction.reactants.map(([id]) => id), ...(reaction.cardAliases ?? [])];
+}
+
+export function reactionCardOptions(id: string): string[][] {
+  const reaction = REACTIONS[id];
+  if (reaction) return cardCombinations(reaction);
+  return id.startsWith('gen:') ? [id.slice(4).split('+')] : [];
+}
+
+export function availableReactionCards(reaction: Reaction, available: ReadonlySet<string>): string[] | undefined {
+  return cardCombinations(reaction).find((ids) => ids.every((id) => available.has(id)));
+}
+
+/** 选牌组合 → 反应。键按物质 id 排序，保证 (A,B) 与 (B,A) 等价。 */
 const REACTION_BY_KEY = new Map<string, [string, Reaction]>();
 for (const [id, r] of Object.entries(REACTIONS)) {
-  const key = r.reactants
-    .map(([sid]) => sid)
-    .sort()
-    .join('+');
-  REACTION_BY_KEY.set(key, [id, r]);
+  for (const cards of cardCombinations(r)) {
+    REACTION_BY_KEY.set([...cards].sort().join('+'), [id, r]);
+  }
 }
 
 export function substance(id: string): Substance {
@@ -134,19 +159,19 @@ export function substance(id: string): Substance {
  * 先查手写反应表（有现象、教材出处、陷阱提示），查不到再交给规则引擎推断。
  */
 export function lookupReaction(ids: string[]): { id: string; reaction: Reaction } | null {
-  const key = [...ids].sort().join('+');
+  const reactants = [...ids].sort();
+  const key = reactants.join('+');
   const hit = REACTION_BY_KEY.get(key);
   if (hit) return { id: hit[0], reaction: hit[1] };
 
-  if (ids.length !== 2) return null;
-  const first = SUBSTANCES[ids[0]];
-  const second = SUBSTANCES[ids[1]];
+  if (reactants.length !== 2 || reactants[0] === reactants[1]) return null;
+  const first = SUBSTANCES[reactants[0]];
+  const second = SUBSTANCES[reactants[1]];
   if (!first || !second) return null;
 
   const prediction = predictPair(first.formula, first.kind, second.formula, second.kind);
   if (!prediction) return null;
 
-  const reactants = ids.slice();
   const products = prediction.products;
   const coefficients = balanceTerms(reactants, products);
   if (!coefficients) return null;
@@ -159,7 +184,11 @@ export function lookupReaction(ids: string[]): { id: string; reaction: Reaction 
     ),
     type: prediction.type as ReactionType,
     condition: prediction.condition as Cond,
+    conditionDetail: prediction.conditionDetail,
+    otherConditions: prediction.otherConditions,
     phenomenon: prediction.phenomenon,
+    gas: prediction.gas,
+    precipitate: prediction.precipitate,
     stars: 1,
   };
   return { id: `gen:${key}`, reaction };
@@ -169,7 +198,7 @@ export function lookupReaction(ids: string[]): { id: string; reaction: Reaction 
 export function playableReactions(level: Level): [string, Reaction][] {
   const shelf = new Set(level.shelf);
   return Object.entries(REACTIONS).filter(
-    ([, r]) => r.levels.includes(level.id) && r.reactants.every(([id]) => shelf.has(id)),
+    ([, r]) => r.levels.includes(level.id) && availableReactionCards(r, shelf) !== undefined,
   );
 }
 

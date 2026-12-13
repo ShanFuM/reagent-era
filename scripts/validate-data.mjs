@@ -29,7 +29,7 @@ const warnings = [];
 const fail = (msg) => errors.push(msg);
 const warn = (msg) => warnings.push(msg);
 
-const REACTION_TYPES = ['置换', '中和', '沉淀', '产气', '分解', '化合', '燃烧', '氧化还原', '复分解'];
+const REACTION_TYPES = ['置换', '中和', '沉淀', '产气', '分解', '化合', '燃烧', '氧化还原', '水解', '复分解'];
 
 // ---------- 1. 物质表 ----------
 for (const [id, s] of Object.entries(substances)) {
@@ -45,7 +45,7 @@ for (const [id, s] of Object.entries(substances)) {
 }
 
 // ---------- 2. 方程式 ----------
-/** @type {Map<string, string[]>} */
+/** @type {Map<string, string>} */
 const signatureMap = new Map();
 
 for (const [rid, r] of Object.entries(reactions)) {
@@ -83,30 +83,58 @@ for (const [rid, r] of Object.entries(reactions)) {
     fail(`${label} 系数不是最简整数比（gcd=${gcdAll(coeffs)}）`);
   }
 
-  // 同一组反应物 = 必须唯一产物，否则玩家无法判断该走哪条路
-  const sig = r.reactants
-    .map(([id]) => id)
-    .sort()
-    .join('+');
-  const sameSig = signatureMap.get(sig) ?? [];
-  for (const otherId of sameSig) {
-    const other = reactions[otherId];
-    const sameProducts =
-      JSON.stringify([...r.products].sort()) === JSON.stringify([...other.products].sort());
-    if (!sameProducts) {
-      fail(`反应物组合 [${sig}] 同时对应 ${otherId} 与 ${rid} 两个不同产物，判定会产生歧义`);
-    }
+  if (r.cardAliases !== undefined && (!Array.isArray(r.cardAliases) || !r.cardAliases.length ||
+    r.cardAliases.some((cards) => !Array.isArray(cards) || cards.length < 2 || cards.length > 3 ||
+      new Set(cards).size !== cards.length || cards.some((id) => !Object.hasOwn(substances, id))))) {
+    fail(`${label} 的选牌别名应由 2 至 3 种不同的已收录试剂组成`);
+    continue;
   }
-  sameSig.push(rid);
-  signatureMap.set(sig, sameSig);
+  // 计量方程式和选牌别名共用同一套索引，每组牌都只对应一个判定。
+  for (const cards of [r.reactants.map(([id]) => id), ...(r.cardAliases ?? [])]) {
+    const sig = [...cards].sort().join('+');
+    const otherId = signatureMap.get(sig);
+    if (otherId) fail(`选牌组合 [${sig}] 重复出现在 ${otherId} 与 ${rid}`);
+    signatureMap.set(sig, rid);
+  }
 
   if (!r.levels || r.levels.length === 0) warn(`${label} 没有归属任何关卡`);
   for (const lv of r.levels ?? []) {
     if (!levels[String(lv)]) fail(`${label} 归属的关卡 ${lv} 不存在`);
   }
   if (!r.phenomenon) warn(`${label} 缺少现象描述`);
-  if (!r.type) fail(`${label} 缺少反应类型`);
+  if (!REACTION_TYPES.includes(r.type)) fail(`${label} 的反应类型无效`);
   if (!r.condition) fail(`${label} 缺少反应条件`);
+  if (r.textbook !== undefined && (typeof r.textbook !== 'string' || !r.textbook.trim())) {
+    fail(`${label} 的教材出处必须为非空文字`);
+  }
+  if (r.reversible !== undefined && typeof r.reversible !== 'boolean') {
+    fail(`${label} 的可逆标记必须为布尔值`);
+  }
+  if (r.otherConditions !== undefined) {
+    const notes = r.otherConditions;
+    if (!Array.isArray(notes) || notes.length === 0 || notes.some((note) =>
+      typeof note?.condition !== 'string' || !note.condition.trim() ||
+      typeof note?.outcome !== 'string' || !note.outcome.trim()
+    )) {
+      fail(`${label} 的其他条件说明必须列出条件和相应的产物或反应结果`);
+    } else if (new Set(notes.map(({ condition }) => condition.trim())).size !== notes.length) {
+      fail(`${label} 重复描述了同一个其他条件`);
+    }
+  }
+  const products = new Set(r.products.map(([id]) => id));
+  const markedProducts = new Set();
+  for (const field of ['gas', 'precipitate', 'colloid']) {
+    const marks = r[field];
+    if (marks === undefined) continue;
+    if (!Array.isArray(marks) || marks.some((id) => !products.has(id))) {
+      fail(`${label} 的 ${field} 只能标记生成物`);
+      continue;
+    }
+    for (const id of marks) {
+      if (markedProducts.has(id)) fail(`${label} 重复标记了生成物 ${id} 的状态`);
+      markedProducts.add(id);
+    }
+  }
 
   // 平衡关的选择题
   if (r.quiz) {
@@ -140,9 +168,10 @@ for (const [key, lv] of Object.entries(levels)) {
   if (missing.length) continue;
 
   const shelfSet = new Set(lv.shelf);
-  const playable = Object.entries(reactions).filter(
-    ([, r]) => r.reactants.every(([id]) => shelfSet.has(id)) && (r.levels ?? []).includes(lv.id),
-  );
+  const playable = Object.entries(reactions).filter(([, r]) => (r.levels ?? []).includes(lv.id) && (
+    r.reactants.every(([id]) => shelfSet.has(id)) ||
+    (Array.isArray(r.cardAliases) && r.cardAliases.some((cards) => Array.isArray(cards) && cards.every((id) => shelfSet.has(id))))
+  ));
   playableCache.set(lv.id, playable);
 
   if (playable.length < 3) {

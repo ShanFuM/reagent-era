@@ -13,7 +13,7 @@
 - 参赛：2026 波克 AI 游戏创作大赛 · 寓教于游赛道
 - 团队：**化出界限**（邹梓轩、张峻搏）
 - 形态：纯前端网页，横屏 16:9，无后端
-- 内容：28 关（四条年级线各 12 关），150 条手写方程式、109 种物质
+- 内容：28 关（四条年级线各 12 关），218 条手写方程式、123 种物质
 
 <table>
   <tr>
@@ -43,7 +43,8 @@ pnpm install
 pnpm dev          # 开发服务器 http://localhost:5173
 pnpm build        # 生产构建 → dist/
 pnpm build:single # 单文件离线包 → dist-single/index.html（双击即玩）
-pnpm validate     # 化学数据校验（原子守恒 / 电荷守恒 / 最简整数比 / 关卡可解性）
+pnpm check:data   # 化学数据校验（原子守恒 / 电荷守恒 / 最简整数比 / 关卡可解性）
+pnpm check:chem   # 方程式产物、反应条件和规则判定回归
 pnpm test         # 化学式解析单元测试
 ```
 
@@ -74,13 +75,15 @@ AGENTS.md        给「两个人的 AI」看的项目宪法
 ## 怎么加内容
 
 **加一条方程式**：在 `data/reactions.json` 里按现有格式加一条，
-然后 `pnpm validate`。校验器会拒绝：原子不守恒、电荷不守恒、系数没有化成最简整数比、
-同一组反应物对应两个不同产物（会让玩家无法判断）。
+然后运行 `pnpm check:data` 和 `pnpm check:chem`。校验器会拒绝原子或电荷不守恒、
+系数没有化成最简整数比，以及同一组反应物对应多条判定的记录。
+教材特例记录册次和章节，并按条目标明条件、产物状态和可逆符号。内容参考人教版
+九年级化学 2024 年版及高中化学 2019 年版。
 
 **加一个物质**：`data/substances.json`，`id` 必须就是化学式本身（如 `Na[Al(OH)4]`）。
 
 **改关卡**：`data/levels.json`。`shelf` 是这一关的试剂架，
-校验器会检查「至少 3 条可打出的反应」和「至少 1 条能命中弱点」。
+`check:data` 检查手写发牌池，`check:chem` 检查试剂架的可打组合（至少 8 组，其中至少 2 组可命中弱点）。
 
 ## 部署
 
@@ -92,7 +95,7 @@ AGENTS.md        给「两个人的 AI」看的项目宪法
 |---|---|---|
 | 网页（主） | `pnpm build` | `dist/`，静态托管即可 |
 | 离线单文件 | `pnpm build:single` | `dist-single/index.html`，双击即玩 |
-| 桌面 exe | 暂不做 | — |
+| Windows x64 | 以同一份离线构建打包 | [GitHub Releases](https://github.com/ShanFuM/reagent-era/releases) |
 
 更新线上版本：
 
@@ -103,9 +106,11 @@ pnpm ship     # build + build:single + 部署到 Cloudflare Pages
 > 部署需要 Cloudflare 登录态（`wrangler login`），凭证存在本机 `~/.wrangler`。
 > 首次部署若报网络超时，重跑一次即可。
 
+每次验证通过的改动同步 GitHub 主分支和现有 Cloudflare 正式站。更新比赛材料时一并同步离线包和 GitHub Release。嘉年华 KV 的原始场景在 `artwork/carnival/`，Windows 上安装 Pillow 和 psd-tools 后运行 `python scripts/render-carnival-kv.py` 可导出 PNG 和分层 PSD。
+
 静态托管选型（国内访问 + 备案成本已在 `docs/GDD.md` 讨论过）：
 
-- **Cloudflare Pages**：已采用。连 GitHub，push 自动部署，自带 HTTPS；国内访问一般
+- **Cloudflare Pages**：已采用，使用 Wrangler 更新现有正式站，自带 HTTPS
 - **阿里云 OSS 香港节点 + 自有域名**：无需备案，国内速度更好，约 10 元/月
 - **阿里云大陆节点**：必须 ICP 备案，2–4 周，赶不上 12-01
 
@@ -135,9 +140,9 @@ python scripts/md2txt.py docs/运行与玩法说明.md submit/运行包/运行�
 
 ## 现状
 
-- [x] 28 关全部可玩（四条年级线各 12 关），150 条手写方程式，109 种物质
+- [x] 28 关全部可玩（四条年级线各 12 关），168 条手写方程式，112 种物质
 - [x] **四条年级线**：初三 / 高一 / 高二 / 高三各 12 关，前 4 关共用（新手教程）
-- [x] **反应规则引擎**：任意两种物质都能按化学规律判定，不再依赖查表
+- [x] **反应判定**：手写方程式优先，已支持的两试剂类型可用化学规则推断。需要特定实验条件或多种反应物的组合按教材条目收录。
 - [x] 配平系统（16–22 秒倒计时，完美配平加成）
 - [x] 弱点 / 抗性 / 护甲 / 灼烧 / 窒息 / 护盾 / 腐蚀
 - [x] 化学数据自动校验 + 无头对战模拟

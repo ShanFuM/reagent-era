@@ -31,6 +31,12 @@ jobs:
       - name: 反应判定回归
         run: pnpm check:chem
 
+      - name: 化学式与配平单元测试
+        run: pnpm test
+
+      - name: 战斗状态回归与全关卡模拟
+        run: pnpm check:sim
+
       - name: 界面渲染冒烟
         run: pnpm check:ui
 

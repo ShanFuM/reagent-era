@@ -1,13 +1,15 @@
 /**
- * 无头对战模拟：用随机策略把 12 关各打若干遍，检查
+ * 无头对战模拟：用随机策略把所有关卡各打若干遍，检查
  * 1) 战斗循环不会卡死；2) 不会抛出异常；3) 胜负分布合理。
  *
  * 构建：vite build --ssr scripts/sim.ts --outDir .sim
  * 运行：node .sim/sim.js
  */
 import { LEVELS, lookupReaction } from '../src/engine/data';
+import assert from 'node:assert/strict';
 import {
   advance,
+  chainView,
   confirmBalance,
   createBattle,
   resolveMisfire,
@@ -15,8 +17,89 @@ import {
   submitSelection,
   toggleBoost,
   toggleCard,
+  useHint,
 } from '../src/engine/battle';
 import type { BattleState } from '../src/engine/battle';
+
+// 走玩家实际出招入口，覆盖「能配平但未约分」和最后一击的校对卡。
+const testLevel = LEVELS.find((level) => level.id === 3)!;
+const testHand = ['Fe', 'HCl'];
+const testBattle = { ...createBattle(testLevel), hand: testHand, enemyHp: 1 };
+const selected = testHand.reduce((state, _, i) => toggleCard(state, i), testBattle);
+const balance = submitSelection(selected);
+assert.equal(balance.phase, 'balance');
+assert.match(confirmBalance(balance, [1, 1, 1, 1], true).lastResult?.balanceFeedback ?? '', /H、Cl|Cl、H/);
+const multiple = confirmBalance(balance, [2, 4, 2, 2], true);
+assert.equal(multiple.lastResult?.accuracy, 'wrong');
+assert.match(multiple.lastResult?.balanceFeedback ?? '', /同时除以 2/);
+assert.equal(confirmBalance(balance, [1, 2, 1, 0.5], true).lastResult?.accuracy, 'wrong');
+assert.match(skipBalance(balance, true).lastResult?.balanceFeedback ?? '', /时间已用尽/);
+const finish = confirmBalance(balance, [1, 2, 1, 1], true);
+assert.equal(finish.lastResult?.accuracy, 'perfect');
+assert.equal(finish.phase, 'resolving');
+const won = advance(finish);
+assert.equal(won.phase, 'win');
+assert.equal(won.stats.turns, 1);
+const misfire = submitSelection({ ...testBattle, hand: [...testHand, 'H2O'], selected: [0, 1, 2] });
+assert.match(misfire.misfire?.suggestion ?? '', /铁.*盐酸/);
+assert.equal(resolveMisfire(misfire).stats.turns, 1);
+const bossLevel = LEVELS.find((level) => level.id === 12)!;
+const bossOpening = createBattle(bossLevel);
+const firstStep = bossLevel.phases?.[0].required?.[0];
+assert(firstStep);
+const hintedStep = useHint({ ...bossOpening, reactionCounts: { [firstStep]: 1 } });
+assert.equal(lookupReaction(hintedStep.hint.map((i) => hintedStep.hand[i]))?.id, firstStep);
+const chainInput: BattleState = {
+  ...bossOpening,
+  chainStep: 1,
+  hand: ['Na[Al(OH)4]', 'CO2'],
+  deck: ['HCl', 'Al(OH)3'],
+  discard: [],
+  selected: [0, 1],
+};
+assert.equal(chainView(chainInput)?.nodes[2].id, 'Al(OH)3');
+const chainResult = confirmBalance(submitSelection(chainInput), [1, 1, 1, 1], true);
+assert.deepEqual(chainResult.hand, ['Al(OH)3']);
+assert.deepEqual(chainResult.deck, ['HCl']);
+
+const colloidLevel = LEVELS.find((level) => level.id === 7)!;
+const colloidBattle = submitSelection({
+  ...createBattle(colloidLevel),
+  hand: ['H2O', 'FeCl3'],
+  selected: [0, 1],
+});
+assert.equal(colloidBattle.phase, 'balance');
+assert.deepEqual(colloidBattle.pending?.colloid, ['Fe(OH)3']);
+assert.equal(confirmBalance(colloidBattle, [1, 3, 1, 3], true).lastResult?.accuracy, 'perfect');
+
+// 发牌和提示以方程式为准，隐式用水和显式选水算同一条。
+const aliasHand = ['AlCl3', 'Na2CO3', 'H2O', 'HCl'];
+const aliasKey = lookupReaction(aliasHand.slice(0, 2))?.id;
+assert(aliasKey);
+assert.equal(lookupReaction(aliasHand.slice(0, 3))?.id, aliasKey);
+const newHint = useHint({ ...testBattle, hand: aliasHand, reactionCounts: { [aliasKey]: 1 } });
+assert(newHint.hint.length > 0);
+assert.notEqual(lookupReaction(newHint.hint.map((i) => aliasHand[i]))?.id, aliasKey);
+
+const iron = lookupReaction(['Fe', 'HCl'])?.id;
+const neutral = lookupReaction(['NaOH', 'HCl'])?.id;
+assert(iron && neutral);
+const smallLevel = { ...testLevel, shelf: ['Fe', 'HCl', 'NaOH'], requireBalance: false };
+const smallBattle = { ...createBattle(smallLevel), phase: 'resolving' as const };
+const fresh = advance({ ...smallBattle, reactionCounts: { [neutral]: 1 } });
+assert.equal(lookupReaction(fresh.hand.slice(0, 2))?.id, iron);
+const fallback = advance({ ...smallBattle, reactionCounts: { [neutral]: 3, [iron]: 1 } });
+assert.equal(lookupReaction(fallback.hand.slice(0, 2))?.id, iron);
+const repeat = submitSelection({ ...fallback, selected: [0, 1] });
+assert.equal(repeat.reactionCounts[iron], 2);
+assert.equal(repeat.lastResult?.reactionKey, iron);
+
+const generated = lookupReaction(['Mg', 'CuSO4'])?.id;
+const magnesiumAcid = lookupReaction(['Mg', 'HCl'])?.id;
+assert(generated?.startsWith('gen:') && magnesiumAcid);
+const generatedBattle = createBattle({ ...smallLevel, shelf: ['Mg', 'CuSO4', 'HCl'] });
+const generatedFallback = advance({ ...generatedBattle, phase: 'resolving', reactionCounts: { [magnesiumAcid]: 1 } });
+assert.equal(lookupReaction(generatedFallback.hand.slice(0, 2))?.id, generated);
 
 function pickMove(s: BattleState): number[] {
   const idx = s.hand.map((_, i) => i);
@@ -110,4 +193,4 @@ if (stuck > 0) {
   console.error('✗ 存在卡死的对局，需要检查战斗循环');
   process.exit(1);
 }
-console.log('✓ 12 关战斗循环全部可正常结束');
+console.log(`✓ ${LEVELS.length} 关战斗循环全部可正常结束`);

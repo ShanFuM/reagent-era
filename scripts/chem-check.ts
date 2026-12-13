@@ -7,13 +7,19 @@
  * 构建：vite build --ssr scripts/chem-check.ts --outDir .sim
  * 运行：node .sim/chem-check.js
  */
-import { LEVELS, lookupReaction, SUBSTANCES } from '../src/engine/data';
-import { formatFormula } from '../src/engine/formula.js';
+import { LEVELS, lookupReaction, playableReactions, REACTIONS, SUBSTANCES } from '../src/engine/data';
+import { conditionText, equationText, productMark } from '../src/engine/equation';
+import { checkBalance, formatFormula, gcdAll } from '../src/engine/formula.js';
 
 interface Case {
   pair: [string, string];
   expect: boolean;
   note?: string;
+  products?: string[];
+  gas?: string[];
+  precipitate?: string[];
+  condition?: string;
+  alternateProducts?: string[];
 }
 
 const CASES: Case[] = [
@@ -45,6 +51,8 @@ const CASES: Case[] = [
   { pair: ['HCl', 'Ca(OH)2'], expect: true },
   { pair: ['H2SO4', 'Ba(OH)2'], expect: true },
   { pair: ['HCl', 'Cu(OH)2'], expect: true, note: '难溶碱也能中和' },
+  { pair: ['CH3COOH', 'KOH'], expect: true, products: ['CH3COOK', 'H2O'], gas: [] },
+  { pair: ['H2SO4', 'Ba(OH)2'], expect: true, precipitate: ['BaSO4'] },
 
   // —— 酸 + 碳酸盐 ——
   { pair: ['HCl', 'CaCO3'], expect: true },
@@ -65,6 +73,18 @@ const CASES: Case[] = [
   { pair: ['NaCl', 'Na2SO4'], expect: false, note: '两个都可溶，没有沉淀' },
   { pair: ['Na2SO4', 'KCl'], expect: false },
   { pair: ['H2SO4', 'NaNO3'], expect: false },
+  { pair: ['AgNO3', 'KBr'], expect: true, products: ['AgBr', 'KNO3'], precipitate: ['AgBr'] },
+  { pair: ['AgNO3', 'KI'], expect: true, products: ['AgI', 'KNO3'], precipitate: ['AgI'] },
+  { pair: ['CuCl2', 'KI'], expect: false, note: '必须另写涉及 CuI 和碘的氧化还原反应，不能生成 CuI₂' },
+  { pair: ['AlCl3', 'Na2CO3'], expect: true, products: ['Al(OH)3', 'CO2', 'NaCl'], precipitate: ['Al(OH)3'], gas: ['CO2'], alternateProducts: ['[Al(OH)₄]⁻'] },
+  { pair: ['AlCl3', 'Na2S'], expect: true, products: ['Al(OH)3', 'H2S', 'NaCl'], precipitate: ['Al(OH)3'], gas: ['H2S'] },
+  { pair: ['FeCl3', 'Na2S'], expect: true, products: ['FeCl2', 'S', 'NaCl'], precipitate: ['S'], alternateProducts: ['FeS'] },
+  { pair: ['FeCl3', 'Na2SO3'], expect: true, products: ['FeCl2', 'Na2SO4', 'HCl'] },
+  { pair: ['AgCl', 'KI'], expect: true, products: ['AgI', 'KCl'], precipitate: ['AgI'], alternateProducts: ['Ag₂S'] },
+  { pair: ['AgCl', 'Na2S'], expect: true, products: ['Ag2S', 'NaCl'], precipitate: ['Ag2S'] },
+  { pair: ['AgNO3', 'NaOH'], expect: true, products: ['Ag2O', 'NaNO3', 'H2O'], precipitate: ['Ag2O'] },
+  { pair: ['CuSO4', 'Na2CO3'], expect: true, products: ['Cu2(OH)2CO3', 'Na2SO4', 'CO2'], precipitate: ['Cu2(OH)2CO3'] },
+  { pair: ['Na', 'CuSO4'], expect: true, products: ['Cu(OH)2', 'Na2SO4', 'H2'], gas: ['H2'], precipitate: ['Cu(OH)2'] },
 
   // —— 碱性氧化物 + 酸 ——
   { pair: ['Fe2O3', 'HCl'], expect: true },
@@ -73,10 +93,18 @@ const CASES: Case[] = [
 
   // —— 酸 + 盐（强酸制弱酸 / 沉淀）——
   { pair: ['HCl', 'Na2S'], expect: true, note: '生成硫化氢' },
+  { pair: ['HCl', 'FeS'], expect: true, products: ['FeCl2', 'H2S'], gas: ['H2S'] },
+  { pair: ['HCl', 'Na2SO3'], expect: true, products: ['NaCl', 'SO2', 'H2O'], gas: ['SO2'] },
+  { pair: ['HCl', 'CH3COONa'], expect: true, products: ['CH3COOH', 'NaCl'], gas: [] },
+  { pair: ['HNO3', 'Na2SO3'], expect: false, note: '氧化性酸不套用产气规则' },
   { pair: ['H2SO4', 'BaCl2'], expect: true },
 
   // —— 氧化还原特例 ——
   { pair: ['KMnO4', 'H2S'], expect: true, note: '用户报的缺失项' },
+  { pair: ['HNO3', 'SO2'], expect: true, products: ['H2SO4', 'NO2'], gas: ['NO2'], condition: '常温（浓硝酸）', alternateProducts: ['NO↑'] },
+  { pair: ['KMnO4', 'SO2'], expect: true, products: ['K2SO4', 'MnSO4', 'H2SO4'], alternateProducts: ['MnO₂'] },
+  { pair: ['KMnO4', 'Na2SO3'], expect: true, products: ['MnO2', 'Na2SO4', 'KOH'], alternateProducts: ['Mn²⁺'] },
+  { pair: ['Cl2', 'SO2'], expect: true, products: ['H2SO4', 'HCl'] },
   { pair: ['Cl2', 'NaBr'], expect: true },
   { pair: ['Cl2', 'KI'], expect: true },
 
@@ -93,7 +121,9 @@ const CASES: Case[] = [
   { pair: ['CO2', 'Ca(OH)2'], expect: true },
 
   // —— 金属 + 非金属 ——
+  { pair: ['Fe', 'O2'], expect: true, products: ['Fe3O4'], condition: '点燃（铁丝在氧气中燃烧）', alternateProducts: ['Fe₂O₃', '水合铁氧化物'] },
   { pair: ['Zn', 'O2'], expect: true },
+  { pair: ['K', 'O2'], expect: false, note: '无明确条件时不能把 K₂O 当作通用产物' },
   { pair: ['Na', 'Cl2'], expect: true },
   { pair: ['Fe', 'S'], expect: true },
   { pair: ['Ag', 'O2'], expect: false, note: '银不与氧气反应' },
@@ -109,6 +139,14 @@ const CASES: Case[] = [
   { pair: ['HCl', 'H2O'], expect: false, note: '水不是碱性氧化物，曾经推出 HCl + H₂O = HCl + H₂O' },
   { pair: ['NaOH', 'H2O'], expect: false, note: '碱溶于水不是化学反应' },
   { pair: ['H2O2', 'HCl'], expect: false, note: '过氧化氢同样不能被当成碱性氧化物' },
+  { pair: ['NO', 'O2'], expect: true, products: ['NO2'], gas: [] },
+  { pair: ['Cu', 'H2SO4'], expect: true, condition: '加热（浓硫酸）' },
+  { pair: ['NaCl', 'H2O'], expect: true, condition: '通电（饱和食盐水）', gas: ['Cl2', 'H2'] },
+  { pair: ['Cu', 'HNO3'], expect: true, products: ['Cu(NO3)2', 'NO', 'H2O'], alternateProducts: ['NO₂'] },
+  { pair: ['Cl2', 'NaOH'], expect: true, alternateProducts: ['NaClO₃'] },
+  { pair: ['AlCl3', 'NaOH'], expect: true, alternateProducts: ['Al(OH)₃'] },
+  { pair: ['ZnCl2', 'KOH'], expect: true, products: ['Zn(OH)2', 'KCl'], alternateProducts: ['[Zn(OH)₄]²⁻'] },
+  { pair: ['CO2', 'KOH'], expect: true, products: ['K2CO3', 'H2O'], alternateProducts: ['碳酸氢盐'] },
 
   // —— 必须有解的关卡 ——
   { pair: ['Zn', 'CuSO4'], expect: true },
@@ -116,6 +154,51 @@ const CASES: Case[] = [
 
 let failed = 0;
 const lines: string[] = [];
+
+// 教材会用相同化学式表示两种不同状态，显示时仍须区分胶体与沉淀。
+const textbookCases = [
+  { ids: ['H2O', 'FeCl3'], equation: 'FeCl₃ + 3H₂O = Fe(OH)₃（胶体） + 3HCl' },
+  { ids: ['FeCl3', 'NaOH'], equation: 'FeCl₃ + 3NaOH = Fe(OH)₃↓ + 3NaCl' },
+  { ids: ['SO2', 'H2O'], equation: 'SO₂ + H₂O ⇌ H₂SO₃' },
+  { ids: ['HNO3', 'SO2'], equation: 'SO₂ + 2HNO₃ = H₂SO₄ + 2NO₂↑' },
+  { ids: ['H2O', 'HNO3', 'SO2'], equation: '3SO₂ + 2HNO₃ + 2H₂O = 3H₂SO₄ + 2NO↑' },
+  { ids: ['NH3', 'H2O'], equation: 'NH₃ + H₂O ⇌ NH₃·H₂O' },
+  { ids: ['NH4Cl'], equation: 'NH₄Cl = NH₃↑ + HCl↑' },
+  { ids: ['Mg', 'H2O'], equation: 'Mg + 2H₂O = Mg(OH)₂ + H₂↑' },
+  { ids: ['Cu', 'S'], equation: '2Cu + S = Cu₂S' },
+  { ids: ['O2', 'FeCl2', 'HCl'], equation: '4FeCl₂ + O₂ + 4HCl = 4FeCl₃ + 2H₂O' },
+  { ids: ['KMnO4', 'FeSO4', 'H2SO4'], equation: '2KMnO₄ + 10FeSO₄ + 8H₂SO₄ = 2MnSO₄ + 5Fe₂(SO₄)₃ + K₂SO₄ + 8H₂O' },
+  { ids: ['H2O2', 'MnO2'], equation: '2H₂O₂ = 2H₂O + O₂↑' },
+  { ids: ['MnO2', 'KClO3'], equation: '2KClO₃ = 2KCl + 3O₂↑' },
+  { ids: ['Na2CO3', 'H2O'], equation: 'Na₂CO₃ + H₂O ⇌ NaHCO₃ + NaOH' },
+  { ids: ['Br2', 'H2O'], equation: 'Br₂ + H₂O ⇌ HBr + HBrO' },
+  { ids: ['NO2', 'O2', 'H2O'], equation: '4NO₂ + O₂ + 2H₂O = 4HNO₃' },
+  { ids: ['Al', 'NaOH'], equation: '2Al + 2NaOH + 6H₂O = 2Na[Al(OH)₄] + 3H₂↑' },
+];
+for (const { ids, equation } of textbookCases) {
+  const hit = lookupReaction(ids);
+  if (hit && equationText(hit.reaction) === equation) {
+    lines.push(`✓ 教材反应 ${equation}`);
+  } else {
+    failed += 1;
+    lines.push(`✗ 教材反应 ${ids.join(' + ')} 应显示 ${equation}，实际为 ${hit ? equationText(hit.reaction) : '未收录'}`);
+  }
+}
+
+// 每条允许加选催化剂或省选溶剂的判定都必须回到原方程式。
+for (const [id, reaction] of Object.entries(REACTIONS)) {
+  for (const alias of reaction.cardAliases ?? []) {
+    if (lookupReaction(alias)?.id !== id || lookupReaction([...alias].reverse())?.id !== id) {
+      failed += 1;
+      lines.push(`✗ ${alias.join(' + ')} 找不到原方程式 ${id}`);
+    }
+  }
+}
+const level10 = LEVELS.find(({ id }) => id === 10);
+if (!level10 || !playableReactions(level10).some(([id]) => id === 'r175')) {
+  failed += 1;
+  lines.push('✗ 第 10 关必须能用氯化铝与碳酸钠两张牌打出水解，水计入配平。');
+}
 
 for (const testCase of CASES) {
   const [a, b] = testCase.pair;
@@ -138,6 +221,21 @@ for (const testCase of CASES) {
     continue;
   }
   if (hit) {
+    const sameSet = (actual: string[], expected?: string[]) =>
+      !expected || JSON.stringify(actual.sort()) === JSON.stringify([...expected].sort());
+    const products = hit.reaction.products.map(([id]) => id);
+    const notes = hit.reaction.otherConditions?.map(({ outcome }) => outcome).join(' ') ?? '';
+    if (
+      !sameSet([...products], testCase.products) ||
+      !sameSet(products.filter((id) => productMark(hit.reaction, id) === '↑'), testCase.gas) ||
+      !sameSet(products.filter((id) => productMark(hit.reaction, id) === '↓'), testCase.precipitate) ||
+      (testCase.condition && conditionText(hit.reaction) !== testCase.condition) ||
+      testCase.alternateProducts?.some((product) => !notes.includes(product))
+    ) {
+      failed += 1;
+      lines.push(`✗ ${a} + ${b} 的生成物、标记或条件与预期不符`);
+      continue;
+    }
     const eq = [
       ...hit.reaction.reactants.map(([id, n]) => `${n > 1 ? n : ''}${formatFormula(id)}`),
     ].join(' + ');
@@ -205,7 +303,25 @@ let totalPairs = 0;
 for (let i = 0; i < names.length; i += 1) {
   for (let j = i + 1; j < names.length; j += 1) {
     totalPairs += 1;
-    if (lookupReaction([names[i], names[j]])) reactingPairs += 1;
+    const hit = lookupReaction([names[i], names[j]]);
+    const reversed = lookupReaction([names[j], names[i]]);
+    if (JSON.stringify(hit) !== JSON.stringify(reversed)) {
+      failed += 1;
+      lines.push(`✗ ${names[i]} + ${names[j]} 调换选牌顺序后判定不一致`);
+    }
+    if (!hit) continue;
+    reactingPairs += 1;
+    const { reactants, products } = hit.reaction;
+    const terms = (side: [string, number][]) => side.map(([formula, n]) => ({ formula, n }));
+    const coefficients = [...reactants, ...products].map(([, n]) => n);
+    if (
+      !checkBalance(terms(reactants), terms(products)).balanced ||
+      !coefficients.every((n) => Number.isInteger(n) && n > 0 && n <= 30) ||
+      gcdAll(coefficients) !== 1
+    ) {
+      failed += 1;
+      lines.push(`✗ ${hit.id} 的系数不守恒、不可输入或未约成最简`);
+    }
   }
 }
 const percent = ((reactingPairs / totalPairs) * 100).toFixed(1);

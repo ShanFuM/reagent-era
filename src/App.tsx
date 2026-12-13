@@ -3,8 +3,9 @@ import Stage from './ui/Stage';
 import TitleScreen from './ui/TitleScreen';
 import LevelSelect from './ui/LevelSelect';
 import BattleScreen from './ui/BattleScreen';
-import { startBgm, unlock } from './audio/sound';
-import { LEVELS } from './engine/data';
+import AudioToggle from './ui/AudioToggle';
+import { isMuted, setMusicBattle, setMuted, sfx, startBgm, stopBgm } from './audio/sound';
+import { GRADE_LINES, LEVELS } from './engine/data';
 import type { GradeLine } from './engine/data';
 
 const STORE_KEY = 'reagent-era.progress.v1';
@@ -15,7 +16,8 @@ function loadCleared(): number[] {
     const raw = window.localStorage.getItem(STORE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((n): n is number => typeof n === 'number') : [];
+    if (!Array.isArray(parsed)) return [];
+    return LEVELS.filter((level) => parsed.includes(level.id)).map((level) => level.id);
   } catch {
     return [];
   }
@@ -33,7 +35,7 @@ function lineOfLevelId(id: number): GradeLine {
 function loadLine(): GradeLine | null {
   try {
     const raw = window.localStorage.getItem(LINE_KEY);
-    return raw && raw.length > 0 ? (raw as GradeLine) : null;
+    return GRADE_LINES.find((line) => line === raw) ?? null;
   } catch {
     return null;
   }
@@ -58,6 +60,7 @@ export default function App() {
   const initial = parseHash();
   const [screen, setScreen] = useState<Screen>(initial.screen);
   const [levelId, setLevelId] = useState(initial.levelId);
+  const [muted, setAudioMuted] = useState(isMuted);
   const [cleared, setCleared] = useState<number[]>(loadCleared);
   const [line, setLine] = useState<GradeLine>(
     () => (initial.screen === 'battle' ? lineOfLevelId(initial.levelId) : loadLine() ?? '高三'),
@@ -81,19 +84,25 @@ export default function App() {
 
   // 浏览器要求首次发声在用户手势之后，这里挂一次性监听，深链直接进战斗也能出声
   useEffect(() => {
-    const onFirstGesture = () => {
-      unlock();
-      startBgm();
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
+    const gestures = ['pointerup', 'click'];
+    const removeListeners = () => {
+      for (const event of gestures) window.removeEventListener(event, onFirstGesture, true);
     };
-    window.addEventListener('pointerdown', onFirstGesture);
-    window.addEventListener('keydown', onFirstGesture);
+    const onFirstGesture = (event: Event) => {
+      if (!event.isTrusted || navigator.userActivation?.isActive === false) return;
+      startBgm();
+      removeListeners();
+    };
+    for (const event of gestures) window.addEventListener(event, onFirstGesture, true);
     return () => {
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
+      stopBgm();
+      removeListeners();
     };
   }, []);
+
+  useEffect(() => {
+    setMusicBattle(screen === 'battle');
+  }, [screen]);
 
   const markCleared = useCallback((id: number) => {
     setCleared((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -105,10 +114,19 @@ export default function App() {
   }, []);
 
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0];
+  const audioControl = <AudioToggle muted={muted} onToggle={() => {
+    const next = !muted;
+    setMuted(next);
+    setAudioMuted(next);
+    if (!next) {
+      startBgm();
+      sfx('enter');
+    }
+  }} />;
 
   return (
     <Stage>
-      {screen === 'title' && <TitleScreen onStart={() => setScreen('select')} />}
+      {screen === 'title' && <TitleScreen onStart={() => setScreen('select')} audioControl={audioControl} />}
 
       {screen === 'select' && (
         <LevelSelect
@@ -117,6 +135,7 @@ export default function App() {
           onLine={setLine}
           onPick={startLevel}
           onBack={() => setScreen('title')}
+          audioControl={audioControl}
         />
       )}
 
@@ -128,6 +147,7 @@ export default function App() {
           onExit={() => setScreen('select')}
           onCleared={markCleared}
           onNext={startLevel}
+          audioControl={audioControl}
         />
       )}
     </Stage>

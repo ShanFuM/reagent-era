@@ -138,11 +138,18 @@
     ],
     "type": "置换",
     "condition": "常温",
+    "conditionDetail": "稀硫酸",
     "phenomenon": "产生气泡，实验室制氢气的常用方法",
     "gas": [
       "H2"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "加热的浓硫酸",
+        "outcome": "典型含硫还原产物为 SO₂，稀硫酸条件下则放出 H₂。"
+      }
+    ]
   },
   "r05": {
     "levels": [
@@ -173,11 +180,22 @@
     ],
     "type": "置换",
     "condition": "常温",
+    "conditionDetail": "稀硫酸",
     "phenomenon": "溶液变浅绿色，冒气泡",
     "gas": [
       "H2"
     ],
-    "stars": 2
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "室温浓硫酸",
+        "outcome": "铁表面钝化，反应受阻。"
+      },
+      {
+        "condition": "加热的浓硫酸",
+        "outcome": "铁可继续被氧化，硫酸通常被还原为 SO₂。"
+      }
+    ]
   },
   "r06": {
     "levels": [
@@ -304,9 +322,19 @@
     ],
     "type": "化合",
     "condition": "点燃",
+    "conditionDetail": "铁丝在氧气中燃烧",
     "phenomenon": "火星四射，生成黑色固体",
     "stars": 3,
-    "trap": "产物是 Fe₃O₄，不是 Fe₂O₃"
+    "otherConditions": [
+      {
+        "condition": "铁长时间高温氧化",
+        "outcome": "氧化层可同时含 Fe₂O₃、Fe₃O₄ 等，组成随温度与供氧条件而变。"
+      },
+      {
+        "condition": "潮湿空气中缓慢锈蚀",
+        "outcome": "生成的铁锈含水合铁氧化物，常简写为 Fe₂O₃·xH₂O。"
+      }
+    ]
   },
   "r10": {
     "levels": [
@@ -333,6 +361,13 @@
     "type": "化合",
     "condition": "点燃",
     "phenomenon": "耀眼白光，生成白色固体",
+    "conditionDetail": "氧气充足",
+    "otherConditions": [
+      {
+        "condition": "在空气中燃烧",
+        "outcome": "主要生成 MgO，也可能有少量 Mg₃N₂。"
+      }
+    ],
     "stars": 3
   },
   "r11": {
@@ -362,8 +397,15 @@
     ],
     "type": "化合",
     "condition": "加热",
+    "conditionDetail": "铜在空气中加热",
     "phenomenon": "红色铜变黑",
-    "stars": 2
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "供氧受限时氧化",
+        "outcome": "可生成砖红色的氧化亚铜 Cu₂O。"
+      }
+    ]
   },
   "r12": {
     "levels": [
@@ -554,8 +596,15 @@
     ],
     "type": "中和",
     "condition": "常温",
+    "conditionDetail": "碱足量，完全中和",
     "phenomenon": "放热，无明显外观变化",
-    "stars": 2
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "氢氧化钠不足，硫酸过量",
+        "outcome": "可先生成 NaHSO₄。"
+      }
+    ]
   },
   "r18": {
     "levels": [
@@ -718,11 +767,18 @@
     ],
     "type": "产气",
     "condition": "常温",
+    "conditionDetail": "盐酸足量",
     "phenomenon": "剧烈冒泡，产生能使石灰水变浑浊的气体",
     "gas": [
       "CO2"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "盐酸不足，碳酸钠过量",
+        "outcome": "可先生成 NaHCO₃，继续加酸才会放出 CO₂。"
+      }
+    ]
   },
   "r23": {
     "levels": [
@@ -828,7 +884,13 @@
     "precipitate": [
       "Fe(OH)3"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "改用水、按教材沸水条件",
+        "outcome": "可形成 Fe(OH)₃ 胶体。常温下配成溶液时只发生部分水解。"
+      }
+    ]
   },
   "r26": {
     "levels": [
@@ -1016,12 +1078,20 @@
     ],
     "type": "沉淀",
     "condition": "常温",
+    "conditionDetail": "石灰水足量",
     "phenomenon": "澄清石灰水变浑浊",
     "precipitate": [
       "CaCO3"
     ],
     "stars": 3,
-    "trap": "检验 CO₂ 的方法"
+    "trap": "检验 CO₂ 的方法",
+    "otherConditions": [
+      {
+        "condition": "继续通入过量 CO₂",
+        "outcome": "CaCO₃ 沉淀逐渐转为可溶的 Ca(HCO₃)₂，浑浊消失。"
+      }
+    ],
+    "textbook": "人教版九年级化学（2024年版）上册 第六单元 碳和碳的氧化物"
   },
   "r32": {
     "levels": [
@@ -1051,6 +1121,7 @@
     ],
     "type": "化合",
     "condition": "常温",
+    "reversible": true,
     "phenomenon": "溶液显酸性，能使石蕊变红",
     "stars": 2,
     "quiz": {
@@ -1092,8 +1163,15 @@
     ],
     "type": "化合",
     "condition": "点燃",
+    "conditionDetail": "氧气充足，完全燃烧",
     "phenomenon": "发出白光，放出大量热",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "氧气不足",
+        "outcome": "不完全燃烧可生成 CO。"
+      }
+    ]
   },
   "r34": {
     "levels": [
@@ -1122,6 +1200,13 @@
     "type": "化合",
     "condition": "高温",
     "phenomenon": "生成可燃性气体一氧化碳",
+    "reversible": true,
+    "otherConditions": [
+      {
+        "condition": "降低温度",
+        "outcome": "在该平衡体系中，平衡倾向于 CO₂ 和单质碳一侧。"
+      }
+    ],
     "stars": 2
   },
   "r35": {
@@ -1283,6 +1368,8 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "氯气溶于水",
+    "reversible": true,
     "phenomenon": "黄绿色气体溶解，溶液有漂白性",
     "stars": 3,
     "trap": "Cl₂ 既是氧化剂又是还原剂",
@@ -1295,7 +1382,13 @@
       ],
       "answer": 0,
       "explain": "NaOH 消耗 HCl 和 HClO，使平衡正向移动，所以碱液能吸收更多氯气。"
-    }
+    },
+    "otherConditions": [
+      {
+        "condition": "氯水受光照",
+        "outcome": "HClO 会分解，逐渐生成 HCl 并放出 O₂。"
+      }
+    ]
   },
   "r40": {
     "levels": [
@@ -1329,8 +1422,15 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "冷、稀氢氧化钠溶液",
     "phenomenon": "黄绿色褪去，用于尾气处理",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "热、浓氢氧化钠溶液",
+        "outcome": "含氧产物主要为 NaClO₃，而冷稀条件下为 NaClO。"
+      }
+    ]
   },
   "r41": {
     "levels": [
@@ -1362,8 +1462,15 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "冷的石灰乳",
     "phenomenon": "工业制漂白粉",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "次氯酸盐受热",
+        "outcome": "可歧化为氯酸盐和氯化物，含氧盐可变为 Ca(ClO₃)₂。"
+      }
+    ]
   },
   "r42": {
     "levels": [
@@ -1423,7 +1530,14 @@
     "type": "置换",
     "condition": "常温",
     "phenomenon": "溶液变棕黄色，淀粉变蓝",
-    "stars": 3
+    "stars": 3,
+    "conditionDetail": "氯气适量，碘化钾水溶液",
+    "otherConditions": [
+      {
+        "condition": "氧化剂继续过量",
+        "outcome": "生成的碘还可能进一步被氧化为更高价含氧碘物种。"
+      }
+    ]
   },
   "r44": {
     "levels": [
@@ -1505,7 +1619,14 @@
     "type": "化合",
     "condition": "点燃",
     "phenomenon": "安静燃烧，苍白色火焰，产生白雾",
-    "stars": 2
+    "stars": 2,
+    "conditionDetail": "点燃或强光引发",
+    "otherConditions": [
+      {
+        "condition": "无引发条件",
+        "outcome": "反应可很慢；光照能显著改变反应速率。"
+      }
+    ]
   },
   "r47": {
     "levels": [
@@ -1539,12 +1660,18 @@
     ],
     "type": "氧化还原",
     "condition": "加热",
+    "conditionDetail": "浓盐酸",
     "phenomenon": "实验室制氯气，需浓盐酸",
     "gas": [
       "Cl2"
     ],
     "stars": 3,
-    "trap": "必须用浓盐酸，稀盐酸不反应"
+    "otherConditions": [
+      {
+        "condition": "稀盐酸",
+        "outcome": "在教材所示条件下不产生 Cl₂。"
+      }
+    ]
   },
   "r48": {
     "levels": [
@@ -1603,9 +1730,15 @@
     ],
     "type": "化合",
     "condition": "加热",
+    "conditionDetail": "钠在氧气中燃烧",
     "phenomenon": "黄色火焰，生成淡黄色固体",
     "stars": 3,
-    "trap": "常温生成 Na₂O，加热生成 Na₂O₂"
+    "otherConditions": [
+      {
+        "condition": "常温下在空气中缓慢氧化",
+        "outcome": "初期可形成 Na₂O。"
+      }
+    ]
   },
   "r50": {
     "levels": [
@@ -1637,7 +1770,14 @@
     "gas": [
       "O2"
     ],
-    "stars": 3
+    "stars": 3,
+    "conditionDetail": "水溶液，按后续分解的总反应",
+    "otherConditions": [
+      {
+        "condition": "分解前",
+        "outcome": "可先形成 H₂O₂，继续分解才释放 O₂。"
+      }
+    ]
   },
   "r51": {
     "levels": [
@@ -1669,7 +1809,14 @@
     "gas": [
       "O2"
     ],
-    "stars": 3
+    "stars": 3,
+    "conditionDetail": "按生成碳酸钠的阶段表示",
+    "otherConditions": [
+      {
+        "condition": "继续接触过量 CO₂ 和水",
+        "outcome": "形成的 Na₂CO₃ 可继续转化为 NaHCO₃。"
+      }
+    ]
   },
   "r52": {
     "levels": [
@@ -1723,7 +1870,25 @@
     "type": "化合",
     "condition": "常温",
     "phenomenon": "侯氏制碱法的关键一步",
-    "stars": 2
+    "stars": 2,
+    "cardAliases": [
+      [
+        "Na2CO3",
+        "CO2"
+      ]
+    ],
+    "conditionDetail": "碳酸钠水溶液，二氧化碳足量",
+    "otherConditions": [
+      {
+        "condition": "二氧化碳不足",
+        "outcome": "溶液中可能同时含 CO₃²⁻ 和 HCO₃⁻。"
+      },
+      {
+        "condition": "加热碳酸氢钠",
+        "outcome": "可分解为 Na₂CO₃、CO₂ 和 H₂O。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第一节 钠及其化合物"
   },
   "r54": {
     "levels": [
@@ -1787,8 +1952,15 @@
     ],
     "type": "化合",
     "condition": "常温",
+    "conditionDetail": "氯气足量",
     "phenomenon": "溶液由浅绿变棕黄",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "氯气不足",
+        "outcome": "只能氧化一部分 Fe²⁺，溶液中会同时有 Fe²⁺ 和 Fe³⁺。"
+      }
+    ]
   },
   "r56": {
     "levels": [
@@ -1815,7 +1987,14 @@
     "condition": "常温",
     "phenomenon": "棕黄色褪去，变浅绿色",
     "stars": 3,
-    "trap": "Fe³⁺ 与 Fe 归中，不是置换"
+    "trap": "Fe³⁺ 与 Fe 归中，不是置换",
+    "conditionDetail": "铁与氯化铁溶液",
+    "otherConditions": [
+      {
+        "condition": "另有氯气等强氧化剂",
+        "outcome": "形成的 Fe²⁺ 可重新被氧化为 Fe³⁺。"
+      }
+    ]
   },
   "r57": {
     "levels": [
@@ -1874,7 +2053,21 @@
     "type": "氧化还原",
     "condition": "常温",
     "phenomenon": "白色→灰绿色→红褐色，现象记忆重点",
-    "stars": 3
+    "stars": 3,
+    "cardAliases": [
+      [
+        "Fe(OH)2",
+        "O2"
+      ]
+    ],
+    "conditionDetail": "潮湿且有氧，配平时计入水",
+    "otherConditions": [
+      {
+        "condition": "隔绝空气",
+        "outcome": "氢氧化亚铁可暂时保留，接触空气才会逐渐氧化。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
   },
   "r59": {
     "levels": [
@@ -1966,11 +2159,18 @@
     ],
     "type": "置换",
     "condition": "高温",
+    "conditionDetail": "水蒸气",
     "phenomenon": "高温水蒸气与铁反应",
     "gas": [
       "H2"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "潮湿且有氧的环境",
+        "outcome": "铁缓慢锈蚀，形成含水合铁氧化物的铁锈。"
+      }
+    ]
   },
   "r62": {
     "levels": [
@@ -2006,6 +2206,7 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "浓盐酸",
     "phenomenon": "紫红色褪去，产生黄绿色气体",
     "gas": [
       "Cl2"
@@ -2046,12 +2247,18 @@
     ],
     "type": "氧化还原",
     "condition": "加热",
+    "conditionDetail": "浓硫酸",
     "phenomenon": "浓硫酸氧化铜，产生刺激性气味气体",
     "gas": [
       "SO2"
     ],
     "stars": 3,
-    "trap": "只有浓硫酸才有强氧化性，稀硫酸不反应"
+    "otherConditions": [
+      {
+        "condition": "稀硫酸",
+        "outcome": "铜不会按置换反应放出 H₂。"
+      }
+    ]
   },
   "r64": {
     "levels": [
@@ -2084,46 +2291,18 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "稀硝酸",
     "phenomenon": "稀硝酸产生无色气体，遇空气变红棕",
     "gas": [
       "NO"
     ],
     "stars": 3,
-    "trap": "稀硝酸生成 NO，浓硝酸生成 NO₂"
-  },
-  "r65": {
-    "levels": [
-      8,
-      202,
-      302
-    ],
-    "reactants": [
-      [
-        "H2S",
-        2
-      ],
-      [
-        "SO2",
-        1
-      ]
-    ],
-    "products": [
-      [
-        "S",
-        3
-      ],
-      [
-        "H2O",
-        2
-      ]
-    ],
-    "type": "氧化还原",
-    "condition": "常温",
-    "phenomenon": "生成淡黄色沉淀，归中反应",
-    "precipitate": [
-      "S"
-    ],
-    "stars": 3
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "Cu + 4HNO₃ → Cu(NO₃)₂ + 2NO₂↑ + 2H₂O。"
+      }
+    ]
   },
   "r66": {
     "levels": [
@@ -2152,7 +2331,21 @@
     "gas": [
       "O2"
     ],
-    "stars": 3
+    "stars": 3,
+    "cardAliases": [
+      [
+        "H2O2",
+        "MnO2"
+      ]
+    ],
+    "conditionDetail": "可用二氧化锰催化，催化剂不计入化学式",
+    "otherConditions": [
+      {
+        "condition": "未加催化剂",
+        "outcome": "仍会缓慢分解为水和氧气。"
+      }
+    ],
+    "textbook": "人教版九年级化学（2024年版）上册 第二单元 空气和氧气"
   },
   "r67": {
     "levels": [
@@ -2181,7 +2374,21 @@
     "gas": [
       "O2"
     ],
-    "stars": 3
+    "stars": 3,
+    "cardAliases": [
+      [
+        "KClO3",
+        "MnO2"
+      ]
+    ],
+    "conditionDetail": "二氧化锰可催化，催化剂不计入化学式",
+    "otherConditions": [
+      {
+        "condition": "未加二氧化锰",
+        "outcome": "也能受热分解，反应较慢，所需温度较高。"
+      }
+    ],
+    "textbook": "人教版九年级化学（2024年版）上册 第二单元 空气和氧气"
   },
   "r68": {
     "levels": [
@@ -2242,6 +2449,7 @@
     ],
     "type": "化合",
     "condition": "催化",
+    "reversible": true,
     "phenomenon": "合成氨，工业固氮的核心，正反应放热",
     "stars": 3,
     "trap": "ΔH = −92.4 kJ/mol，加压降温有利于氨的生成",
@@ -2254,7 +2462,14 @@
       ],
       "answer": 0,
       "explain": "正反应气体分子数由 4 变 2，加压向气体分子数减少的方向移动。"
-    }
+    },
+    "conditionDetail": "高温、加压和催化剂",
+    "otherConditions": [
+      {
+        "condition": "平衡条件改变",
+        "outcome": "降低温度或增大压强有利于平衡向氨移动；催化剂只改变达到平衡的速度。"
+      }
+    ]
   },
   "r70": {
     "levels": [
@@ -2282,6 +2497,7 @@
     ],
     "type": "化合",
     "condition": "催化",
+    "reversible": true,
     "phenomenon": "接触法制硫酸的关键一步，可逆、放热",
     "stars": 3,
     "quiz": {
@@ -2293,7 +2509,14 @@
       ],
       "answer": 1,
       "explain": "二氧化硫的接触氧化是放热反应，升温使平衡向吸热方向（逆向）移动。"
-    }
+    },
+    "conditionDetail": "接触法催化氧化",
+    "otherConditions": [
+      {
+        "condition": "含氧水相中缓慢氧化",
+        "outcome": "总产物可表示为 H₂SO₄；游戏中可再选水。"
+      }
+    ]
   },
   "r71": {
     "levels": [
@@ -2316,6 +2539,7 @@
     ],
     "type": "化合",
     "condition": "常温",
+    "reversible": true,
     "phenomenon": "红棕色变浅，加压颜色先深后浅",
     "stars": 3,
     "trap": "勒夏特列原理最经典的演示实验",
@@ -2328,7 +2552,13 @@
       ],
       "answer": 0,
       "explain": "加压瞬间 NO₂ 浓度增大、颜色变深；随后平衡向生成 N₂O₄ 的方向移动，颜色变浅。"
-    }
+    },
+    "otherConditions": [
+      {
+        "condition": "升温",
+        "outcome": "平衡向 NO₂ 移动，红棕色加深。"
+      }
+    ]
   },
   "r72": {
     "levels": [
@@ -2361,6 +2591,7 @@
     ],
     "type": "氧化还原",
     "condition": "催化",
+    "reversible": true,
     "phenomenon": "水煤气变换，工业制氢",
     "stars": 2,
     "quiz": {
@@ -2397,6 +2628,7 @@
     ],
     "type": "化合",
     "condition": "加热",
+    "reversible": true,
     "phenomenon": "可逆反应，用于研究化学平衡",
     "stars": 2,
     "quiz": {
@@ -2408,7 +2640,14 @@
       ],
       "answer": 0,
       "explain": "两边气体分子数相等，压强变化不使平衡移动。"
-    }
+    },
+    "conditionDetail": "氢气与碘蒸气",
+    "otherConditions": [
+      {
+        "condition": "平衡逆向",
+        "outcome": "HI 可分解为 H₂ 与 I₂。"
+      }
+    ]
   },
   "r74": {
     "levels": [
@@ -2439,8 +2678,15 @@
     ],
     "type": "燃烧",
     "condition": "点燃",
+    "conditionDetail": "氧气充足，完全燃烧",
     "phenomenon": "淡蓝色火焰，天然气燃烧",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "氧气不足",
+        "outcome": "可生成 CO 或炭黑，仍会生成水。"
+      }
+    ]
   },
   "r75": {
     "levels": [
@@ -2506,7 +2752,14 @@
     "precipitate": [
       "AgI"
     ],
-    "stars": 3
+    "stars": 3,
+    "conditionDetail": "碘化钾足量",
+    "otherConditions": [
+      {
+        "condition": "改用硫化钠溶液",
+        "outcome": "AgBr 可转化为黑色 Ag₂S 沉淀。"
+      }
+    ]
   },
   "r77": {
     "levels": [
@@ -2621,11 +2874,18 @@
     ],
     "type": "产气",
     "condition": "常温",
+    "conditionDetail": "醋酸足量",
     "phenomenon": "弱酸制更弱的酸，缓慢冒泡",
     "gas": [
       "CO2"
     ],
-    "stars": 2
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "醋酸不足，碳酸钠过量",
+        "outcome": "可先生成 NaHCO₃，继续加酸才会放出 CO₂。"
+      }
+    ]
   },
   "r80": {
     "levels": [
@@ -2692,13 +2952,23 @@
     ],
     "type": "氧化还原",
     "condition": "通电",
+    "conditionDetail": "饱和食盐水",
     "phenomenon": "氯碱工业，阴极产生氢气，阳极产生氯气",
     "gas": [
       "H2",
       "Cl2"
     ],
     "stars": 3,
-    "trap": "电解饱和食盐水，不是电解水"
+    "otherConditions": [
+      {
+        "condition": "氯化钠溶液很稀",
+        "outcome": "阳极可主要析出 O₂。"
+      },
+      {
+        "condition": "电解熔融氯化钠",
+        "outcome": "阴极生成金属钠，阳极生成 Cl₂。"
+      }
+    ]
   },
   "r82": {
     "levels": [
@@ -2733,11 +3003,22 @@
     ],
     "type": "氧化还原",
     "condition": "通电",
+    "conditionDetail": "硫酸铜溶液、惰性电极",
     "phenomenon": "阴极析出红色铜，阳极产生氧气",
     "gas": [
       "O2"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "改用铜作阳极",
+        "outcome": "阳极铜溶解形成 Cu²⁺，阴极仍可析出铜。"
+      },
+      {
+        "condition": "无水硫酸铜遇少量水",
+        "outcome": "形成蓝色水合物，常写作 CuSO₄·5H₂O；足量水中可形成蓝色溶液。"
+      }
+    ]
   },
   "r83": {
     "levels": [
@@ -2802,8 +3083,15 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "潮湿、有氧；锈蚀的简化表示",
     "phenomenon": "吸氧腐蚀，钢铁生锈的总反应",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "铁丝在氧气中点燃",
+        "outcome": "课堂燃烧实验的典型产物为黑色 Fe₃O₄。"
+      }
+    ]
   },
   "r85": {
     "levels": [
@@ -2833,7 +3121,14 @@
     "condition": "常温",
     "phenomenon": "铝土矿碱溶，氧化铁不溶留在滤渣",
     "stars": 3,
-    "trap": "2023 年后人教版教材写法，不是偏铝酸钠"
+    "trap": "2023 年后人教版教材写法，不是偏铝酸钠",
+    "cardAliases": [
+      [
+        "Al2O3",
+        "NaOH"
+      ]
+    ],
+    "conditionDetail": "氢氧化钠水溶液，配平时计入水"
   },
   "r86": {
     "levels": [
@@ -2861,12 +3156,19 @@
     ],
     "type": "沉淀",
     "condition": "常温",
+    "conditionDetail": "CO₂ 足量",
     "phenomenon": "通入过量 CO₂，析出氢氧化铝",
     "precipitate": [
       "Al(OH)3"
     ],
     "stars": 3,
-    "trap": "工业上通 CO₂ 而不用盐酸，避免引入杂质"
+    "trap": "工业上通 CO₂ 而不用盐酸，避免引入杂质",
+    "otherConditions": [
+      {
+        "condition": "通入较少 CO₂",
+        "outcome": "在碱性较强时，钠盐可主要为 Na₂CO₃。"
+      }
+    ]
   },
   "r87": {
     "levels": [
@@ -2919,7 +3221,14 @@
     "gas": [
       "O2"
     ],
-    "stars": 3
+    "stars": 3,
+    "conditionDetail": "氧化铝溶解在熔融冰晶石中，表示惰性阳极的理想总反应",
+    "otherConditions": [
+      {
+        "condition": "工业使用石墨阳极",
+        "outcome": "生成的氧与石墨反应，阳极会被消耗，主要形成 CO₂，也可形成 CO。"
+      }
+    ]
   },
   "r89": {
     "levels": [
@@ -3056,8 +3365,15 @@
     ],
     "type": "氧化还原",
     "condition": "催化",
+    "conditionDetail": "加热、有催化剂且氧气足量",
     "phenomenon": "氨的催化氧化，工业制硝酸第一步",
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "无该催化条件的燃烧",
+        "outcome": "氨充分燃烧可生成 N₂ 和 H₂O。"
+      }
+    ]
   },
   "r94": {
     "levels": [
@@ -3117,7 +3433,14 @@
     "condition": "常温",
     "phenomenon": "工业制硝酸第三步，尾气循环使用",
     "stars": 3,
-    "trap": "3NO₂ + H₂O = 2HNO₃ + NO，不是简单的水合"
+    "trap": "3NO₂ + H₂O = 2HNO₃ + NO，不是简单的水合",
+    "otherConditions": [
+      {
+        "condition": "同时有足量 O₂",
+        "outcome": "4NO₂ + O₂ + 2H₂O → 4HNO₃。游戏中再选氧气。"
+      }
+    ],
+    "conditionDetail": "二氧化氮被水吸收"
   },
   "r96": {
     "levels": [
@@ -3154,13 +3477,20 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "起始无额外强酸",
     "phenomenon": "紫红色褪去，溶液变浑浊，析出淡黄色沉淀",
     "precipitate": [
       "S",
       "MnO2"
     ],
     "stars": 3,
-    "trap": "中性或弱碱性介质里高锰酸根被还原成 MnO₂；酸性介质才生成 Mn²⁺"
+    "trap": "中性或弱碱性介质里高锰酸根被还原成 MnO₂；酸性介质才生成 Mn²⁺",
+    "otherConditions": [
+      {
+        "condition": "溶液有足量酸",
+        "outcome": "高锰酸根的还原产物可变为 Mn²⁺，而非 MnO₂。"
+      }
+    ]
   },
   "r97": {
     "levels": [
@@ -3286,8 +3616,15 @@
     ],
     "type": "燃烧",
     "condition": "点燃",
+    "conditionDetail": "氧气充足，完全燃烧",
     "phenomenon": "淡蓝色火焰，放出大量热",
-    "stars": 2
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "氧气不足",
+        "outcome": "可生成 CO 或炭黑，仍会生成水。"
+      }
+    ]
   },
   "r101": {
     "levels": [
@@ -3383,7 +3720,14 @@
       "H2"
     ],
     "stars": 3,
-    "trap": "铝能溶于强碱，这是铝两性的体现；产物写四羟基合铝酸钠"
+    "trap": "铝能溶于强碱，这是铝两性的体现；产物写四羟基合铝酸钠",
+    "cardAliases": [
+      [
+        "Al",
+        "NaOH"
+      ]
+    ],
+    "conditionDetail": "强碱水溶液，配平时计入水"
   },
   "r104": {
     "levels": [
@@ -3442,9 +3786,16 @@
     ],
     "type": "化合",
     "condition": "点燃",
+    "conditionDetail": "氧气充足",
     "phenomenon": "剧烈燃烧，产生大量白烟，放热",
     "stars": 3,
-    "trap": "红磷燃烧生成的是白烟（P₂O₅ 固体小颗粒），不是白雾；这也是测定空气中氧气含量的原理"
+    "trap": "红磷燃烧生成的是白烟（P₂O₅ 固体小颗粒），不是白雾；这也是测定空气中氧气含量的原理",
+    "otherConditions": [
+      {
+        "condition": "氧气不足",
+        "outcome": "可生成低价磷氧化物 P₄O₆（经验式 P₂O₃）。"
+      }
+    ]
   },
   "r106": {
     "levels": [
@@ -3481,6 +3832,7 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "起始无额外强酸",
     "phenomenon": "紫红色褪去，产生大量气泡，生成黑色沉淀",
     "gas": [
       "O2"
@@ -3489,7 +3841,13 @@
       "MnO2"
     ],
     "stars": 3,
-    "trap": "过氧化氢既作还原剂又自身分解；酸性介质中高锰酸根会生成 Mn²⁺ 而不是 MnO₂"
+    "trap": "过氧化氢既作还原剂又自身分解；酸性介质中高锰酸根会生成 Mn²⁺ 而不是 MnO₂",
+    "otherConditions": [
+      {
+        "condition": "有足量硫酸",
+        "outcome": "锰的产物为 Mn²⁺，仍放出 O₂。游戏中再选硫酸。"
+      }
+    ]
   },
   "r107": {
     "levels": [
@@ -3521,6 +3879,7 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "浓硝酸，按生成单质硫的情形",
     "phenomenon": "产生红棕色气体，溶液变浑浊",
     "gas": [
       "NO2"
@@ -3529,7 +3888,16 @@
       "S"
     ],
     "stars": 3,
-    "trap": "浓硝酸把硫离子氧化成硫单质；稀硝酸则生成 NO"
+    "otherConditions": [
+      {
+        "condition": "硝酸较稀",
+        "outcome": "典型含氮还原产物可为 NO。"
+      },
+      {
+        "condition": "氧化剂足量且氧化继续进行",
+        "outcome": "单质硫还可被进一步氧化为硫酸或硫酸根。"
+      }
+    ]
   },
   "r108": {
     "levels": [
@@ -3656,7 +4024,14 @@
     "gas": [
       "O2"
     ],
-    "stars": 2
+    "stars": 2,
+    "conditionDetail": "以过氧化氢继续分解后的总反应表示",
+    "otherConditions": [
+      {
+        "condition": "过氧化氢分解前",
+        "outcome": "可先形成 H₂O₂，随后才释放 O₂。"
+      }
+    ]
   },
   "r112": {
     "levels": [
@@ -3749,7 +4124,14 @@
       "S"
     ],
     "stars": 3,
-    "trap": "归中反应：−2 价硫与 +4 价硫归到 0 价"
+    "trap": "归中反应：−2 价硫与 +4 价硫归到 0 价",
+    "cardAliases": [
+      [
+        "Na2S",
+        "SO2"
+      ]
+    ],
+    "conditionDetail": "硫化钠水溶液，二氧化硫适量"
   },
   "r115": {
     "levels": [
@@ -3777,11 +4159,18 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "氯气适量",
     "phenomenon": "黄绿色褪去，析出淡黄色沉淀",
     "precipitate": [
       "S"
     ],
-    "stars": 2
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "氯气过量且有水",
+        "outcome": "单质硫可继续被氧化为硫酸根。"
+      }
+    ]
   },
   "r116": {
     "levels": [
@@ -3813,13 +4202,19 @@
     ],
     "type": "氧化还原",
     "condition": "加热",
+    "conditionDetail": "浓硫酸",
     "phenomenon": "碳被氧化，产生两种气体",
     "gas": [
       "CO2",
       "SO2"
     ],
     "stars": 3,
-    "trap": "浓硫酸的强氧化性；稀硫酸不与碳反应"
+    "otherConditions": [
+      {
+        "condition": "稀硫酸",
+        "outcome": "按中学常见条件，碳不发生本式所示反应。"
+      }
+    ]
   },
   "r117": {
     "levels": [
@@ -3906,9 +4301,15 @@
     ],
     "type": "复分解",
     "condition": "常温",
+    "conditionDetail": "氢氧化钠溶液过量",
     "phenomenon": "先出现白色沉淀，碱过量后沉淀溶解",
     "stars": 3,
-    "trap": "氢氧化铝溶于过量强碱；用氨水则沉淀不会溶解"
+    "otherConditions": [
+      {
+        "condition": "氢氧化钠适量",
+        "outcome": "白色 Al(OH)₃ 沉淀可保留，过量强碱才使它继续溶解。"
+      }
+    ]
   },
   "r120": {
     "levels": [
@@ -3949,12 +4350,19 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "硫酸足量，酸性介质",
     "phenomenon": "紫红色褪去，析出淡黄色沉淀",
     "precipitate": [
       "S"
     ],
     "stars": 3,
-    "trap": "酸性介质中 MnO₄⁻ 被还原为 Mn²⁺，不是 MnO₂"
+    "trap": "酸性介质中 MnO₄⁻ 被还原为 Mn²⁺，不是 MnO₂",
+    "otherConditions": [
+      {
+        "condition": "无额外强酸的水溶液",
+        "outcome": "高锰酸根可还原为 MnO₂ 沉淀。"
+      }
+    ]
   },
   "r121": {
     "levels": [
@@ -3991,9 +4399,22 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "高锰酸钾水溶液，SO₂ 足量，溶液呈酸性",
     "phenomenon": "紫红色褪去，刺激性气味消失",
     "stars": 3,
-    "trap": "+4 价硫被氧化到 +6 价"
+    "trap": "+4 价硫被氧化到 +6 价",
+    "otherConditions": [
+      {
+        "condition": "中性或弱碱性介质",
+        "outcome": "高锰酸根可还原为 MnO₂ 沉淀；强碱性时可生成锰酸根。"
+      }
+    ],
+    "cardAliases": [
+      [
+        "KMnO4",
+        "SO2"
+      ]
+    ]
   },
   "r122": {
     "levels": [
@@ -4021,12 +4442,18 @@
     ],
     "type": "氧化还原",
     "condition": "加热",
+    "conditionDetail": "浓硫酸",
     "phenomenon": "硫被浓硫酸氧化，产生刺激性气味气体",
     "gas": [
       "SO2"
     ],
     "stars": 3,
-    "trap": "浓硫酸的强氧化性；稀硫酸不与硫反应"
+    "otherConditions": [
+      {
+        "condition": "稀硫酸",
+        "outcome": "按中学常见条件，硫不发生本式所示反应。"
+      }
+    ]
   },
   "r123": {
     "levels": [
@@ -4059,6 +4486,7 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "浓硫酸",
     "phenomenon": "产生刺激性气味气体并析出淡黄色沉淀",
     "gas": [
       "SO2"
@@ -4067,7 +4495,13 @@
       "S"
     ],
     "stars": 3,
-    "trap": "同种元素 −2 价与 +6 价归中到 0 价"
+    "trap": "同种元素 −2 价与 +6 价归中到 0 价",
+    "otherConditions": [
+      {
+        "condition": "稀硫酸",
+        "outcome": "不按本式氧化 H₂S，也不生成 SO₂。"
+      }
+    ]
   },
   "r124": {
     "levels": [
@@ -4100,13 +4534,19 @@
     ],
     "type": "氧化还原",
     "condition": "加热",
+    "conditionDetail": "浓硝酸",
     "phenomenon": "碳被氧化，产生红棕色气体",
     "gas": [
       "CO2",
       "NO2"
     ],
     "stars": 3,
-    "trap": "浓硝酸的强氧化性，自身被还原为 NO₂"
+    "otherConditions": [
+      {
+        "condition": "换用稀硝酸",
+        "outcome": "不能照搬此式的反应条件和 NO₂ 产物。"
+      }
+    ]
   },
   "r125": {
     "levels": [
@@ -4138,11 +4578,18 @@
     ],
     "type": "氧化还原",
     "condition": "加热",
+    "conditionDetail": "浓硝酸",
     "phenomenon": "硫被氧化，产生红棕色气体",
     "gas": [
       "NO2"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "换用稀硝酸",
+        "outcome": "不能照搬此式的反应条件和 NO₂ 产物。"
+      }
+    ]
   },
   "r126": {
     "levels": [
@@ -4174,12 +4621,26 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "稀硝酸、铁不过量",
     "phenomenon": "铁溶解，产生无色气体，遇空气变红棕",
     "gas": [
       "NO"
     ],
     "stars": 3,
-    "trap": "稀硝酸生成 NO；铁过量时会生成 Fe²⁺"
+    "otherConditions": [
+      {
+        "condition": "铁过量，硝酸为稀酸",
+        "outcome": "已生成的 Fe³⁺ 可进一步被铁还原为 Fe²⁺。"
+      },
+      {
+        "condition": "室温浓硝酸",
+        "outcome": "铁表面钝化。"
+      },
+      {
+        "condition": "加热的浓硝酸",
+        "outcome": "铁可继续反应，硝酸的典型还原产物为 NO₂。"
+      }
+    ]
   },
   "r127": {
     "levels": [
@@ -4213,7 +4674,14 @@
     "condition": "常温",
     "phenomenon": "两种气体同时褪色，溶液酸性增强",
     "stars": 3,
-    "trap": "二氧化硫的还原性；氯水与二氧化硫不能同时用于漂白"
+    "trap": "二氧化硫的还原性；氯水与二氧化硫不能同时用于漂白",
+    "cardAliases": [
+      [
+        "SO2",
+        "Cl2"
+      ]
+    ],
+    "conditionDetail": "含水介质，硫被氧化为硫酸根"
   },
   "r128": {
     "levels": [
@@ -4273,7 +4741,14 @@
     "condition": "常温",
     "phenomenon": "红棕色气体被吸收",
     "stars": 3,
-    "trap": "NO₂ 既作氧化剂又作还原剂，这是尾气处理的方法"
+    "trap": "NO₂ 既作氧化剂又作还原剂，这是尾气处理的方法",
+    "conditionDetail": "碱液吸收二氧化氮",
+    "otherConditions": [
+      {
+        "condition": "同时加入等物质的量的 NO",
+        "outcome": "含氮盐可全为 NaNO₂。游戏中再选一氧化氮。"
+      }
+    ]
   },
   "r130": {
     "levels": [
@@ -4320,7 +4795,14 @@
       "O2"
     ],
     "stars": 3,
-    "trap": "正极氧气、负极氢气，体积比 1:2"
+    "trap": "正极氧气、负极氢气，体积比 1:2",
+    "conditionDetail": "通电，按水的电解总反应",
+    "otherConditions": [
+      {
+        "condition": "不通电",
+        "outcome": "水在常温下不会按本式自行分解。"
+      }
+    ]
   },
   "r131": {
     "levels": [
@@ -4349,9 +4831,22 @@
     ],
     "type": "化合",
     "condition": "常温",
+    "conditionDetail": "水参与反应，CO₂ 过量",
     "phenomenon": "沉淀逐渐溶解，溶液变澄清",
     "stars": 3,
-    "trap": "溶洞形成与硬水的成因"
+    "trap": "溶洞形成与硬水的成因",
+    "otherConditions": [
+      {
+        "condition": "CO₂ 用量较少",
+        "outcome": "在石灰水中先形成 CaCO₃ 沉淀，继续通气才会使沉淀溶解。"
+      }
+    ],
+    "cardAliases": [
+      [
+        "CaCO3",
+        "CO2"
+      ]
+    ]
   },
   "r132": {
     "levels": [
@@ -4421,7 +4916,14 @@
     "type": "氧化还原",
     "condition": "常温",
     "phenomenon": "黄绿色褪去，溶液酸性增强",
-    "stars": 2
+    "stars": 2,
+    "cardAliases": [
+      [
+        "Cl2",
+        "Na2SO3"
+      ]
+    ],
+    "conditionDetail": "亚硫酸钠水溶液，配平时计入水"
   },
   "r134": {
     "levels": [
@@ -4449,11 +4951,18 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
+    "conditionDetail": "氯气适量",
     "phenomenon": "黄绿色褪去，析出淡黄色沉淀",
     "precipitate": [
       "S"
     ],
-    "stars": 3
+    "stars": 3,
+    "otherConditions": [
+      {
+        "condition": "氯气过量且有水",
+        "outcome": "单质硫可继续被氧化为硫酸根。"
+      }
+    ]
   },
   "r135": {
     "levels": [
@@ -4547,7 +5056,14 @@
       "SO2"
     ],
     "stars": 2,
-    "trap": "实验室制取二氧化硫的常用方法"
+    "trap": "实验室制取二氧化硫的常用方法",
+    "conditionDetail": "稀硫酸足量",
+    "otherConditions": [
+      {
+        "condition": "酸量不足",
+        "outcome": "可先形成 NaHSO₃；继续酸化才释放 SO₂。"
+      }
+    ]
   },
   "r138": {
     "levels": [
@@ -4834,6 +5350,12 @@
     "type": "化合",
     "condition": "常温",
     "phenomenon": "白色固体吸收二氧化碳",
+    "otherConditions": [
+      {
+        "condition": "有水且 CO₂ 过量",
+        "outcome": "已经形成的 Na₂CO₃ 可进一步转化为 NaHCO₃。"
+      }
+    ],
     "stars": 2
   },
   "r147": {
@@ -4859,6 +5381,12 @@
     "type": "化合",
     "condition": "常温",
     "phenomenon": "白色固体吸收刺激性气体",
+    "otherConditions": [
+      {
+        "condition": "有水且 SO₂ 过量",
+        "outcome": "已经形成的 Na₂SO₃ 可进一步转化为 NaHSO₃。"
+      }
+    ],
     "stars": 2
   },
   "r148": {
@@ -4930,7 +5458,14 @@
       "CaCO3"
     ],
     "stars": 2,
-    "trap": "碳酸氢钠与碱反应生成正盐"
+    "trap": "碳酸氢钠与碱反应生成正盐",
+    "conditionDetail": "碳酸氢钠相对过量",
+    "otherConditions": [
+      {
+        "condition": "氢氧化钙相对过量",
+        "outcome": "NaHCO₃ + Ca(OH)₂ → CaCO₃↓ + NaOH + H₂O。"
+      }
+    ]
   },
   "r150": {
     "levels": [
@@ -4939,7 +5474,7 @@
     "reactants": [
       [
         "Na",
-        4
+        2
       ],
       [
         "CO2",
@@ -4949,17 +5484,2797 @@
     "products": [
       [
         "Na2O",
-        2
+        1
       ],
       [
-        "C",
+        "CO",
         1
       ]
     ],
     "type": "氧化还原",
-    "condition": "点燃",
-    "phenomenon": "钠在二氧化碳中继续燃烧，析出黑色颗粒",
+    "condition": "高温",
+    "conditionDetail": "表示高温下的一种反应路径",
+    "phenomenon": "高温下钠可还原二氧化碳，生成氧化钠和一氧化碳。",
+    "gas": [
+      "CO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "氧化钠继续接触 CO₂",
+        "outcome": "可形成 Na₂CO₃，实际固体产物随条件改变。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第一节 钠及其化合物（知识点拓展）",
     "stars": 2,
     "trap": "活泼金属能在二氧化碳中燃烧，二氧化碳不能扑灭钠火"
+  },
+  "r151": {
+    "levels": [
+      7,
+      8,
+      204
+    ],
+    "reactants": [
+      [
+        "FeCl3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        1
+      ],
+      [
+        "HCl",
+        3
+      ]
+    ],
+    "type": "水解",
+    "condition": "加热",
+    "conditionDetail": "沸腾的蒸馏水，加入少量 FeCl₃ 饱和溶液",
+    "colloid": [
+      "Fe(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "常温下配成氯化铁溶液",
+        "outcome": "Fe³⁺ 会部分水解，溶液呈酸性。教材制备红褐色胶体采用上述沸水条件。"
+      },
+      {
+        "condition": "加入 NaOH 溶液",
+        "outcome": "生成红褐色 Fe(OH)₃ 沉淀，方程式中标「↓」。"
+      }
+    ],
+    "phenomenon": "形成红褐色胶体，可观察到丁达尔效应。HCl 留在水溶液中。",
+    "textbook": "人教版高中化学 必修第一册 第一章 第一节 实验1-1",
+    "stars": 3
+  },
+  "r152": {
+    "levels": [
+      6,
+      12,
+      202,
+      204,
+      302
+    ],
+    "reactants": [
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "H2SO3",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "reversible": true,
+    "trap": "二氧化硫与水的反应用可逆符号表示。",
+    "phenomenon": "二氧化硫溶于水，所得溶液显酸性。",
+    "otherConditions": [
+      {
+        "condition": "水相中有氧气并继续氧化",
+        "outcome": "含硫物种可进一步转化为 H₂SO₄。游戏中再选氧气表示总反应。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 实验5-1",
+    "stars": 3
+  },
+  "r153": {
+    "levels": [
+      12,
+      203
+    ],
+    "reactants": [
+      [
+        "NH3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NH3·H2O",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "reversible": true,
+    "trap": "一水合氨在水中还会部分电离，产生 NH₄⁺ 和 OH⁻。",
+    "phenomenon": "氨易溶于水，所得氨水显弱碱性。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氨和铵盐",
+    "stars": 3
+  },
+  "r154": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NH4Cl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NH3",
+        1
+      ],
+      [
+        "HCl",
+        1
+      ]
+    ],
+    "type": "分解",
+    "condition": "加热",
+    "gas": [
+      "NH3",
+      "HCl"
+    ],
+    "otherConditions": [
+      {
+        "condition": "气体冷却",
+        "outcome": "NH₃ 和 HCl 重新化合，生成白色 NH₄Cl。"
+      }
+    ],
+    "phenomenon": "固体受热分解，在较冷处可重新出现白色固体。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氨和铵盐",
+    "stars": 2
+  },
+  "r155": {
+    "levels": [
+      8,
+      203
+    ],
+    "reactants": [
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "NO2",
+        4
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "分解",
+    "condition": "加热",
+    "gas": [
+      "NO2",
+      "O2"
+    ],
+    "trap": "硝酸遇光也会分解，溶入的二氧化氮可使液体发黄。",
+    "phenomenon": "硝酸分解，生成红棕色二氧化氮。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 硝酸",
+    "stars": 2,
+    "conditionDetail": "浓硝酸受热",
+    "otherConditions": [
+      {
+        "condition": "光照",
+        "outcome": "也会促使浓硝酸分解，主要产物相同。"
+      }
+    ]
+  },
+  "r156": {
+    "levels": [
+      201
+    ],
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Mg(OH)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "加热",
+    "conditionDetail": "热水",
+    "gas": [
+      "H2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "常温下接触冷水",
+        "outcome": "镁反应很慢，通常观察不到热水实验中那样明显的现象。"
+      },
+      {
+        "condition": "改为与水蒸气反应",
+        "outcome": "高温下生成 MgO 和 H₂。"
+      }
+    ],
+    "phenomenon": "镁与热水反应，产生氢气，生成氢氧化镁。",
+    "textbook": "人教版高中化学 必修第一册 第四章 第二节 元素周期律",
+    "stars": 2
+  },
+  "r157": {
+    "levels": [
+      202,
+      203
+    ],
+    "reactants": [
+      [
+        "Cu",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu2S",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "phenomenon": "铜与硫直接结合，生成深色硫化亚铜。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r158": {
+    "levels": [
+      202,
+      302
+    ],
+    "reactants": [
+      [
+        "H2S",
+        2
+      ],
+      [
+        "O2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "SO2",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "燃烧",
+    "condition": "点燃",
+    "conditionDetail": "氧气充足",
+    "otherConditions": [
+      {
+        "condition": "氧气不足",
+        "outcome": "硫化氢可被部分氧化，生成单质硫和水。"
+      }
+    ],
+    "phenomenon": "硫化氢在氧气充足时燃烧，生成二氧化硫和水。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 不同价态含硫物质的转化",
+    "stars": 2
+  },
+  "r159": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "沉淀接触空气和水",
+        "outcome": "Fe(OH)₂ 可继续被氧化，最终形成红褐色 Fe(OH)₃。"
+      }
+    ],
+    "phenomenon": "新生成的氢氧化亚铁为白色絮状沉淀，接触空气后颜色会变化。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁的氢氧化物",
+    "stars": 2
+  },
+  "r160": {
+    "levels": [
+      7,
+      8
+    ],
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "phenomenon": "产生新制氢氧化亚铁沉淀，暴露在空气中会逐渐变为红褐色。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 实验3-1",
+    "stars": 2,
+    "conditionDetail": "氢氧化钠溶液，起始不额外通入空气",
+    "otherConditions": [
+      {
+        "condition": "沉淀接触空气和水",
+        "outcome": "Fe(OH)₂ 可继续被氧化为红褐色 Fe(OH)₃。"
+      }
+    ]
+  },
+  "r161": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "FeCl2",
+        4
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "HCl",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        4
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀盐酸酸化，有氧",
+    "trap": "保存亚铁盐溶液时，可用铁单质帮助减少 Fe³⁺ 的积累。",
+    "phenomenon": "酸性溶液中 Fe²⁺ 被氧化为 Fe³⁺。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁盐和亚铁盐",
+    "stars": 2
+  },
+  "r162": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "FeSO4",
+        10
+      ],
+      [
+        "H2SO4",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "MnSO4",
+        2
+      ],
+      [
+        "Fe2(SO4)3",
+        5
+      ],
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "H2O",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "用稀硫酸酸化",
+    "otherConditions": [
+      {
+        "condition": "酸度不足",
+        "outcome": "锰的还原产物可能变为棕黑色 MnO₂，产物与本式不同。"
+      }
+    ],
+    "phenomenon": "紫色褪去，亚铁离子被氧化为铁离子。",
+    "textbook": "人教版高中化学 必修第一册 第三章 实验活动2",
+    "stars": 2
+  },
+  "r163": {
+    "levels": [
+      4,
+      104,
+      108
+    ],
+    "reactants": [
+      [
+        "CuO",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CuCl2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "黑色氧化铜逐渐溶解，得到含铜离子的有色溶液。",
+    "textbook": "人教版九年级化学（2024年版）下册 第十单元 常见的酸、碱、盐",
+    "stars": 2
+  },
+  "r164": {
+    "levels": [
+      4,
+      108
+    ],
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CaCl2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化钙与盐酸反应，生成氯化钙和水。",
+    "textbook": "人教版九年级化学（2024年版）下册 第十单元 常见的酸、碱、盐",
+    "stars": 2
+  },
+  "r165": {
+    "levels": [
+      104
+    ],
+    "reactants": [
+      [
+        "Fe2O3",
+        1
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe2(SO4)3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸",
+    "phenomenon": "红棕色固体逐渐溶解，溶液显黄色。",
+    "textbook": "人教版九年级化学（2024年版）下册 第十单元 常见的酸、碱、盐",
+    "stars": 2
+  },
+  "r166": {
+    "levels": [
+      3,
+      105,
+      107
+    ],
+    "reactants": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "BaCl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaSO4",
+        1
+      ],
+      [
+        "CuCl2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "precipitate": [
+      "BaSO4"
+    ],
+    "phenomenon": "两种溶液混合后出现白色硫酸钡沉淀。",
+    "textbook": "人教版九年级化学（2024年版）下册 第十单元 常见的酸、碱、盐",
+    "stars": 2
+  },
+  "r167": {
+    "levels": [
+      12,
+      108
+    ],
+    "reactants": [
+      [
+        "CO2",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "氢氧化钠足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入过量 CO₂",
+        "outcome": "Na₂CO₃ 可继续转化为 NaHCO₃。"
+      }
+    ],
+    "phenomenon": "碱液吸收二氧化碳，充分中和时生成碳酸钠。",
+    "textbook": "人教版九年级化学（2024年版）下册 第十单元 常见的酸、碱、盐",
+    "stars": 2
+  },
+  "r168": {
+    "levels": [
+      1,
+      106,
+      108,
+      304
+    ],
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "CuSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnSO4",
+        1
+      ],
+      [
+        "Cu",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "锌表面析出红色铜，蓝色逐渐变浅。",
+    "textbook": "人教版九年级化学（2024年版）下册 第八单元 金属的化学性质",
+    "stars": 3
+  },
+  "r169": {
+    "levels": [
+      203,
+      301
+    ],
+    "reactants": [
+      [
+        "S",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "phenomenon": "硫与氢化合，生成硫化氢。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r170": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "SO2",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "NO2",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "浓硝酸",
+    "phenomenon": "二氧化硫被氧化为硫酸，硝酸被还原，生成红棕色的二氧化氮。",
+    "gas": [
+      "NO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "稀硝酸，有水参与",
+        "outcome": "生成 H₂SO₄ 和 NO↑。游戏中同时选硝酸、二氧化硫和水。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一、二节（知识点拓展）",
+    "stars": 2
+  },
+  "r171": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "SO2",
+        3
+      ],
+      [
+        "HNO3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "H2SO4",
+        3
+      ],
+      [
+        "NO",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸",
+    "phenomenon": "生成硫酸和无色的一氧化氮。一氧化氮接触空气后会氧化成红棕色的二氧化氮。",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "生成 H₂SO₄ 和 NO₂↑。游戏中只选硝酸与二氧化硫。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一、二节（知识点拓展）",
+    "stars": 2
+  },
+  "r172": {
+    "levels": [
+      10,
+      303
+    ],
+    "reactants": [
+      [
+        "AgCl",
+        1
+      ],
+      [
+        "KI",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgI",
+        1
+      ],
+      [
+        "KCl",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碘化钾足量",
+    "phenomenon": "白色氯化银转化为黄色碘化银。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡，实验3-4",
+    "stars": 2,
+    "precipitate": [
+      "AgI"
+    ],
+    "otherConditions": [
+      {
+        "condition": "再加入硫化钠溶液",
+        "outcome": "AgI 可继续转化为更难溶的黑色 Ag₂S。"
+      }
+    ]
+  },
+  "r173": {
+    "levels": [
+      10,
+      303
+    ],
+    "reactants": [
+      [
+        "AgCl",
+        2
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2S",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "硫化钠溶液",
+    "phenomenon": "白色氯化银转化为黑色硫化银。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2,
+    "precipitate": [
+      "Ag2S"
+    ]
+  },
+  "r174": {
+    "levels": [
+      10
+    ],
+    "reactants": [
+      [
+        "AgBr",
+        2
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2S",
+        1
+      ],
+      [
+        "NaBr",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "硫化钠溶液",
+    "phenomenon": "淡黄色溴化银转化为黑色硫化银。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2,
+    "precipitate": [
+      "Ag2S"
+    ]
+  },
+  "r175": {
+    "levels": [
+      10,
+      303
+    ],
+    "reactants": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "Na2CO3",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "CO2",
+        3
+      ],
+      [
+        "NaCl",
+        6
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，配平时计入水",
+    "phenomenon": "相互促进水解，出现白色氢氧化铝沉淀和气泡。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "AlCl3",
+        "Na2CO3"
+      ]
+    ],
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "再加入过量强碱",
+        "outcome": "Al(OH)₃ 沉淀溶解，形成 [Al(OH)₄]⁻。"
+      }
+    ]
+  },
+  "r176": {
+    "levels": [
+      10,
+      303
+    ],
+    "reactants": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "Na2CO3",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        2
+      ],
+      [
+        "CO2",
+        3
+      ],
+      [
+        "NaCl",
+        6
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "三价铁盐与碳酸盐水溶液，典型相互促进水解",
+    "phenomenon": "出现红褐色氢氧化铁沉淀，并放出二氧化碳。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "FeCl3",
+        "Na2CO3"
+      ]
+    ],
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸过量",
+        "outcome": "可使 Fe(OH)₃ 沉淀溶解，铁主要留在溶液中。"
+      }
+    ]
+  },
+  "r177": {
+    "levels": [
+      10,
+      303
+    ],
+    "reactants": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "Na2S",
+        3
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "H2S",
+        3
+      ],
+      [
+        "NaCl",
+        6
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，配平时计入水",
+    "phenomenon": "相互促进水解，生成白色氢氧化铝沉淀和硫化氢。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "AlCl3",
+        "Na2S"
+      ]
+    ],
+    "gas": [
+      "H2S"
+    ],
+    "precipitate": [
+      "Al(OH)3"
+    ]
+  },
+  "r178": {
+    "levels": [
+      8,
+      10,
+      303,
+      204
+    ],
+    "reactants": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeCl2",
+        2
+      ],
+      [
+        "S",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铁溶液过量，硫化钠少量",
+    "phenomenon": "Fe³⁺ 被还原为 Fe²⁺，析出淡黄色硫。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物（知识点拓展）",
+    "stars": 2,
+    "precipitate": [
+      "S"
+    ],
+    "otherConditions": [
+      {
+        "condition": "硫化钠过量",
+        "outcome": "生成的 Fe²⁺ 可进一步形成黑色 FeS 沉淀。所得沉淀与加料顺序和酸碱性有关。"
+      }
+    ]
+  },
+  "r179": {
+    "levels": [
+      3,
+      105,
+      107
+    ],
+    "reactants": [
+      [
+        "CuSO4",
+        2
+      ],
+      [
+        "Na2CO3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu2(OH)2CO3",
+        1
+      ],
+      [
+        "Na2SO4",
+        2
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液中的典型碱式碳酸盐产物",
+    "phenomenon": "可形成蓝绿色碱式碳酸铜沉淀并释放二氧化碳。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "CuSO4",
+        "Na2CO3"
+      ]
+    ],
+    "precipitate": [
+      "Cu2(OH)2CO3"
+    ],
+    "gas": [
+      "CO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "溶液酸度和用量变化",
+        "outcome": "沉淀形态可能变化，过量酸可使碱式碳酸铜溶解。"
+      }
+    ]
+  },
+  "r180": {
+    "levels": [
+      107
+    ],
+    "reactants": [
+      [
+        "CuSO4",
+        2
+      ],
+      [
+        "NaHCO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "Cu2(OH)2CO3",
+        1
+      ],
+      [
+        "Na2SO4",
+        2
+      ],
+      [
+        "CO2",
+        3
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碳酸氢钠水溶液",
+    "phenomenon": "可形成蓝绿色碱式碳酸铜沉淀并释放二氧化碳。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2,
+    "precipitate": [
+      "Cu2(OH)2CO3"
+    ],
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r181": {
+    "levels": [
+      3,
+      105,
+      107
+    ],
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ag2O",
+        1
+      ],
+      [
+        "NaNO3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "生成棕褐色氧化银，氢氧化银在常温水溶液中不稳定。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2,
+    "precipitate": [
+      "Ag2O"
+    ]
+  },
+  "r182": {
+    "levels": [
+      3,
+      105,
+      107
+    ],
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Ca(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2O",
+        1
+      ],
+      [
+        "Ca(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "石灰水，氢氧根足量",
+    "phenomenon": "生成棕褐色氧化银沉淀。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2,
+    "precipitate": [
+      "Ag2O"
+    ]
+  },
+  "r183": {
+    "levels": [
+      3,
+      105,
+      107
+    ],
+    "reactants": [
+      [
+        "BaCl2",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaCO3",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "两种水溶液",
+    "phenomenon": "生成白色碳酸钡沉淀。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物，实验5-4",
+    "stars": 2,
+    "precipitate": [
+      "BaCO3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "继续加稀盐酸",
+        "outcome": "BaCO₃ 会溶解并放出 CO₂；BaSO₄ 在这一条件下不溶。"
+      }
+    ]
+  },
+  "r184": {
+    "levels": [
+      6
+    ],
+    "reactants": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHCO3",
+        1
+      ],
+      [
+        "NaOH",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，碳酸根的第一级水解",
+    "phenomenon": "碳酸根部分水解，溶液呈碱性。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解",
+    "stars": 2,
+    "reversible": true,
+    "trap": "此式表示水解平衡。实际参与水解的是 CO₃²⁻，Na⁺ 为旁观离子。"
+  },
+  "r185": {
+    "levels": [
+      6
+    ],
+    "reactants": [
+      [
+        "NaHCO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "H2CO3",
+        1
+      ],
+      [
+        "NaOH",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，碳酸氢根的水解",
+    "phenomenon": "碳酸氢根可与水发生水解，溶液通常呈弱碱性。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解",
+    "stars": 2,
+    "reversible": true,
+    "otherConditions": [
+      {
+        "condition": "加足量酸",
+        "outcome": "HCO₃⁻ 生成 CO₂ 和 H₂O。"
+      },
+      {
+        "condition": "加足量强碱",
+        "outcome": "HCO₃⁻ 转化为 CO₃²⁻。"
+      }
+    ]
+  },
+  "r186": {
+    "levels": [
+      8,
+      204
+    ],
+    "reactants": [
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHS",
+        1
+      ],
+      [
+        "NaOH",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，第一级水解",
+    "phenomenon": "硫离子部分水解为硫氢根，溶液呈碱性。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解",
+    "stars": 2,
+    "reversible": true,
+    "otherConditions": [
+      {
+        "condition": "加足量酸",
+        "outcome": "硫离子、硫氢根转化为 H₂S。"
+      }
+    ]
+  },
+  "r187": {
+    "levels": [
+      202,
+      204
+    ],
+    "reactants": [
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHSO3",
+        1
+      ],
+      [
+        "NaOH",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，第一级水解",
+    "phenomenon": "亚硫酸根部分水解，溶液呈碱性。",
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解",
+    "stars": 2,
+    "reversible": true,
+    "otherConditions": [
+      {
+        "condition": "加足量非氧化性强酸",
+        "outcome": "形成的 H₂SO₃ 进一步转化为 SO₂ 和 H₂O。"
+      }
+    ]
+  },
+  "r188": {
+    "levels": [
+      204
+    ],
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "硫酸铜水溶液，水参与反应",
+    "phenomenon": "钠与水反应，生成的碱使铜离子形成蓝色沉淀，同时放出氢气。",
+    "textbook": "人教版高中化学 必修第一册 第二章 第一节 钠及其化合物（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "Na",
+        "CuSO4"
+      ]
+    ],
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Cu(OH)2"
+    ],
+    "trap": "在水溶液中，钠优先与水反应。"
+  },
+  "r189": {
+    "levels": [
+      11,
+      304
+    ],
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnO",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "高温",
+    "conditionDetail": "水蒸气",
+    "phenomenon": "锌与水蒸气反应生成氧化锌和氢气。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物（知识点拓展）",
+    "stars": 2,
+    "gas": [
+      "H2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "常温冷水",
+        "outcome": "教材常见条件下锌与冷水无明显反应。"
+      }
+    ]
+  },
+  "r190": {
+    "levels": [
+      108
+    ],
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "CuO",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnO",
+        1
+      ],
+      [
+        "Cu",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "加热",
+    "conditionDetail": "固体接触",
+    "phenomenon": "锌将氧化铜还原为红色的铜。",
+    "textbook": "人教版九年级化学（2024年版）下册 第八单元 金属和金属材料（知识点拓展）",
+    "stars": 2
+  },
+  "r191": {
+    "levels": [
+      301
+    ],
+    "reactants": [
+      [
+        "C",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CO",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "水蒸气",
+    "phenomenon": "碳与水蒸气反应，生成一氧化碳和氢气。",
+    "textbook": "人教版九年级化学（2024年版）上册 第六单元 碳和碳的氧化物（知识点拓展）",
+    "stars": 2,
+    "gas": [
+      "CO",
+      "H2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "常温液态水",
+        "outcome": "碳与水无明显反应。"
+      }
+    ]
+  },
+  "r192": {
+    "levels": [
+      8,
+      204
+    ],
+    "reactants": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "FeCl2",
+        2
+      ],
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液，配平时计入水",
+    "phenomenon": "三价铁被还原为亚铁，二氧化硫被氧化。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "FeCl3",
+        "SO2"
+      ]
+    ]
+  },
+  "r193": {
+    "levels": [
+      204
+    ],
+    "reactants": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeCl2",
+        2
+      ],
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "酸性水溶液，配平时计入水",
+    "phenomenon": "按总反应计，亚硫酸根被氧化为硫酸根，三价铁被还原为亚铁。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "FeCl3",
+        "Na2SO3"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸度和加料顺序改变",
+        "outcome": "可出现暂时的有色配合物，现象与最终铁的价态需要分别判断。"
+      }
+    ]
+  },
+  "r194": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "FeSO4",
+        2
+      ],
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe2(SO4)3",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "硫酸酸化的水溶液",
+    "phenomenon": "过氧化氢将亚铁离子氧化为三价铁。",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r195": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "H2O2",
+        5
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "MnSO4",
+        2
+      ],
+      [
+        "O2",
+        5
+      ],
+      [
+        "H2O",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "硫酸酸化的水溶液",
+    "phenomenon": "高锰酸根被还原为锰离子，同时放出氧气。",
+    "textbook": "人教版高中化学 必修第一册 第一章 第三节 氧化还原反应",
+    "stars": 2,
+    "gas": [
+      "O2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "未额外加入强酸",
+        "outcome": "高锰酸根可被还原为 MnO₂ 沉淀。"
+      }
+    ]
+  },
+  "r196": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "Na2SO3",
+        5
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "MnSO4",
+        2
+      ],
+      [
+        "Na2SO4",
+        5
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "硫酸酸化的水溶液",
+    "phenomenon": "紫色褪去，亚硫酸根转化为硫酸根。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物（知识点拓展）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "起始无额外强酸",
+        "outcome": "高锰酸根可形成 MnO₂ 沉淀。"
+      }
+    ]
+  },
+  "r197": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "Na2SO3",
+        3
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MnO2",
+        2
+      ],
+      [
+        "Na2SO4",
+        3
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "起始无额外强酸的水溶液",
+    "phenomenon": "形成棕黑色二氧化锰沉淀，亚硫酸根转化为硫酸根。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "KMnO4",
+        "Na2SO3"
+      ]
+    ],
+    "precipitate": [
+      "MnO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "硫酸酸化",
+        "outcome": "锰的还原产物为 Mn²⁺。游戏中同时选高锰酸钾、亚硫酸钠和硫酸。"
+      }
+    ]
+  },
+  "r198": {
+    "levels": [
+      6
+    ],
+    "reactants": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "碳酸钠溶液，二氧化硫适量",
+    "phenomenon": "形成亚硫酸钠并放出二氧化碳。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物（知识点拓展）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "继续通入过量 SO₂",
+        "outcome": "水溶液中的 Na₂SO₃ 可继续转化为 NaHSO₃。"
+      }
+    ]
+  },
+  "r199": {
+    "levels": [
+      6
+    ],
+    "reactants": [
+      [
+        "NaHCO3",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHSO3",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "碳酸氢钠溶液",
+    "phenomenon": "二氧化硫被吸收，生成亚硫酸氢钠并释放二氧化碳。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物（知识点拓展）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r200": {
+    "levels": [
+      202,
+      204
+    ],
+    "reactants": [
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHSO3",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "亚硫酸钠水溶液，二氧化硫足量",
+    "phenomenon": "二氧化硫被吸收，亚硫酸根转化为亚硫酸氢根。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "Na2SO3",
+        "SO2"
+      ]
+    ]
+  },
+  "r201": {
+    "levels": [
+      9,
+      203,
+      302
+    ],
+    "reactants": [
+      [
+        "N2",
+        1
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NO",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "高温",
+    "conditionDetail": "放电或高温，如雷电",
+    "phenomenon": "生成一氧化氮。一氧化氮遇空气可进一步变成二氧化氮。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r202": {
+    "levels": [
+      9,
+      12,
+      203,
+      302
+    ],
+    "reactants": [
+      [
+        "NO2",
+        4
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "用水吸收，氧气足量",
+    "phenomenon": "水吸收二氧化氮，生成的一氧化氮被氧气继续氧化，总产物为硝酸。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物，实验5-5",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "无额外氧气",
+        "outcome": "3NO₂ + H₂O → 2HNO₃ + NO↑。游戏中选二氧化氮和水。"
+      }
+    ]
+  },
+  "r203": {
+    "levels": [
+      12
+    ],
+    "reactants": [
+      [
+        "NO",
+        1
+      ],
+      [
+        "NO2",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaNO2",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "两种氮氧化物等物质的量，碱液足量",
+    "phenomenon": "一氧化氮与二氧化氮被碱液共同吸收，生成亚硝酸钠。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物（知识点拓展）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "只吸收 NO₂",
+        "outcome": "生成 NaNO₂ 与 NaNO₃。"
+      },
+      {
+        "condition": "只有 NO 且无氧气",
+        "outcome": "一氧化氮难以被碱液单独吸收。"
+      }
+    ]
+  },
+  "r204": {
+    "levels": [
+      12
+    ],
+    "reactants": [
+      [
+        "NH3",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NH4HCO3",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "氨水，二氧化碳足量",
+    "phenomenon": "氨水吸收二氧化碳，生成碳酸氢铵。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "NH3",
+        "CO2"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "氨过量、CO₂ 较少",
+        "outcome": "可主要生成碳酸铵 (NH₄)₂CO₃。"
+      }
+    ]
+  },
+  "r205": {
+    "levels": [
+      302
+    ],
+    "reactants": [
+      [
+        "N2O4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NO2",
+        2
+      ]
+    ],
+    "type": "分解",
+    "condition": "加热",
+    "conditionDetail": "升温时平衡向二氧化氮方向移动",
+    "phenomenon": "二氧化氮比例上升，气体的红棕色加深。",
+    "textbook": "人教版高中化学 选择性必修1 第二章 第二节 化学平衡",
+    "stars": 2,
+    "reversible": true,
+    "otherConditions": [
+      {
+        "condition": "降温",
+        "outcome": "平衡向无色的 N₂O₄ 移动，颜色变浅。"
+      }
+    ]
+  },
+  "r206": {
+    "levels": [
+      9,
+      12,
+      202,
+      302
+    ],
+    "reactants": [
+      [
+        "SO2",
+        2
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "H2SO4",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "含氧水相中缓慢氧化，按酸雨形成的总反应表示",
+    "phenomenon": "含硫物种在水中进一步被氧化，形成硫酸。",
+    "textbook": "人教版高中化学 必修第二册 第五章 酸雨及防治",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "经催化氧化、不计水",
+        "outcome": "SO₂ 与 O₂ 可生成 SO₃。游戏中选二氧化硫和氧气。"
+      }
+    ]
+  },
+  "r207": {
+    "levels": [
+      201
+    ],
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "HBr",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液，配平时计入水",
+    "phenomenon": "溴被还原为溴离子，亚硫酸根被氧化为硫酸根，溴水褪色。",
+    "textbook": "人教版高中化学 必修第一册 第四章 元素周期律（知识点拓展）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "Br2",
+        "Na2SO3"
+      ]
+    ]
+  },
+  "r208": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NH3",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NH4NO3",
+        1
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "酸性水溶液",
+    "phenomenon": "氨被酸吸收，形成铵盐。",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r209": {
+    "levels": [
+      9,
+      301
+    ],
+    "reactants": [
+      [
+        "CH4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CO",
+        1
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "催化",
+    "conditionDetail": "甲烷与水蒸气，高温催化",
+    "phenomenon": "生成一氧化碳和氢气组成的合成气。",
+    "reversible": true,
+    "gas": [
+      "CO",
+      "H2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "一氧化碳继续与水蒸气反应",
+        "outcome": "可得到 CO₂ 和更多 H₂。"
+      }
+    ],
+    "textbook": "人教版高中化学 选择性必修1 第一章 化学反应的热效应（合成气拓展）",
+    "stars": 2
+  },
+  "r210": {
+    "levels": [
+      301,
+      302
+    ],
+    "reactants": [
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "CH3OH",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "催化",
+    "conditionDetail": "以催化合成甲醇的主反应表示",
+    "phenomenon": "二氧化碳加氢生成甲醇和水。",
+    "reversible": true,
+    "otherConditions": [
+      {
+        "condition": "竞争的逆水煤气变换",
+        "outcome": "同样的原料还可形成 CO 和 H₂O，产物比例受温度和催化剂影响。"
+      }
+    ],
+    "textbook": "人教版高中化学 选择性必修1 第二章 化学反应速率与化学平衡（甲醇合成拓展）",
+    "stars": 2
+  },
+  "r211": {
+    "levels": [
+      9,
+      301
+    ],
+    "reactants": [
+      [
+        "CO",
+        1
+      ],
+      [
+        "H2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CH3OH",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "催化",
+    "conditionDetail": "合成气催化制甲醇",
+    "phenomenon": "一氧化碳与氢气催化合成甲醇。",
+    "reversible": true,
+    "textbook": "人教版高中化学 选择性必修1 第二章 化学反应速率与化学平衡（合成气拓展）",
+    "stars": 2
+  },
+  "r212": {
+    "levels": [
+      9
+    ],
+    "reactants": [
+      [
+        "NO2",
+        2
+      ],
+      [
+        "CO",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "N2",
+        1
+      ],
+      [
+        "CO2",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "催化",
+    "conditionDetail": "尾气净化的简化总反应",
+    "phenomenon": "一氧化碳被氧化为二氧化碳，二氧化氮被还原为氮气。",
+    "textbook": "人教版高中化学 必修第一册 第一章 第三节 氧化还原反应（尾气净化拓展）",
+    "stars": 2
+  },
+  "r213": {
+    "levels": [
+      107
+    ],
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "NaHCO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ag2CO3",
+        1
+      ],
+      [
+        "NaNO3",
+        2
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "近中性水溶液，达到碳酸银的沉淀条件",
+    "phenomenon": "可形成浅黄色碳酸银沉淀，同时生成二氧化碳。",
+    "precipitate": [
+      "Ag2CO3"
+    ],
+    "gas": [
+      "CO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸性较强",
+        "outcome": "形成的 Ag₂CO₃ 可被酸溶解。"
+      }
+    ],
+    "textbook": "人教版高中化学 选择性必修1 第三章 第四节 沉淀溶解平衡（知识点拓展）",
+    "stars": 2
+  },
+  "r214": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "Cu",
+        1
+      ],
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化的过氧化氢溶液",
+    "phenomenon": "铜被过氧化氢氧化，形成含铜离子的蓝色溶液。",
+    "otherConditions": [
+      {
+        "condition": "只有稀硫酸",
+        "outcome": "铜与稀硫酸无明显反应；热浓硫酸可氧化铜并产生 SO₂。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第三节 氧化还原反应（知识点拓展）",
+    "stars": 2
+  },
+  "r215": {
+    "levels": [
+      201
+    ],
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HBr",
+        1
+      ],
+      [
+        "HBrO",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "溴水中的平衡",
+    "phenomenon": "溶于水的溴仅部分反应，形成溴化氢和次溴酸。",
+    "reversible": true,
+    "textbook": "人教版高中化学 必修第一册 第四章 元素周期律（卤素类比）",
+    "stars": 2
+  },
+  "r216": {
+    "levels": [
+      6
+    ],
+    "reactants": [
+      [
+        "Na2O",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2O2",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "氧气充足",
+    "phenomenon": "氧化钠进一步氧化为淡黄色过氧化钠。",
+    "otherConditions": [
+      {
+        "condition": "改为空气中受潮",
+        "outcome": "Na₂O 可与水生成 NaOH，并可进一步吸收 CO₂ 形成碳酸盐。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第一节 钠及其化合物（知识点拓展）",
+    "stars": 2
+  },
+  "r217": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NH4Cl",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NH3·H2O",
+        1
+      ],
+      [
+        "HCl",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，按形式式表示铵根的部分水解",
+    "phenomenon": "溶液呈酸性，氯离子为旁观离子。",
+    "reversible": true,
+    "trap": "实际离子反应写作 NH₄⁺ + H₂O ⇌ NH₃·H₂O + H⁺。",
+    "otherConditions": [
+      {
+        "condition": "加入强碱并加热",
+        "outcome": "可释放 NH₃，和常温水解现象不同。"
+      }
+    ],
+    "textbook": "人教版高中化学 选择性必修1 第三章 第三节 盐类的水解",
+    "stars": 2
+  },
+  "r218": {
+    "levels": [
+      302
+    ],
+    "reactants": [
+      [
+        "N2O4",
+        3
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "HNO3",
+        4
+      ],
+      [
+        "NO",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "二聚体平衡与水吸收的总反应",
+    "phenomenon": "平衡体系中的二氧化氮被水吸收，最终生成硝酸和一氧化氮。",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "同时有足量氧气",
+        "outcome": "形成的 NO 继续转化，总含氮产物主要为 HNO₃。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物（教材反应的组合）",
+    "stars": 2
+  },
+  "r219": {
+    "levels": [
+      8
+    ],
+    "reactants": [
+      [
+        "Na2S",
+        3
+      ],
+      [
+        "HNO3",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "S",
+        3
+      ],
+      [
+        "NO",
+        2
+      ],
+      [
+        "NaNO3",
+        6
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸，按生成单质硫的情形",
+    "phenomenon": "生成淡黄色硫和无色一氧化氮。",
+    "gas": [
+      "NO"
+    ],
+    "precipitate": [
+      "S"
+    ],
+    "otherConditions": [
+      {
+        "condition": "氧化进一步进行",
+        "outcome": "硫可能继续转化为硫酸根；浓硝酸情形的含氮还原产物可为 NO₂。"
+      }
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一、二节（知识点拓展）",
+    "stars": 2
   }
 }

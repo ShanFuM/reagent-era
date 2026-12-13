@@ -499,13 +499,119 @@
     "formula": "P2O5",
     "kind": "氧化物"
   },
-  "Na2SO3": { "name": "亚硫酸钠", "formula": "Na2SO3", "kind": "盐" },
-  "MnSO4": { "name": "硫酸锰", "formula": "MnSO4", "kind": "盐" },
-  "Fe2(SO4)3": { "name": "硫酸铁", "formula": "Fe2(SO4)3", "kind": "盐" },
-  "Fe(NO3)3": { "name": "硝酸铁", "formula": "Fe(NO3)3", "kind": "盐" },
-  "Cu2(OH)2CO3": { "name": "碱式碳酸铜", "formula": "Cu2(OH)2CO3", "kind": "盐" },
-  "NaNO2": { "name": "亚硝酸钠", "formula": "NaNO2", "kind": "盐" },
-  "MgSO4": { "name": "硫酸镁", "formula": "MgSO4", "kind": "盐" },
-  "KNO3": { "name": "硝酸钾", "formula": "KNO3", "kind": "盐" },
-  "NH4NO3": { "name": "硝酸铵", "formula": "NH4NO3", "kind": "盐" }
+  "Na2SO3": {
+    "name": "亚硫酸钠",
+    "formula": "Na2SO3",
+    "kind": "盐"
+  },
+  "MnSO4": {
+    "name": "硫酸锰",
+    "formula": "MnSO4",
+    "kind": "盐"
+  },
+  "Fe2(SO4)3": {
+    "name": "硫酸铁",
+    "formula": "Fe2(SO4)3",
+    "kind": "盐"
+  },
+  "Fe(NO3)3": {
+    "name": "硝酸铁",
+    "formula": "Fe(NO3)3",
+    "kind": "盐"
+  },
+  "Cu2(OH)2CO3": {
+    "name": "碱式碳酸铜",
+    "formula": "Cu2(OH)2CO3",
+    "kind": "盐"
+  },
+  "NaNO2": {
+    "name": "亚硝酸钠",
+    "formula": "NaNO2",
+    "kind": "盐"
+  },
+  "MgSO4": {
+    "name": "硫酸镁",
+    "formula": "MgSO4",
+    "kind": "盐"
+  },
+  "KNO3": {
+    "name": "硝酸钾",
+    "formula": "KNO3",
+    "kind": "盐"
+  },
+  "NH4NO3": {
+    "name": "硝酸铵",
+    "formula": "NH4NO3",
+    "kind": "盐"
+  },
+  "H2SO3": {
+    "name": "亚硫酸",
+    "formula": "H2SO3",
+    "kind": "酸"
+  },
+  "NH3·H2O": {
+    "name": "一水合氨",
+    "formula": "NH3·H2O",
+    "kind": "碱"
+  },
+  "Cu2S": {
+    "name": "硫化亚铜",
+    "formula": "Cu2S",
+    "kind": "盐"
+  },
+  "Ag2O": {
+    "name": "氧化银",
+    "formula": "Ag2O",
+    "kind": "氧化物"
+  },
+  "Ag2S": {
+    "name": "硫化银",
+    "formula": "Ag2S",
+    "kind": "盐"
+  },
+  "HBr": {
+    "name": "溴化氢",
+    "formula": "HBr",
+    "kind": "酸"
+  },
+  "NaHS": {
+    "name": "硫氢化钠",
+    "formula": "NaHS",
+    "kind": "盐"
+  },
+  "NaHSO3": {
+    "name": "亚硫酸氢钠",
+    "formula": "NaHSO3",
+    "kind": "盐"
+  },
+  "NH4HCO3": {
+    "name": "碳酸氢铵",
+    "formula": "NH4HCO3",
+    "kind": "盐"
+  },
+  "BaCO3": {
+    "name": "碳酸钡",
+    "formula": "BaCO3",
+    "kind": "盐"
+  },
+  "Ca(NO3)2": {
+    "name": "硝酸钙",
+    "formula": "Ca(NO3)2",
+    "kind": "盐"
+  },
+  "CH3OH": {
+    "name": "甲醇",
+    "formula": "CH3OH",
+    "kind": "有机物"
+  },
+  "Ag2CO3": {
+    "name": "碳酸银",
+    "formula": "Ag2CO3",
+    "kind": "盐"
+  },
+  "HBrO": {
+    "name": "次溴酸",
+    "formula": "HBrO",
+    "kind": "酸"
+  }
 }
