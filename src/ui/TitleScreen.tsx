@@ -2,8 +2,15 @@ import type { ReactNode } from 'react';
 import SoundButton from './SoundButton';
 import { TitlePlayerSprite } from './Sprite';
 
-export default function TitleScreen({ onStart, onDuel, audioControl }: {
-  onStart: () => void; onDuel?: () => void; audioControl?: ReactNode;
+interface ModeActions {
+  campaign: () => void;
+  duel: () => void;
+  back: () => void;
+  opensOnline: boolean;
+}
+
+export default function TitleScreen({ onStart, modes, audioControl }: {
+  onStart: () => void; modes?: ModeActions; audioControl?: ReactNode;
 }) {
   return (
     <div className="title-screen">
@@ -17,12 +24,20 @@ export default function TitleScreen({ onStart, onDuel, audioControl }: {
           <br />
           选取试剂、配平方程式，用化学反应击败对手。
         </p>
-        <div className="title-actions">
+        {modes ? <div className="title-mode-menu" aria-label="选择模式">
+          <div className="title-actions">
+            <SoundButton sound="enter" className="btn-primary title-mode-button" onClick={modes.campaign}>闯关模式</SoundButton>
+            <SoundButton sound="enter" className="btn-primary title-mode-button" onClick={modes.duel}>双人对战</SoundButton>
+          </div>
+          <div className="title-mode-foot">
+            <SoundButton sound="back" className="btn-ghost small" onClick={modes.back}>返回</SoundButton>
+            {modes.opensOnline && <span>双人对战将在浏览器中打开在线版。</span>}
+          </div>
+        </div> : <div className="title-actions">
           <SoundButton sound="enter" className="btn-primary big" onClick={onStart}>
             开始实验
           </SoundButton>
-          {onDuel && <SoundButton sound="enter" className="btn-ghost title-duel" onClick={onDuel}>双人对战</SoundButton>}
-        </div>
+        </div>}
         <div className="title-formula">2H₂ + O₂ → 2H₂O</div>
       </div>
       <div className="title-visual">

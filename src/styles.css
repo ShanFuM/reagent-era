@@ -171,7 +171,10 @@ button:focus-visible {
 }
 
 .title-actions { display: flex; align-items: stretch; gap: 18px; }
-.title-duel { font-size: var(--action); padding: 0 27px; border-color: #977952; }
+.title-mode-menu .title-actions { display: grid; grid-template-columns: repeat(2, 218px); }
+.title-mode-button { min-height: 64px; font-size: var(--action); }
+.title-mode-foot { display: flex; align-items: center; gap: 14px; margin-top: 13px; color: #d2c7b7; }
+.title-mode-foot span { font-size: 16px; }
 
 .title-kicker {
   font-size: var(--body);

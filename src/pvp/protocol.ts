@@ -35,7 +35,7 @@ export type ServerEvent =
   | { type: 'error'; message: string };
 export type ClientAction =
   | { type: 'chemist'; id: ChemistId }
-  | { type: 'ready'; value: boolean }
+  | { type: 'ready'; value: boolean; chemist?: ChemistId }
   | { type: 'select'; match: number; round: number; cards: string[] }
   | { type: 'cancel'; match: number; round: number }
   | { type: 'lock'; match: number; round: number; coefficients: number[] | null }

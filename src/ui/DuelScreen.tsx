@@ -14,7 +14,17 @@ import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sou
 import { CombatEffect, reactionCombatLook } from './CombatEffect';
 import ReactionConditions from './ReactionConditions';
 import SoundButton from './SoundButton';
+import portraitAtlas from '../assets/chemists/chemist-atlas.webp';
 import './duel.css';
+
+let portraitPreload: HTMLImageElement | undefined;
+export function warmPortraits() {
+  if (portraitPreload || typeof Image === 'undefined') return;
+  portraitPreload = new Image();
+  portraitPreload.decoding = 'async';
+  portraitPreload.src = portraitAtlas;
+  void portraitPreload.decode().catch(() => { portraitPreload = undefined; });
+}
 
 const labels = { balanced: '配平正确', wrong: '配平有误', skipped: '基础伤害', passed: '本回合未出招' };
 const tint = (id: ChemistId) => ({ '--chemist-tint': CHEMISTS[id].tint }) as CSSProperties;
@@ -191,13 +201,18 @@ function Arena({ room, enabled, offset, send }: {
   </>;
 }
 
-function Lobby({ room, enabled, send }: { room: RoomView; enabled: boolean; send: (action: ClientAction) => void }) {
-  const own = room.players[room.seat]!;
-  const opponent = room.players[otherSeat(room.seat)];
-  const [inspected, inspect] = useState<ChemistId>(own.chemist ?? 'lavoisier');
+function Lobby({ room, enabled, connecting, send, cancel }: {
+  room: RoomView | null; enabled: boolean; connecting: string; send: (action: ClientAction) => void;
+  cancel: () => void;
+}) {
+  const own = room?.players[room.seat];
+  const opponent = room?.players[otherSeat(room.seat)];
+  const [choice, inspect] = useState<ChemistId | null>(null);
+  const inspected = own?.ready && own.chemist ? own.chemist : choice ?? own?.chemist ?? 'lavoisier';
   const [copied, setCopied] = useState(false);
-  const winnerTitle = room.winner === 'draw' ? '平局' : room.winner === room.seat ? '对战胜利' : '对战结束';
-  const reason = room.forfeit ? room.winner === room.seat ? '对方认输' : '你已认输' : '双方最终生命';
+  const finished = room?.phase === 'finish';
+  const winnerTitle = room?.winner === 'draw' ? '平局' : room?.winner === room?.seat ? '对战胜利' : '对战结束';
+  const reason = room?.forfeit ? room.winner === room.seat ? '对方认输' : '你已认输' : '双方最终生命';
   const chemist = CHEMISTS[inspected];
   const copy = async () => {
     try { await navigator.clipboard.writeText(location.href); setCopied(true); }
@@ -206,22 +221,22 @@ function Lobby({ room, enabled, send }: { room: RoomView; enabled: boolean; send
   return <div className="duel-lobby">
     <div className="duel-lobby-status">
       <div>
-        <h2>{room.phase === 'finish' ? winnerTitle : '挑选化学家'}</h2>
-        <p>{room.phase === 'finish' ? `${reason} · 你 ${own.hp} / 对手 ${opponent?.hp ?? 0}` :
+        <h2>{finished ? winnerTitle : '挑选化学家'}</h2>
+        <p>{finished ? `${reason} · 你 ${own?.hp ?? 0} / 对手 ${opponent?.hp ?? 0}` :
           '裂谷实验站里保存着八位化学家的手记。点亮一件旧仪器，继承本局祝福。'}</p>
       </div>
-      <div className="duel-room-code"><span>房间码</span><b>{room.code}</b>
+      {room ? <div className="duel-room-code"><span>房间码</span><b>{room.code}</b>
         <SoundButton sound="confirm" className="btn-ghost small" onClick={() => { void copy(); }}>
           {copied ? '已复制' : '复制邀请'}
         </SoundButton>
-      </div>
+      </div> : <div className="duel-room-code" role="status">{connecting}</div>}
     </div>
     <div className="duel-selection">
       <div className="duel-roster" aria-label="化学家">
         {CHEMIST_IDS.map((id) => <button key={id} className={inspected === id ? 'inspected' : ''}
-          type="button" aria-pressed={inspected === id} onClick={() => { inspect(id); sfx('select'); }}>
+          type="button" disabled={own?.ready} aria-pressed={inspected === id} onClick={() => { inspect(id); sfx('select'); }}>
           <Portrait id={id} />
-          <span>{CHEMISTS[id].name}</span><small>{own.chemist === id ? '已选用' : CHEMISTS[id].role}</small>
+          <span>{CHEMISTS[id].name}</span><small>{own?.ready && own.chemist === id ? '已锁定' : CHEMISTS[id].role}</small>
         </button>)}
       </div>
       <section className="duel-bio" style={tint(inspected)}>
@@ -235,15 +250,13 @@ function Lobby({ room, enabled, send }: { room: RoomView; enabled: boolean; send
       </section>
     </div>
     <div className="duel-lobby-foot">
-      <span>{opponent ? opponent.online ? opponent.ready ? '对手已准备' : '对手正在选择' : '对手正在重连' : '等待好友加入'}</span>
+      <span>{!room ? '连接时可以先查看或挑选化学家。' :
+        opponent ? opponent.online ? opponent.ready ? '对手已准备' : '对手正在选择' : '对手正在重连' : '等待好友加入'}</span>
       <div className="duel-actions">
-        <SoundButton sound="confirm" className="btn-ghost" disabled={!enabled || own.chemist === inspected}
-          onClick={() => send({ type: 'chemist', id: inspected })}>
-          {own.chemist === inspected ? '已选用' : `选用${chemist.name}`}
-        </SoundButton>
-        <SoundButton sound="enter" className="btn-primary" disabled={!enabled || !own.chemist}
-          onClick={() => send({ type: 'ready', value: !own.ready })}>
-          {own.ready ? '取消准备' : room.phase === 'finish' ? '再战准备' : '准备对战'}
+        {!room && <SoundButton sound="back" className="btn-ghost" onClick={cancel}>取消连接</SoundButton>}
+        <SoundButton sound="enter" className="btn-primary" disabled={!enabled || !own}
+          onClick={() => send({ type: 'ready', value: !own?.ready, chemist: inspected })}>
+          {own?.ready ? '取消准备' : finished ? '再战准备' : '准备对战'}
         </SoundButton>
       </div>
     </div>
@@ -251,12 +264,13 @@ function Lobby({ room, enabled, send }: { room: RoomView; enabled: boolean; send
 }
 
 export default function DuelScreen({ onExit, audioControl }: { onExit: () => void; audioControl?: ReactNode }) {
-  const { room, status, busy, error, offset, enter, send, reset } = useDuel();
+  const { room, status, entry, awaitingRoom, error, offset, enter, send, reset } = useDuel();
   const [code, setCode] = useState(roomFromHash);
   const enabled = status === 'online';
   const active = room?.phase === 'plan' || room?.phase === 'reveal';
   const [resign, setResign] = useState(false);
   const resultPlayed = useRef<number | null>(null);
+  useEffect(warmPortraits, []);
   useEffect(() => {
     setMusicScene(active ? 'battle' : room?.phase === 'finish' ? 'result' : 'menu');
     return () => setMusicScene('menu');
@@ -272,34 +286,33 @@ export default function DuelScreen({ onExit, audioControl }: { onExit: () => voi
   return <section className="duel-screen">
     <header className="duel-head">
       <SoundButton sound="back" className="btn-ghost" onClick={() => active ? setResign(true) : onExit()}>
-        {active ? '认输' : '← 主界面'}
+        {active ? '认输' : '← 模式选择'}
       </SoundButton>
       <h1>化学家对决</h1>
-      <div>{status === 'retry' ? <span role="status">连接中断 · 正在重连</span> :
-        status === 'connecting' ? <span role="status">正在连接</span> : null}{audioControl}</div>
+      <div>{room && status === 'retry' && <span role="status">连接中断 · 正在重连</span>}{audioControl}</div>
     </header>
     {error && <div className="duel-error" role="alert">{error}</div>}
-    {room ? active
+    {active && room
       ? <Arena key={`${room.match}-${room.round}`} room={room} enabled={enabled} offset={offset} send={send} />
-      : <Lobby key={`${room.code}-${room.phase}`} room={room} enabled={enabled} send={send} />
+      : room || awaitingRoom
+      ? <Lobby room={room} enabled={enabled} send={send} cancel={reset}
+          connecting={status === 'retry' ? '正在重连…' : entry === 'create' ? '正在创建好友房…' : '正在连接好友房…'} />
       : <div className="duel-entrance">
         <div className="duel-entrance-copy">
           <h2>元素裂谷实验站</h2>
           <p>从八位化学家中选择一位。和好友在同一倒计时内配方、配平，用反应决定胜负。</p>
         </div>
         <div className="duel-entry-card">
-          <SoundButton sound="enter" className="btn-primary" disabled={busy || status !== 'idle'}
+          <SoundButton sound="enter" className="btn-primary"
             onClick={() => { void enter(); }}>创建好友房</SoundButton>
           <form onSubmit={(event) => { event.preventDefault(); void enter(code); }}>
             <label htmlFor="duel-code">好友房间码</label>
             <input id="duel-code" autoComplete="off" placeholder="输入 8 位房间码" value={code} maxLength={8}
               onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
-            <SoundButton type="submit" sound="enter" className="btn-ghost" disabled={busy || status !== 'idle'}>
+            <SoundButton type="submit" sound="enter" className="btn-ghost">
               加入对战
             </SoundButton>
           </form>
-          {(status === 'retry' || status === 'connecting') && <SoundButton sound="back" className="btn-ghost"
-            onClick={reset}>取消连接</SoundButton>}
         </div>
       </div>}
     {resign && room && <div className="duel-overlay">
