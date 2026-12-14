@@ -157,7 +157,12 @@ export class DuelRoom extends DurableObject<Env> {
       player.chemist = message.id;
       player.ready = false;
     } else if (message.type === 'ready' && (room.phase === 'lobby' || room.phase === 'finish') &&
-      player.chemist && typeof message.value === 'boolean') {
+      typeof message.value === 'boolean') {
+      if (message.value) {
+        const selection = message.chemist ?? player.chemist;
+        if (!isChemist(selection)) return fail('请先挑选一位化学家。');
+        player.chemist = selection;
+      }
       player.ready = message.value;
       if (room.players.every((item) => item?.ready && item.chemist) &&
           this.online(0) && this.online(1)) this.start(room, now);

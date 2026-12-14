@@ -8,7 +8,9 @@ import { isMuted, setMuted, sfx, startBgm, stopBgm } from './audio/sound';
 import { GRADE_LINES, LEVELS } from './engine/data';
 import type { GradeLine } from './engine/data';
 import { duelAvailable } from './pvp/client';
-const DuelScreen = import.meta.env.MODE === 'single' ? null : lazy(() => import('./ui/DuelScreen'));
+const loadDuel = () => import('./ui/DuelScreen');
+const DuelScreen = import.meta.env.MODE === 'single' ? null : lazy(loadDuel);
+const ONLINE_DUEL = 'https://reagent-era.pages.dev/#/pvp';
 
 const STORE_KEY = 'reagent-era.progress.v1';
 const LINE_KEY = 'reagent-era.line.v1';
@@ -25,7 +27,7 @@ function loadCleared(): number[] {
   }
 }
 
-type Screen = 'title' | 'select' | 'battle' | 'duel';
+type Screen = 'title' | 'modes' | 'select' | 'battle' | 'duel';
 
 /** 关卡属于多条线时，深链默认落在高三线；不属于高三线就用它自己的第一条线。 */
 function lineOfLevelId(id: number): GradeLine {
@@ -114,6 +116,19 @@ export default function App() {
     setScreen('battle');
   }, []);
 
+  const openModes = () => {
+    setScreen('modes');
+    if (DuelScreen && duelAvailable) void loadDuel().then(({ warmPortraits }) => warmPortraits()).catch(() => {});
+  };
+  const openDuel = () => {
+    if (!duelAvailable) {
+      window.open(ONLINE_DUEL, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    history.replaceState(null, '', '#/pvp');
+    setScreen('duel');
+  };
+
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0];
   const audioControl = <AudioToggle muted={muted} onToggle={() => {
     const next = !muted;
@@ -127,13 +142,14 @@ export default function App() {
 
   return (
     <Stage>
-      {screen === 'title' && <TitleScreen onStart={() => setScreen('select')} audioControl={audioControl}
-        onDuel={duelAvailable ? () => { history.replaceState(null, '', '#/pvp'); setScreen('duel'); } : undefined} />}
+      {(screen === 'title' || screen === 'modes') && <TitleScreen onStart={openModes} audioControl={audioControl}
+        modes={screen === 'modes' ? { campaign: () => setScreen('select'), duel: openDuel,
+          back: () => setScreen('title'), opensOnline: !duelAvailable } : undefined} />}
       {screen === 'duel' && DuelScreen && (
         <Suspense fallback={<div role="status">正在打开对战界面…</div>}>
           <DuelScreen audioControl={audioControl} onExit={() => {
             history.replaceState(null, '', location.pathname + location.search);
-            setScreen('title');
+            setScreen('modes');
           }} />
         </Suspense>
       )}
@@ -144,7 +160,7 @@ export default function App() {
           line={line}
           onLine={setLine}
           onPick={startLevel}
-          onBack={() => setScreen('title')}
+          onBack={() => setScreen('modes')}
           audioControl={audioControl}
         />
       )}

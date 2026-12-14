@@ -48,7 +48,8 @@
   min-height: 0; padding: 0 0 13px; border-radius: 10px; overflow: hidden; text-align: center;
   color: #f3e8da; background: #171f25; border: 1px solid #a2917555; cursor: pointer; font: inherit;
 }
-.duel-roster button:hover, .duel-roster .inspected { border-color: #e9c18a; background: #302a24; }
+.duel-roster button:not(:disabled):hover, .duel-roster .inspected { border-color: #e9c18a; background: #302a24; }
+.duel-roster button:disabled { cursor: default; }
 .duel-roster button > span { padding-top: 8px; font-weight: 720; }
 .duel-roster small { color: #d1baa0; font-size: 15px; }
 .duel-portrait {
@@ -58,7 +59,7 @@
 }
 .duel-portrait::before {
   content: ''; position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 3 / 4;
-  background: url('../assets/chemists/chemist-atlas.png') var(--portrait-x, 0%) var(--portrait-y, 0%) / 400% 200%;
+  background: url('../assets/chemists/chemist-atlas.webp') var(--portrait-x, 0%) var(--portrait-y, 0%) / 400% 200%;
 }
 .portrait-boyle, .portrait-arrhenius { --portrait-x: 33.333333%; }
 .portrait-mendeleev, .portrait-sorensen { --portrait-x: 66.666667%; }

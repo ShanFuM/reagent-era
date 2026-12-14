@@ -72,12 +72,10 @@ try {
   let guest = open(guestTicket);
   await Promise.all([owner.wait((room) => room.players[1]?.online), guest.wait(phase('lobby'))]);
 
-  owner.send({ type: 'chemist', id: 'lavoisier' });
-  guest.send({ type: 'chemist', id: 'mendeleev' });
-  await Promise.all([owner.wait((room) => room.players[0].chemist === 'lavoisier'),
-    guest.wait((room) => room.players[1].chemist === 'mendeleev')]);
-  owner.send({ type: 'ready', value: true });
-  guest.send({ type: 'ready', value: true });
+  owner.send({ type: 'ready', value: true, chemist: 'lavoisier' });
+  const waiting = await owner.wait((room) => room.players[0].ready);
+  assert.equal(waiting.players[0].chemist, 'lavoisier');
+  guest.send({ type: 'ready', value: true, chemist: 'mendeleev' });
   let [a, b] = await Promise.all([owner.wait(phase('plan')), guest.wait(phase('plan'))]);
   assert.deepEqual(a.hand, b.hand);
   assert.equal(a.deadline, b.deadline);

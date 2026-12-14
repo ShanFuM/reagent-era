@@ -14,8 +14,11 @@ const noop = () => undefined;
 let html = renderToString(<TitleScreen onStart={noop} />);
 assert.match(html, /开始实验<\/button><\/div><div class="title-formula">2H₂ \+ O₂ → 2H₂O<\/div>/);
 assert.doesNotMatch(html, /双人对战/);
-const onlineTitle = renderToString(<TitleScreen onStart={noop} onDuel={noop} />);
-assert.match(onlineTitle, /双人对战<\/button><\/div><div class="title-formula">/);
+const onlineTitle = renderToString(<TitleScreen onStart={noop}
+  modes={{ campaign: noop, duel: noop, back: noop, opensOnline: false }} />);
+assert.match(onlineTitle, /class="btn-primary title-mode-button">闯关模式<\/button>/);
+assert.match(onlineTitle, /class="btn-primary title-mode-button">双人对战<\/button>/);
+assert.doesNotMatch(onlineTitle, /开始实验/);
 assert.doesNotMatch(html, /title-reactor/);
 console.log(`标题界面  OK  ${html.length} 字符`);
 
