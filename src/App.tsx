@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import Stage from './ui/Stage';
 import TitleScreen from './ui/TitleScreen';
 import LevelSelect from './ui/LevelSelect';
@@ -7,6 +7,8 @@ import AudioToggle from './ui/AudioToggle';
 import { isMuted, setMuted, sfx, startBgm, stopBgm } from './audio/sound';
 import { GRADE_LINES, LEVELS } from './engine/data';
 import type { GradeLine } from './engine/data';
+import { duelAvailable } from './pvp/client';
+const DuelScreen = import.meta.env.MODE === 'single' ? null : lazy(() => import('./ui/DuelScreen'));
 
 const STORE_KEY = 'reagent-era.progress.v1';
 const LINE_KEY = 'reagent-era.line.v1';
@@ -23,7 +25,7 @@ function loadCleared(): number[] {
   }
 }
 
-type Screen = 'title' | 'select' | 'battle';
+type Screen = 'title' | 'select' | 'battle' | 'duel';
 
 /** 关卡属于多条线时，深链默认落在高三线；不属于高三线就用它自己的第一条线。 */
 function lineOfLevelId(id: number): GradeLine {
@@ -50,6 +52,9 @@ function parseHash(): { screen: Screen; levelId: number } {
       if (LEVELS.some((l) => l.id === id)) return { screen: 'battle', levelId: id };
     }
     if (hash === 'levels') return { screen: 'select', levelId: 1 };
+    if (duelAvailable && (hash === 'pvp' || hash.startsWith('pvp/'))) {
+      return { screen: 'duel', levelId: 1 };
+    }
   } catch {
     /* 无 hash 或环境不支持时走默认 */
   }
@@ -122,7 +127,16 @@ export default function App() {
 
   return (
     <Stage>
-      {screen === 'title' && <TitleScreen onStart={() => setScreen('select')} audioControl={audioControl} />}
+      {screen === 'title' && <TitleScreen onStart={() => setScreen('select')} audioControl={audioControl}
+        onDuel={duelAvailable ? () => { history.replaceState(null, '', '#/pvp'); setScreen('duel'); } : undefined} />}
+      {screen === 'duel' && DuelScreen && (
+        <Suspense fallback={<div role="status">正在打开对战界面…</div>}>
+          <DuelScreen audioControl={audioControl} onExit={() => {
+            history.replaceState(null, '', location.pathname + location.search);
+            setScreen('title');
+          }} />
+        </Suspense>
+      )}
 
       {screen === 'select' && (
         <LevelSelect

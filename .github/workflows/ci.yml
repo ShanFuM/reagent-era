@@ -42,6 +42,10 @@ jobs:
 
       - name: 类型检查
         run: pnpm check:types
+      - name: 双人对战规则
+        run: pnpm check:pvp
+      - name: 对战服务端类型检查
+        run: pnpm check:pvp-worker
 
       - name: 构建
         run: pnpm build

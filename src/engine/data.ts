@@ -164,8 +164,8 @@ export function substance(id: string): Substance {
 export function lookupReaction(ids: string[]): { id: string; reaction: Reaction } | null {
   const reactants = [...ids].sort();
   const key = reactants.join('+');
-  const hit = REACTION_BY_KEY.get(key);
-  if (hit) return { id: hit[0], reaction: hit[1] };
+  const hit = listedReaction(key);
+  if (hit) return hit;
 
   if (reactants.length !== 2 || reactants[0] === reactants[1]) return null;
   const first = SUBSTANCES[reactants[0]];
@@ -195,6 +195,15 @@ export function lookupReaction(ids: string[]): { id: string; reaction: Reaction 
     stars: 1,
   };
   return { id: `gen:${key}`, reaction };
+}
+
+function listedReaction(key: string): { id: string; reaction: Reaction } | null {
+  const hit = REACTION_BY_KEY.get(key);
+  return hit ? { id: hit[0], reaction: hit[1] } : null;
+}
+
+export function lookupListedReaction(ids: string[]): { id: string; reaction: Reaction } | null {
+  return listedReaction([...ids].sort().join('+'));
 }
 
 /** 该关卡内、只用试剂架就能打出的全部反应。 */

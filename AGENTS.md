@@ -21,7 +21,7 @@
 
 ## 技术栈与命令
 
-- React 18 + TypeScript + Vite 6，纯前端，无后端、无账号、无网络请求
+- React 18 + TypeScript + Vite 6。单人战役和离线包无需联网。好友对战在 `worker/` 使用独立 Cloudflare Worker 与 Durable Objects，免注册。
 - 数据全部在 `data/*.json`，运行时只读
 - 页面固定 1600×900 画布等比缩放（横屏优先）
 
@@ -84,6 +84,6 @@ pnpm test          # 化学式解析测试
 ## 禁止
 
 - 不提交任何密钥、`.dev.vars`、Cloudflare token
-- 不引入后端依赖（这个项目刻意保持零后端）
+- 单人战役不得依赖对战后端。对战端沿用现有 Wrangler 和 Cloudflare 运行时，无需引入服务端框架。
 - 不为了让测试通过而放宽校验器
 - 不在 `data/` 里写注释性假数据（校验器会把它当真实内容）
