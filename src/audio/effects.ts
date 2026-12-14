@@ -1,8 +1,10 @@
+import type { spectra } from './orchestra';
+
 export interface ToneOptions {
   freq: number;
   to?: number;
   dur: number;
-  type?: OscillatorType;
+  type?: keyof typeof spectra;
   gain: number;
   delay?: number;
   attack?: number;
@@ -21,100 +23,97 @@ export interface Phrase {
   noise?: readonly NoiseOptions[];
 }
 
-const bell = (freq: number, delay = 0): ToneOptions => ({
-  freq, delay, type: 'triangle', dur: 0.105, gain: 0.063,
+// 试管有短促的敲击声和较长的非整数倍泛音。系数键选用短木音，连点时不盖住读数。
+const glass = (freq: number, delay = 0, gain = .076): ToneOptions[] => [
+  { freq, gain, delay, dur: .42, attack: .003 },
+  { freq: freq * 2.68, gain: gain * .22, delay, dur: .125, attack: .003 },
+];
+
+const wood = (freq: number, delay = 0): ToneOptions => ({
+  freq, delay, type: 'wood', dur: .145, gain: .082, attack: .003,
 });
 
+const pluck = (freq: number, delay = 0, dur = .41): ToneOptions => ({
+  freq, delay, type: 'pluck', dur, gain: .105, attack: .007,
+});
+
+const brass = (freq: number, delay: number, dur: number): ToneOptions => ({
+  freq, delay, type: 'horn', dur, gain: .079, attack: .14,
+});
+
+const brush = (freq: number, dur: number, gain = .12, delay = 0): NoiseOptions => ({
+  freq, delay, dur, gain, q: .82,
+});
+
+const strike = (freq: number, gain: number): ToneOptions[] => [
+  { freq, dur: .26, gain, attack: .005 },
+  { freq: freq * 1.51, dur: .16, gain: gain * .54, attack: .004 },
+];
+
 export const INTERFACE_SOUNDS = {
-  tap: { tones: [{ freq: 610, to: 780, dur: 0.065, type: 'triangle', gain: 0.065 }] },
-  enter: { tones: [bell(540), bell(810, 0.045)] },
-  back: { tones: [bell(660), bell(440, 0.038)] },
-  select: { tones: [{ freq: 560, to: 825, dur: 0.064, gain: 0.095 }] },
-  deselect: { tones: [{ freq: 555, to: 375, dur: 0.068, gain: 0.085 }] },
-  increase: { tones: [{ freq: 750, to: 970, dur: 0.05, gain: 0.07 }] },
-  decrease: { tones: [{ freq: 665, to: 485, dur: 0.05, gain: 0.072 }] },
-  confirm: { tones: [bell(630)] },
-  skip: { tones: [bell(380)] },
-  answer: { noise: [{ dur: 0.12, gain: 0.12, freq: 1750, q: 0.75 }], tones: [bell(725, 0.036)] },
-  hint: { tones: [bell(730), bell(1095, 0.056)] },
-  boostOn: { tones: [{ freq: 200, to: 615, dur: 0.16, type: 'triangle', gain: 0.12 }, bell(930, 0.072)] },
-  boostOff: { tones: [{ freq: 430, to: 215, dur: 0.12, gain: 0.10 }] },
-  deal: {
-    noise: [{ dur: 0.075, gain: 0.065, freq: 2250, q: 0.85 }],
-  },
-  cast: {
-    tones: [{ freq: 540, to: 660, dur: 0.10, gain: 0.09, attack: 0.015 }],
-  },
-  hit: {
-    tones: [{ freq: 340, to: 230, dur: 0.075, gain: 0.095 }],
-  },
-  crit: {
-    tones: [{ freq: 425, to: 280, dur: 0.09, gain: 0.12 }, bell(815, 0.024)],
-  },
-  hurt: {
-    tones: [{ freq: 285, to: 205, dur: 0.085, gain: 0.11 }],
-  },
-  block: {
-    tones: [bell(980), bell(1350, 0.026)],
-    noise: [{ dur: 0.085, gain: 0.105, freq: 2200, q: 2.8 }],
-  },
-  miss: { tones: [{ freq: 455, to: 310, dur: 0.115, gain: 0.085 }] },
-  urgent: { tones: [bell(515), bell(515, 0.105)] },
-  timeout: { tones: [bell(480), bell(285, 0.078)] },
-  perfect: { tones: [bell(660), bell(880, 0.062), bell(1175, 0.124)] },
+  tap: { tones: [wood(440)] },
+  enter: { tones: [pluck(293.66), ...glass(587.33, .07)] },
+  level: { tones: [pluck(220), pluck(330, .052)], noise: [brush(1350, .17, .078)] },
+  restart: { tones: [wood(392), pluck(294, .065)] },
+  next: { tones: [pluck(294), pluck(440, .07), ...glass(587, .13)] },
+  back: { tones: [pluck(330), wood(220, .062)] },
+  select: { tones: glass(880) },
+  deselect: { tones: glass(587, 0, .066) },
+  increase: { tones: [wood(740)] },
+  decrease: { tones: [wood(494)] },
+  confirm: { tones: [wood(587)] },
+  skip: { tones: [wood(330)], noise: [brush(1300, .095, .08)] },
+  answer: { noise: [brush(1820, .19), brush(1220, .105, .09, .064)] },
+  hint: { tones: [pluck(440), ...glass(880, .084)] },
+  quiz: { tones: [pluck(330), ...glass(660, .1)] },
+  boostOn: { tones: [pluck(220), pluck(330, .045), ...glass(660, .093)] },
+  boostOff: { tones: [pluck(330), pluck(220, .063)] },
+  deal: { noise: [brush(2050, .095, .085), brush(1640, .08, .076, .041)] },
+  cast: { tones: [pluck(294), ...glass(587, .054)], noise: [brush(1150, .21, .086)] },
+  hit: { tones: strike(196, .108), noise: [brush(820, .12)] },
+  crit: { tones: [...strike(147, .151), wood(440, .026)], noise: [brush(1200, .22, .19)] },
+  hurt: { tones: strike(165, .135), noise: [brush(570, .195, .18)] },
+  block: { tones: [...glass(740), ...glass(1109, .02, .047)], noise: [brush(2410, .135)] },
+  miss: { tones: [wood(294), wood(196, .066)], noise: [brush(850, .16)] },
+  urgent: { tones: [wood(523), wood(523, .16)] },
+  timeout: { tones: [pluck(349), pluck(220, .1)] },
+  perfect: { tones: [pluck(440), ...glass(587, .067), ...glass(880, .15)] },
   win: {
-    tones: [523, 659, 784, 1046].map((freq, i) => ({ ...bell(freq, i * 0.1), gain: 0.13, dur: 0.27 })),
+    tones: [brass(147, 0, 2.3), brass(220, .06, 2), brass(294, .23, 2.2),
+      brass(440, .47, 2.1), ...glass(880, .51)],
+    noise: [brush(3800, 1.55, .105, .47)],
   },
-  lose: {
-    tones: [392, 330, 262, 196].map((freq, i) => ({
-      freq, delay: i * 0.12, dur: 0.31, gain: 0.135, attack: 0.025,
-    })),
-  },
-  right: { tones: [bell(820), bell(1095, 0.063)] },
-  wrong: { tones: [{ freq: 345, to: 178, dur: 0.18, type: 'triangle', gain: 0.105 }] },
+  lose: { tones: [brass(147, 0, 2.1), brass(233, .04, 1.25), brass(220, .51, 2.3)] },
+  right: { tones: [pluck(440), ...glass(659, .078)] },
+  wrong: { tones: [pluck(294), pluck(233, .088)] },
   phase: {
-    tones: [{ freq: 116, to: 55, dur: 0.49, gain: 0.16 }, { freq: 420, to: 840, dur: 0.39, type: 'triangle', gain: 0.08 }],
+    tones: [brass(147, 0, 1.5), brass(220, .083, 1.3), brass(294, .29, 1.7)],
+    noise: [brush(810, .85, .18), brush(3050, 1, .096, .18)],
   },
+  chain: { tones: [pluck(587), ...glass(1175, .079, .056)] },
+  offChain: { tones: [wood(330), wood(247, .087)] },
+  shield: { tones: glass(1175, 0, .049) },
+  corrode: { noise: [brush(2550, .23, .081), brush(1420, .16, .075, .042)] },
+  choke: { noise: [brush(710, .35, .135)] },
+  ember: { noise: [brush(1020, .185, .095), brush(3510, .075, .07, .04)] },
 } satisfies Record<string, Phrase>;
 
 export const COMBAT_SOUNDS = {
   bubbles: {
-    tones: [570, 850, 650, 1050].map((freq, i) => ({
-      freq, to: freq * 0.62, delay: i * 0.038, dur: 0.07, gain: 0.08 - i * 0.012,
+    tones: [490, 720, 590, 910].map((freq, i) => ({
+      freq, to: freq * 1.29, delay: i * .041, dur: .1, gain: .074 - i * .01,
     })),
   },
-  mist: {
-    noise: [{ dur: 0.18, gain: 0.145, freq: 1900, q: 0.85 }],
-  },
+  mist: { noise: [brush(1900, .31, .16), brush(2800, .23, .103, .055)] },
   precipitate: {
-    tones: [1160, 840, 555].map((freq, i) => ({
-      ...bell(freq, i * 0.036), to: freq * 0.86, gain: 0.07, dur: 0.059,
-    })),
-    noise: [{ dur: 0.14, gain: 0.08, freq: 2400, q: 1.2 }],
+    tones: [wood(880), wood(659, .049), wood(440, .092)],
+    noise: [brush(2400, .15, .078)],
   },
-  sparks: {
-    noise: [{ dur: 0.12, gain: 0.145, freq: 1450, q: 1.2 },
-      { dur: 0.055, gain: 0.095, freq: 3000, delay: 0.038, q: 0.85 }],
-  },
-  wave: {
-    noise: [{ dur: 0.23, gain: 0.17, freq: 780, q: 0.66 }],
-    tones: [{ freq: 250, to: 186, dur: 0.24, gain: 0.10, attack: 0.065 }],
-  },
-  shards: {
-    noise: [{ dur: 0.16, gain: 0.16, freq: 2120, q: 1.3 }],
-    tones: [1030, 1520, 720].map((freq, i) => ({ ...bell(freq, i * 0.024), dur: 0.072 })),
-  },
-  arc: {
-    tones: [{ freq: 505, to: 715, dur: 0.065, gain: 0.09, type: 'triangle' },
-      { freq: 720, to: 510, dur: 0.075, gain: 0.07, delay: 0.036 }],
-    noise: [{ dur: 0.08, gain: 0.11, freq: 2700, q: 1.18 }],
-  },
-  ring: {
-    tones: [bell(465), { freq: 685, to: 560, dur: 0.24, gain: 0.10, delay: 0.025, attack: 0.035 }],
-  },
-  slash: {
-    noise: [{ dur: 0.15, gain: 0.20, freq: 2540, q: 0.86 }],
-    tones: [{ freq: 385, to: 158, dur: 0.145, type: 'triangle', gain: 0.095 }],
-  },
+  sparks: { noise: [brush(710, .26, .21), brush(3030, .064, .142, .037), brush(1940, .088, .126, .09)] },
+  wave: { noise: [brush(610, .35, .21), brush(1460, .23, .136, .074)], tones: [pluck(294, .045)] },
+  shards: { noise: [brush(2120, .17, .139)], tones: [...glass(1047), ...glass(784, .043, .068)] },
+  arc: { tones: [wood(988), wood(659, .039)], noise: [brush(2630, .075, .15), brush(3350, .09, .13, .052)] },
+  ring: { tones: [...glass(587), ...glass(880, .056, .058)] },
+  slash: { noise: [brush(1540, .17, .195), brush(3060, .14, .135, .045)] },
   impact: INTERFACE_SOUNDS.hit,
 } satisfies Record<string, Phrase>;

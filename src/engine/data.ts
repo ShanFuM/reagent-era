@@ -81,6 +81,9 @@ export interface BossPhase {
   required?: string[];
 }
 
+/** 各年级线的第 4、8 关和最后四关共用首领标识与配器。 */
+export const isBossLevel = (level: Level) => level.order % 4 === 0 || level.order >= 9;
+
 /** 四条年级线。同一关可以同时属于多条线（前 4 关对四条线相同）。 */
 export type GradeLine = '初三' | '高一' | '高二' | '高三';
 

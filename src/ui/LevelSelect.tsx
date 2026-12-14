@@ -1,5 +1,5 @@
-import { GRADE_LINES, levelsOfLine } from '../engine/data';
-import type { GradeLine, Level } from '../engine/data';
+import { GRADE_LINES, isBossLevel, levelsOfLine } from '../engine/data';
+import type { GradeLine } from '../engine/data';
 import type { ReactNode } from 'react';
 import { EnemySprite } from './Sprite';
 import SoundButton from './SoundButton';
@@ -19,9 +19,6 @@ const STAGE_CLASS: Record<string, string> = {
   高二: 'senior2',
   高三: 'senior3',
 };
-
-/** 每条线的第 4/8 关，以及每线最后 4 关（9–12）是 Boss。 */
-const isBossLevel = (lv: Level) => lv.order % 4 === 0 || lv.order >= 9;
 
 export default function LevelSelect({ cleared, line, onLine, onPick, onBack, audioControl }: Props) {
   const levels = levelsOfLine(line);
@@ -70,7 +67,7 @@ export default function LevelSelect({ cleared, line, onLine, onPick, onBack, aud
           const done = cleared.includes(lv.id);
           return (
             <SoundButton
-              sound="enter"
+              sound="level"
               key={lv.id}
               className={`level-card ${done ? 'done' : ''} ${isBossLevel(lv) ? 'boss' : ''}`}
               onClick={() => onPick(lv.id)}
