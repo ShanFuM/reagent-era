@@ -18,11 +18,11 @@ import {
   useHint,
 } from '../engine/battle';
 import type { BattleState } from '../engine/battle';
-import { nextLevelInLine, solutionReactions, substance } from '../engine/data';
+import { isBossLevel, nextLevelInLine, solutionReactions, substance } from '../engine/data';
 import type { GradeLine, Level } from '../engine/data';
 import { formatFormula } from '../engine/formula.js';
 import { conditionText, equationText } from '../engine/equation';
-import { playAttackSound, setMusicFocus, sfx } from '../audio/sound';
+import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
 import BalancePad from './BalancePad';
 import ReactionConditions from './ReactionConditions';
 import { EnemySprite, PlayerSprite, CardIcon } from './Sprite';
@@ -86,12 +86,21 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizPicked, setQuizPicked] = useState<number | null>(null);
   const balancing = state.phase === 'balance';
+  const reading = balancing || hintOpen || quizOpen;
+  const finished = state.phase === 'win' || state.phase === 'lose';
 
   useEffect(() => {
-    if (!balancing) return;
-    setMusicFocus(true);
-    sfx('cast');
+    setMusicScene(finished ? 'result' : isBossLevel(level) ? 'boss' : 'battle');
+    return () => setMusicScene('menu');
+  }, [level, finished]);
+
+  useEffect(() => {
+    setMusicFocus(reading);
     return () => setMusicFocus(false);
+  }, [reading]);
+
+  useEffect(() => {
+    if (balancing) sfx('cast');
   }, [balancing]);
 
   useEffect(() => {
@@ -104,12 +113,20 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
   useEffect(() => {
     const previous = previousBattle.current;
     previousBattle.current = state;
+    if (state.logSeq < previous.logSeq) return;
+    if (state.chainStep > previous.chainStep) sfx('chain', .32);
+    if (state.shield > previous.shield) sfx('shield', .29);
+    if (state.enemyArmor < previous.enemyArmor && state.bossIndex === previous.bossIndex) sfx('corrode', .29);
+    if (state.choke > previous.choke) sfx('choke', .29);
+    if (state.lastResult !== previous.lastResult && state.lastResult?.effects.includes('draw')) sfx('deal', .29);
+    if (state.burn < previous.burn && state.bossIndex === previous.bossIndex) sfx('ember');
     const hitPlayer = state.stats.taken > previous.stats.taken;
     // 护盾全挡也会看到反击。切换 Boss 阶段时清空护盾不属于反击。
     const shieldBlocked = state.shield < previous.shield && state.bossIndex === previous.bossIndex;
-    if ((!hitPlayer && !shieldBlocked) || state.logSeq < previous.logSeq) return;
+    if (!hitPlayer && !shieldBlocked) return;
     playAttackSound(enemyCombatLook(state.level.id, previous.bossIndex), true);
-    sfx(hitPlayer ? 'hurt' : 'block', 0.085);
+    if (shieldBlocked) sfx('block', .085);
+    if (hitPlayer) sfx('hurt', shieldBlocked ? .14 : .085);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     cancelMotion(enemyMotion.current, playerMotion.current, enemyCounterEffect.current,
@@ -169,6 +186,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
     const result = state.lastResult;
     if (!result) return;
     playAttackSound(reactionCombatLook(result.reaction));
+    if (result.offChain) sfx('offChain', .32);
     if (result.damage > 0) sfx(result.weak ? 'crit' : 'hit', 0.055);
     if (result.accuracy === 'perfect') sfx('perfect', 0.135);
     else if (result.accuracy === 'correct') sfx('right', 0.135);
@@ -287,7 +305,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
           <SoundButton sound="answer" className="btn-ghost small" onClick={() => setHintOpen(true)}>
             📖 答案
           </SoundButton>
-          <SoundButton sound="enter" className="btn-ghost small" onClick={restart}>
+          <SoundButton sound="restart" className="btn-ghost small" onClick={restart}>
             重开
           </SoundButton>
         </div>
@@ -590,7 +608,11 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             {state.lastResult.reaction.trap && (
               <div className="solution-trap">⚠ {state.lastResult.reaction.trap}</div>
             )}
-            <SoundButton className="btn-primary" onClick={closeSolution}>
+            <SoundButton
+              sound={quizEnabled && state.lastResult?.reaction.quiz ? 'quiz' : 'tap'}
+              className="btn-primary"
+              onClick={closeSolution}
+            >
               记住了 · 继续
             </SoundButton>
           </div>
@@ -703,11 +725,11 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
               </div>
             </div>
             <div className="result-actions">
-              <SoundButton sound="enter" className="btn-ghost" onClick={restart}>
+              <SoundButton sound="restart" className="btn-ghost" onClick={restart}>
                 再来一次
               </SoundButton>
               {state.phase === 'win' && nextLevel && (
-                <SoundButton sound="enter" className="btn-primary" onClick={() => onNext(nextLevel.id)}>
+                <SoundButton sound="next" className="btn-primary" onClick={() => onNext(nextLevel.id)}>
                   下一关 · {nextLevel.name}
                 </SoundButton>
               )}

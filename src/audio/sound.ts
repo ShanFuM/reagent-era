@@ -4,6 +4,8 @@
  * 浏览器要求首次发声必须在用户手势之后，由 startBgm 解锁。
  */
 
+import { BAR_STEPS, createOrchestra, LOOP_STEPS, makeWaves, STEP_SECONDS } from './orchestra';
+import type { MusicScene } from './orchestra';
 import { COMBAT_SOUNDS, INTERFACE_SOUNDS } from './effects';
 import type { NoiseOptions, Phrase, ToneOptions } from './effects';
 
@@ -13,11 +15,12 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let effectBus: DynamicsCompressorNode | null = null;
-let warmWave: PeriodicWave | null = null;
+let orchestra: ReturnType<typeof createOrchestra> | null = null;
+let wave: ReturnType<typeof makeWaves> | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 const MUTE_KEY = 'reagent-era.muted.v1';
 let muted = loadMute();
-let inBattle = false;
+let scene: MusicScene = 'menu';
 let focusing = false;
 let bgmTimer: number | null = null;
 let bgmStep = 0;
@@ -37,22 +40,20 @@ function loadMute(): boolean {
   }
 }
 
-function musicVolume(): number {
-  return focusing ? 0.12 : inBattle ? 0.24 : 0.29;
-}
-
-function updateMusicVolume(): void {
-  if (ctx && musicBus) musicBus.gain.setTargetAtTime(musicVolume(), ctx.currentTime, 0.26);
-}
-
-export function setMusicBattle(active: boolean): void {
-  inBattle = active;
-  updateMusicVolume();
+export function setMusicScene(next: MusicScene): void {
+  scene = next;
+  orchestra?.mix(scene, focusing);
 }
 
 export function setMusicFocus(active: boolean): void {
   focusing = active;
-  updateMusicVolume();
+  orchestra?.mix(scene, focusing);
+}
+
+function onVisibilityChange(): void {
+  if (!ctx) return;
+  if (document.hidden) void ctx.suspend().catch(() => undefined);
+  else if (!muted) void ctx.resume().catch(() => undefined);
 }
 
 function ensureContext(): AudioContext | null {
@@ -71,7 +72,9 @@ function ensureContext(): AudioContext | null {
     master.gain.value = muted ? 0 : MASTER_VOLUME;
     master.connect(ctx.destination);
     musicBus = ctx.createGain();
-    musicBus.gain.value = musicVolume();
+    musicBus.gain.value = 0;
+    wave = makeWaves(ctx);
+    orchestra = createOrchestra(ctx, musicBus, master, noise(ctx), wave);
     musicBus.connect(master);
     effectBus = ctx.createDynamicsCompressor();
     effectBus.threshold.value = -14;
@@ -80,8 +83,9 @@ function ensureContext(): AudioContext | null {
     effectBus.attack.value = 0.003;
     effectBus.release.value = 0.09;
     effectBus.connect(master);
+    effectBus.connect(orchestra.effectSend);
   }
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+  if (ctx.state === 'suspended' && !document.hidden) void ctx.resume().catch(() => undefined);
   return ctx;
 }
 
@@ -107,7 +111,7 @@ export function setMuted(next: boolean): void {
 
 function noise(c: AudioContext): AudioBuffer {
   if (!noiseBuffer) {
-    const length = Math.floor(c.sampleRate * 0.6);
+    const length = Math.ceil(c.sampleRate * 4.4);
     noiseBuffer = c.createBuffer(1, length, c.sampleRate);
     const data = noiseBuffer.getChannelData(0);
     // 独立生成噪声，播放音效时不会消耗用于发牌的随机数。
@@ -133,17 +137,27 @@ function trackEffect(source: AudioScheduledSourceNode, tail: GainNode): void {
 
 function scheduleTone(
   c: AudioContext, destination: AudioNode, start: number,
-  { freq, to, dur, type = 'sine', gain, attack = 0.008 }: ToneOptions,
+  { freq, to, dur, type, gain, attack = 0.008 }: ToneOptions,
 ): void {
   const osc = c.createOscillator();
   const env = c.createGain();
-  osc.type = type;
+  if (type && wave) osc.setPeriodicWave(wave(type));
   osc.frequency.setValueAtTime(freq, start);
   if (to !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), start + dur);
   env.gain.setValueAtTime(0.0001, start);
-  env.gain.exponentialRampToValueAtTime(gain, start + attack);
+  env.gain.linearRampToValueAtTime(gain, start + attack);
+  if (type === 'horn') env.gain.linearRampToValueAtTime(gain * .76, start + dur * .56);
   env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(env);
+  if (type === 'horn') {
+    const bell = c.createBiquadFilter();
+    bell.type = 'lowpass';
+    bell.frequency.setValueAtTime(490, start);
+    bell.frequency.linearRampToValueAtTime(1340, start + attack);
+    bell.frequency.exponentialRampToValueAtTime(590, start + dur);
+    osc.connect(bell).connect(env);
+  } else {
+    osc.connect(env);
+  }
   env.connect(destination);
   osc.start(start);
   osc.stop(start + dur + 0.02);
@@ -167,7 +181,7 @@ function scheduleNoise(
   src.connect(filter);
   filter.connect(env);
   env.connect(destination);
-  src.start(start);
+  src.start(start, start % 3);
   src.stop(start + dur + 0.02);
   trackEffect(src, env);
 }
@@ -206,96 +220,20 @@ type CombatSound = keyof typeof COMBAT_SOUNDS;
 
 export function playAttackSound(look: { kind: CombatSound; accent?: { kind: CombatSound } }, enemy = false): void {
   playPhrase(COMBAT_SOUNDS[look.kind], 0, enemy ? 0.68 : 1);
-  if (look.accent) playPhrase(COMBAT_SOUNDS[look.accent.kind], 0.033, 1, 0.63);
+  if (look.accent) playPhrase(COMBAT_SOUNDS[look.accent.kind], 0.033, enemy ? 0.68 : 1, 0.63);
 }
 
-/* ---------------- 背景音乐 ---------------- */
-
-// 旋律写作 [起拍，MIDI 音高，时值]，以八分音符为单位。
-const SCORE = [
-  { bass: 45, pad: [57, 60, 64, 67], lead: [[0, 76, 4], [4, 72, 2], [6, 71, 2]] },
-  { bass: 41, pad: [57, 60, 64, 65], lead: [[0, 69, 4], [4, 72, 6]] },
-  { bass: 48, pad: [55, 60, 64, 67], lead: [[2, 76, 3], [5, 79, 3]] },
-  { bass: 43, pad: [55, 59, 62, 69], lead: [[0, 74, 4], [4, 71, 3]] },
-  { bass: 45, pad: [57, 60, 64, 67], lead: [[0, 69, 2], [2, 76, 4], [6, 79, 2]] },
-  { bass: 41, pad: [53, 57, 60, 67], lead: [[0, 77, 4], [4, 76, 2], [6, 72, 2]] },
-  { bass: 50, pad: [57, 60, 62, 65], lead: [[0, 74, 4], [4, 72, 4]] },
-  { bass: 40, pad: [56, 59, 62, 64], lead: [[0, 71, 4], [4, 68, 4]] },
-] as const;
-
-const STEPS_PER_BAR = 8;
-const STEP_SECONDS = 60 / 82 / 2;
-const BAR_SECONDS = STEPS_PER_BAR * STEP_SECONDS;
-const LOOKAHEAD = 0.19;
-const midi = (note: number) => 440 * 2 ** ((note - 69) / 12);
-
-interface MusicVoice {
-  note: number;
-  gain: number;
-  attack: number;
-  hold: number;
-  release: number;
-  wave?: PeriodicWave;
-}
-
-function scheduleVoice(c: AudioContext, bus: AudioNode, when: number, voice: MusicVoice): void {
-  const { note, gain, attack, hold, release, wave } = voice;
-  const end = when + hold + release;
-  const osc = c.createOscillator();
-  const env = c.createGain();
-  if (wave) osc.setPeriodicWave(wave);
-  osc.frequency.value = midi(note);
-  env.gain.setValueAtTime(0, when);
-  env.gain.linearRampToValueAtTime(gain, when + attack);
-  env.gain.linearRampToValueAtTime(gain * 0.8, when + hold);
-  env.gain.linearRampToValueAtTime(0, end);
-  osc.connect(env);
-  env.connect(bus);
-  osc.start(when);
-  osc.stop(end + 0.02);
-}
-
-function scheduleStep(step: number, when: number): void {
-  const c = ctx;
-  const bus = musicBus;
-  if (!c || !bus) return;
-  const bar = SCORE[Math.floor(step / STEPS_PER_BAR)];
-  const inBar = step % STEPS_PER_BAR;
-  if (inBar === 0) {
-    warmWave ??= c.createPeriodicWave(
-      new Float32Array(5),
-      new Float32Array([0, 1, 0.18, 0.07, 0.022]),
-    );
-    for (const note of bar.pad) {
-      scheduleVoice(c, bus, when, {
-        note, gain: 0.045, attack: 0.63, hold: BAR_SECONDS - 0.2, release: 1.0, wave: warmWave,
-      });
-    }
-    scheduleVoice(c, bus, when, {
-      note: bar.bass, gain: inBattle ? 0.17 : 0.11, attack: 0.38, hold: BAR_SECONDS - 0.2, release: 0.62,
-    });
-  }
-  const melody = bar.lead.find(([entry]) => entry === inBar);
-  if (melody) {
-    const [, note, length] = melody;
-    scheduleVoice(c, bus, when, {
-      note, gain: 0.086, attack: 0.19, hold: length * STEP_SECONDS - 0.10, release: 0.36,
-    });
-  }
-}
-
+// 提前把节拍交给音频线程；暂停太久时从最近的小节重新铺底，避免补播一串鼓点。
 function scheduler(): void {
   const c = ctx;
-  if (!c || c.state !== 'running' || muted || document.hidden) return;
+  if (!c || !orchestra || c.state !== 'running' || muted || document.hidden) return;
   if (nextNoteTime < c.currentTime) {
-    if (c.currentTime - nextNoteTime > BAR_SECONDS) {
-      bgmStep = Math.ceil(bgmStep / STEPS_PER_BAR) * STEPS_PER_BAR % (SCORE.length * STEPS_PER_BAR);
-    }
-    nextNoteTime = c.currentTime + 0.035;
+    if (c.currentTime - nextNoteTime > STEP_SECONDS) bgmStep -= bgmStep % BAR_STEPS;
+    nextNoteTime = c.currentTime + .035;
   }
-  while (nextNoteTime < c.currentTime + LOOKAHEAD) {
-    scheduleStep(bgmStep, nextNoteTime);
-    bgmStep = (bgmStep + 1) % (SCORE.length * STEPS_PER_BAR);
+  while (nextNoteTime < c.currentTime + .21) {
+    orchestra.schedule(bgmStep, nextNoteTime, scene, focusing);
+    bgmStep = (bgmStep + 1) % LOOP_STEPS;
     nextNoteTime += STEP_SECONDS;
   }
 }
@@ -304,7 +242,8 @@ export function startBgm(): void {
   if (muted) return;
   const c = ensureContext();
   if (!c || bgmTimer !== null) return;
-  updateMusicVolume();
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  orchestra?.mix(scene, focusing);
   bgmStep = 0;
   nextNoteTime = c.currentTime + 0.1;
   scheduler();
@@ -313,6 +252,7 @@ export function startBgm(): void {
 
 export function stopBgm(): void {
   if (bgmTimer !== null) {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     window.clearInterval(bgmTimer);
     bgmTimer = null;
     if (ctx && musicBus) musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.1);

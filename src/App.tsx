@@ -4,7 +4,7 @@ import TitleScreen from './ui/TitleScreen';
 import LevelSelect from './ui/LevelSelect';
 import BattleScreen from './ui/BattleScreen';
 import AudioToggle from './ui/AudioToggle';
-import { isMuted, setMusicBattle, setMuted, sfx, startBgm, stopBgm } from './audio/sound';
+import { isMuted, setMuted, sfx, startBgm, stopBgm } from './audio/sound';
 import { GRADE_LINES, LEVELS } from './engine/data';
 import type { GradeLine } from './engine/data';
 
@@ -99,10 +99,6 @@ export default function App() {
       removeListeners();
     };
   }, []);
-
-  useEffect(() => {
-    setMusicBattle(screen === 'battle');
-  }, [screen]);
 
   const markCleared = useCallback((id: number) => {
     setCleared((prev) => (prev.includes(id) ? prev : [...prev, id]));
