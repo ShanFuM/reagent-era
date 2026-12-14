@@ -170,6 +170,9 @@ button:focus-visible {
   align-items: flex-start;
 }
 
+.title-actions { display: flex; align-items: stretch; gap: 18px; }
+.title-duel { font-size: var(--action); padding: 0 27px; border-color: #977952; }
+
 .title-kicker {
   font-size: var(--body);
   letter-spacing: 0.13em;

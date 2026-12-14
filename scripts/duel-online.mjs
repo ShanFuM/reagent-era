@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const wrangler = createRequire(require.resolve('wrangler/package.json'));
+const miniflare = createRequire(wrangler.resolve('miniflare'));
+const { WebSocket } = miniflare('ws');
+const endpoint = process.argv[2] || 'http://127.0.0.1:8787';
+const origin = process.argv[3] || 'http://127.0.0.1:5173';
+const reactions = Object.entries(JSON.parse(await readFile(new URL('../data/reactions.json', import.meta.url), 'utf8')));
+const protocol = 'reagent-duel.v1';
+const sockets = [];
+
+async function post(path, expected = 200) {
+  const response = await fetch(endpoint + path, { method: 'POST', headers: { Origin: origin } });
+  assert.equal(response.status, expected, await response.clone().text());
+  return response.json();
+}
+
+function open(ticket) {
+  const socket = new WebSocket(endpoint.replace(/^http/, 'ws') + `/rooms/${ticket.code}/socket`,
+    [protocol, ticket.token], { origin });
+  sockets.push(socket);
+  let current;
+  let problem;
+  const queue = new Set();
+  socket.on('error', (error) => {
+    problem = error;
+    for (const poke of queue) poke();
+  });
+  socket.on('message', (raw) => {
+    const event = JSON.parse(raw);
+    if (event.type === 'room') current = event.room;
+    if (event.type === 'error') problem = new Error(event.message);
+    for (const poke of queue) poke();
+  });
+  return {
+    send: (action) => socket.send(JSON.stringify(action)), close: () => socket.close(),
+    wait: (predicate, timeout = 6000) => new Promise((resolve, reject) => {
+      const finish = (error) => {
+        clearTimeout(timer);
+        queue.delete(update);
+        if (error) reject(error);
+        else resolve(current);
+      };
+      const update = () => {
+        if (problem) finish(problem);
+        else if (current && predicate(current)) finish();
+      };
+      const timer = setTimeout(() => finish(new Error(`等待房间状态超时，当前 ${current?.phase}/${current?.round}`)), timeout);
+      queue.add(update);
+      update();
+    }),
+  };
+}
+
+function legal(hand, avoid = '') {
+  const candidates = reactions.filter(([id, r]) => id !== avoid && r.reactants.length <= 3 &&
+    r.reactants.every(([card]) => hand.includes(card)));
+  assert(candidates.length > 0);
+  return candidates[0][1].reactants.map(([card]) => card);
+}
+
+const phase = (value) => (room) => room.phase === value;
+const act = (room) => ({ match: room.match, round: room.round });
+try {
+  const ownerTicket = await post('/rooms');
+  const guestTicket = await post(`/rooms/${ownerTicket.code}/join`);
+  await post(`/rooms/${ownerTicket.code}/join`, 409);
+  const owner = open(ownerTicket);
+  let guest = open(guestTicket);
+  await Promise.all([owner.wait((room) => room.players[1]?.online), guest.wait(phase('lobby'))]);
+
+  owner.send({ type: 'chemist', id: 'lavoisier' });
+  guest.send({ type: 'chemist', id: 'mendeleev' });
+  await Promise.all([owner.wait((room) => room.players[0].chemist === 'lavoisier'),
+    guest.wait((room) => room.players[1].chemist === 'mendeleev')]);
+  owner.send({ type: 'ready', value: true });
+  guest.send({ type: 'ready', value: true });
+  let [a, b] = await Promise.all([owner.wait(phase('plan')), guest.wait(phase('plan'))]);
+  assert.deepEqual(a.hand, b.hand);
+  assert.equal(a.deadline, b.deadline);
+  assert.equal(a.players[1].chemist, 'mendeleev');
+  const swapIndex = b.swaps.findIndex((options) => options.length > 0);
+  assert(swapIndex > -1);
+  const swap = b.swaps[swapIndex][0];
+  guest.send({ type: 'swap', ...act(b), index: swapIndex, id: swap });
+  b = await guest.wait((room) => room.hand[swapIndex] === swap);
+  assert.equal(b.swaps.length, 0);
+  assert(!a.hand.includes(swap));
+
+  owner.send({ type: 'select', ...act(a), cards: legal(a.hand) });
+  a = await owner.wait((room) => Boolean(room.pending));
+  const reaction = reactions.find(([id]) => id === a.pending)[1];
+  owner.send({ type: 'lock', ...act(a), coefficients: [...reaction.reactants, ...reaction.products].map(([, n]) => n) });
+  const secret = await guest.wait((room) => room.players[0].locked);
+  assert.equal(secret.pending, null);
+  assert.equal(secret.attacks, null);
+  assert(Object.keys(secret.players[0]).every((key) => ['chemist', 'ready', 'online', 'locked', 'hp', 'uses'].includes(key)));
+  guest.close();
+  await owner.wait((room) => room.players[1]?.online === false);
+  guest = open(guestTicket);
+  b = await guest.wait((room) => room.players[0].locked && room.players[1].online);
+  assert.equal(b.hand[swapIndex], swap);
+  guest.send({ type: 'select', ...act(b), cards: legal(b.hand) });
+  b = await guest.wait((room) => Boolean(room.pending));
+  guest.send({ type: 'lock', ...act(b), coefficients: null });
+  [a, b] = await Promise.all([owner.wait(phase('reveal')), guest.wait(phase('reveal'))]);
+  assert.deepEqual(a.attacks, b.attacks);
+  assert.equal(a.attacks[0].accuracy, 'balanced');
+  assert.equal(a.attacks[0].shield, 6);
+  assert.equal(a.attacks[1].accuracy, 'skipped');
+
+  for (let round = 2; round <= 8 && a.phase !== 'finish'; round++) {
+    const next = (room) => room.phase === 'finish' || room.phase === 'plan' && room.round === round;
+    [a, b] = await Promise.all([owner.wait(next), guest.wait(next)]);
+    if (a.phase === 'finish') break;
+    owner.send({ type: 'select', ...act(a), cards: legal(a.hand) });
+    guest.send({ type: 'select', ...act(b), cards: legal(b.hand) });
+    [a, b] = await Promise.all([owner.wait((room) => room.pending !== null), guest.wait((room) => room.pending !== null)]);
+    owner.send({ type: 'lock', ...act(a), coefficients: null });
+    guest.send({ type: 'lock', ...act(b), coefficients: null });
+    [a, b] = await Promise.all([owner.wait(phase('reveal')), guest.wait(phase('reveal'))]);
+    assert.deepEqual(a.players.map((seat) => seat.hp), b.players.map((seat) => seat.hp));
+  }
+  [a, b] = await Promise.all([owner.wait(phase('finish')), guest.wait(phase('finish'))]);
+  assert.equal(a.winner, b.winner);
+  assert.notEqual(a.winner, null);
+  owner.send({ type: 'ready', value: true });
+  guest.send({ type: 'ready', value: true });
+  [a, b] = await Promise.all([owner.wait(phase('plan')), guest.wait(phase('plan'))]);
+  assert.equal(a.match, 2);
+  assert.equal(a.round, 1);
+  assert.equal(a.players[1].uses, 0);
+  if (process.argv.includes('--timeout')) {
+    owner.send({ type: 'select', ...act(a), cards: legal(a.hand) });
+    await owner.wait((room) => Boolean(room.pending));
+    [a, b] = await Promise.all([owner.wait(phase('reveal'), 32000), guest.wait(phase('reveal'), 32000)]);
+    assert.equal(a.attacks[0].accuracy, 'skipped');
+    assert.equal(b.attacks[1].accuracy, 'passed');
+    console.log('✓ 截止时间由房间闹钟执行，已选反应按基础伤害结算');
+  }
+  guest.send({ type: 'forfeit', match: b.match });
+  a = await owner.wait(phase('finish'));
+  assert.equal(a.winner, 0);
+  assert.equal(a.forfeit, true);
+  console.log('✓ 双端建房、保密选牌、换牌、配平、重连、完整一局、再战、认输');
+} finally {
+  for (const socket of sockets) socket.close();
+}

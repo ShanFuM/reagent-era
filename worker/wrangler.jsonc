@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "reagent-era-pvp",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "DUELS", "class_name": "DuelRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuelRoom"] }],
+  "ratelimits": [{
+    "name": "ENTRY_LIMIT",
+    "namespace_id": "76540211",
+    "simple": { "limit": 36, "period": 60 }
+  }]
+}

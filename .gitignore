@@ -18,3 +18,7 @@ __pycache__/
 
 /submit/嘉年华提交/*.exe
 /submit/嘉年华提交/ReagentEraData/
+
+# Local Worker and renderer files
+.wrangler/
+debug.log
