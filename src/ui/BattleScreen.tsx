@@ -26,7 +26,9 @@ import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sou
 import BalancePad from './BalancePad';
 import ReactionConditions from './ReactionConditions';
 import { EnemySprite, PlayerSprite, CardIcon } from './Sprite';
-import { CombatEffect, enemyCombatLook, reactionCombatLook, PLAYER_HIT_EFFECT, SHIELD_EFFECT } from './CombatEffect';
+import { CombatEffect, enemyCombatLook, reactionCombatLook, PLAYER_HIT_EFFECT } from './CombatEffect';
+import { CombatFlight } from './CombatFlight';
+import type { CombatLook } from './CombatEffect';
 import SoundButton from './SoundButton';
 
 const KIND_CLASS: Record<string, string> = {
@@ -76,12 +78,10 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
   const previousBattle = useRef(state);
   const playerMotion = useRef<HTMLDivElement>(null);
   const enemyMotion = useRef<HTMLDivElement>(null);
-  const enemyCounterEffect = useRef<SVGSVGElement>(null);
-  const playerHitEffect = useRef<SVGSVGElement>(null);
-  const playerShieldEffect = useRef<SVGSVGElement>(null);
   const [chainTip, setChainTip] = useState(false);
   const tipShown = useRef(false);
   const [dealing, setDealing] = useState(true);
+  const [counter, setCounter] = useState<{ key: number; look: CombatLook; guarded: boolean } | null>(null);
   /** 平衡关：方程卡之后追加一道「平衡向哪移动」的选择题 */
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizPicked, setQuizPicked] = useState<number | null>(null);
@@ -124,39 +124,27 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
     // 护盾全挡也会看到反击。切换 Boss 阶段时清空护盾不属于反击。
     const shieldBlocked = state.shield < previous.shield && state.bossIndex === previous.bossIndex;
     if (!hitPlayer && !shieldBlocked) return;
-    playAttackSound(enemyCombatLook(state.level.id, previous.bossIndex), true);
+    const look = enemyCombatLook(state.level.id, previous.bossIndex);
+    playAttackSound(look, true);
     if (shieldBlocked) sfx('block', .085);
     if (hitPlayer) sfx('hurt', shieldBlocked ? .14 : .085);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setCounter({ key: state.logSeq, look, guarded: shieldBlocked });
 
-    cancelMotion(enemyMotion.current, playerMotion.current, enemyCounterEffect.current,
-      playerHitEffect.current, playerShieldEffect.current);
+    cancelMotion(enemyMotion.current, playerMotion.current);
     enemyMotion.current?.animate([
       { transform: 'none' },
       { transform: 'translate(5px, -3px) rotate(1deg)', offset: 0.18 },
       { transform: 'translate(-24px, 5px) rotate(-4deg)', offset: 0.4 },
       { transform: 'none' },
     ], { duration: 245, easing: 'ease-out' });
-    enemyCounterEffect.current?.animate([
-      { transform: 'translate(48px, -8px) scale(.48)', opacity: 0 },
-      { opacity: .9, offset: .26 },
-      { transform: 'translate(-94px, 5px) scale(.96)', opacity: .82, offset: .6 },
-      { transform: 'translate(-214px, 14px) scale(1.14)', opacity: 0 },
-    ], { duration: 290, easing: 'ease-out' });
-
-    const contact = hitPlayer ? playerHitEffect.current : playerShieldEffect.current;
-    contact?.animate([
-      { transform: 'scale(.58)', opacity: 0 },
-      { transform: 'scale(.94)', opacity: .9, offset: .28 },
-      { transform: 'scale(1.21)', opacity: 0 },
-    ], { duration: 195, delay: 85, easing: 'ease-out' });
     if (hitPlayer) {
       playerMotion.current?.animate([
         { transform: 'none' },
         { transform: 'translateX(-9px) rotate(-6deg)', offset: 0.25 },
         { transform: 'translateX(2px) rotate(2deg)', offset: 0.55 },
         { transform: 'none' },
-      ], { duration: 185, delay: 65, easing: 'ease-out' });
+      ], { duration: 185, delay: 226, easing: 'ease-out' });
     }
   }, [state]);
 
@@ -212,8 +200,8 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
     setChainTip(false);
     setQuizOpen(false);
     setQuizPicked(null);
-    cancelMotion(playerMotion.current, enemyMotion.current, enemyCounterEffect.current,
-      playerHitEffect.current, playerShieldEffect.current);
+    setCounter(null);
+    cancelMotion(playerMotion.current, enemyMotion.current);
     setState(createBattle(level));
   };
 
@@ -270,7 +258,6 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
   const weaknessTags = enemyWeaknessOf(state);
   const resistTags = enemyResistOf(state);
   const readingReaction = state.phase === 'balance' || (state.phase === 'resolving' && !state.phaseSwitch);
-  const counterLook = enemyCombatLook(level.id, state.bossIndex);
   const showSolution = state.phase === 'resolving' && !state.phaseSwitch && !quizOpen;
   const resultLook = showSolution && state.lastResult ? reactionCombatLook(state.lastResult.reaction) : null;
 
@@ -312,13 +299,16 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
       </header>
 
       <div className="field">
+        {counter && (
+          <div key={counter.key} className="counter-flight-area">
+            <CombatFlight look={counter.look} direction="left" tone={counter.guarded ? 'guard' : 'hurt'} />
+          </div>
+        )}
         <aside className="side left">
           <div className="panel player-panel">
             <div className="player-head">
               <div ref={playerMotion} className="player-motion">
                 <PlayerSprite className="player-avatar" />
-                <CombatEffect ref={playerHitEffect} look={PLAYER_HIT_EFFECT} className="player-contact-fx" />
-                <CombatEffect ref={playerShieldEffect} look={SHIELD_EFFECT} className="player-contact-fx" />
               </div>
               <div>
                 <div className="panel-label">配方师</div>
@@ -369,7 +359,6 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             <div ref={enemyMotion} className="enemy-motion">
               <EnemySprite level={state.level} className="enemy-art" />
             </div>
-            <CombatEffect ref={enemyCounterEffect} look={counterLook} className="enemy-counter-fx" />
             <div className="enemy-name">
               {state.level.enemy.name}
               {bossPhase && <span className="enemy-phase-name"> · {bossPhase.name}</span>}
@@ -566,11 +555,13 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
       {showSolution && state.lastResult && resultLook && (
         <div className="overlay">
           <div className="solution">
+            <div className="reaction-preview" aria-hidden="true">
+              <PlayerSprite className="combat-cue cast-cue" />
+              <EnemySprite level={level} className={state.lastResult.damage > 0 ? 'combat-cue hit-cue' : 'combat-cue'} />
+              <CombatFlight look={resultLook} tone={state.lastResult.weak ? 'weak' : 'normal'}
+                contact={state.lastResult.damage > 0} />
+            </div>
             <div className="solution-head">
-              <div className="combat-cue-slot">
-                <PlayerSprite className="combat-cue cast-cue" />
-                <CombatEffect look={resultLook} className="reaction-cast-fx" />
-              </div>
               <span className="solution-title">正确方程式</span>
               <span className={`solution-verdict ${verdictClass(state.lastResult.accuracy)}`}>
                 {verdictText(state.lastResult.accuracy)}
@@ -581,12 +572,6 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
                   <b>−{state.lastResult.damage}</b>
                   {state.lastResult.weak ? '弱点伤害' : '伤害'}
                 </span>
-              )}
-              {state.lastResult.damage > 0 && (
-                <div className="combat-cue-slot">
-                  <EnemySprite level={level} className="combat-cue hit-cue" />
-                  <CombatEffect look={{ kind: 'impact', color: state.lastResult.weak ? '#ffce7b' : '#9ae4ef' }} className="reaction-hit-fx" />
-                </div>
               )}
             </div>
             <div className="solution-eq">{equationText(state.lastResult.reaction)}</div>

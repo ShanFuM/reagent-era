@@ -1,0 +1,247 @@
+.combat-flight, .counter-flight-area {
+  position: absolute;
+  pointer-events: none;
+}
+
+.combat-flight {
+  inset: 0;
+  z-index: 2;
+  --impact-time: calc(var(--flight-delay) + 226ms);
+}
+
+.combat-flight[data-direction='left'] { transform: scaleX(-1); }
+
+.flight-track {
+  position: absolute;
+  inset: 0 var(--flight-inset, 14%);
+}
+
+.flight-trail, .flight-glint {
+  position: absolute;
+  inset: calc(50% - 10px) 0 auto;
+  height: 20px;
+  border-radius: 100%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--flight-color) 54%, transparent), #fff4d8);
+  transform-origin: left center;
+  animation: flight-trace 420ms ease-out var(--flight-delay) both;
+}
+
+.flight-glint {
+  inset: calc(50% - 2px) 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 8%, var(--flight-color) 54%, ivory);
+  animation-duration: 335ms;
+}
+
+.flight-runner {
+  position: absolute;
+  inset: 0;
+  animation: flight-travel 380ms cubic-bezier(.3, .02, .67, 1) var(--flight-delay) both;
+}
+
+.combat-effect.flight-symbol, .combat-effect.flight-hit {
+  top: 50%;
+  left: 0;
+  width: 156px;
+  height: 106px;
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+.flight-contact {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  z-index: 3;
+}
+
+.flight-ring, .flight-halo, .flight-guard {
+  position: absolute;
+  inset: -52px auto auto -52px;
+  width: 104px;
+  height: 104px;
+  border: 2px solid var(--contact-color);
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--contact-color) 55%, transparent);
+  animation: flight-ring 435ms ease-out var(--impact-time) both;
+}
+
+.flight-ring-outer {
+  border-style: dashed;
+  animation-delay: calc(var(--impact-time) + 58ms);
+}
+
+.flight-halo {
+  width: 170px;
+  height: 170px;
+  inset: -85px auto auto -85px;
+  border: 0;
+  box-shadow: none;
+  background: radial-gradient(ellipse, var(--contact-color) 0%, transparent 67%);
+  animation: flight-halo 350ms ease-out var(--impact-time) both;
+}
+
+.combat-effect.flight-hit {
+  width: 146px;
+  height: 106px;
+  animation: flight-contact 385ms ease-out var(--impact-time) both;
+}
+
+.flight-guard {
+  inset: -60px auto auto -54px;
+  width: 108px;
+  height: 120px;
+  border-radius: 45% 45% 54% 54% / 28% 28% 76% 76%;
+  border: 4px double #d0efff;
+  background: radial-gradient(ellipse, #92d6ff26, #8acfff62 72%, #bcefff98);
+  animation: flight-shield 510ms ease-out var(--impact-time) both;
+}
+
+.flight-particle {
+  position: absolute;
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 2px;
+  background: var(--contact-color);
+  color: var(--contact-color);
+  box-shadow: 0 0 6px currentColor;
+  opacity: 0;
+  animation: flight-scatter 415ms ease-out calc(var(--impact-time) + var(--particle-delay)) both;
+}
+
+.combat-flight[data-flight='bubbles'] .flight-particle {
+  background: #122b3540;
+  border: 2px solid var(--flight-color);
+  border-radius: 50%;
+  width: calc(var(--particle-size) + 10px);
+  height: calc(var(--particle-size) + 10px);
+  animation-name: flight-bubble;
+}
+
+.combat-flight[data-flight='mist'] .flight-particle {
+  border-radius: 50%;
+  width: calc(var(--particle-size) * 5);
+  height: calc(var(--particle-size) * 3);
+  background: radial-gradient(ellipse, currentColor, transparent 70%);
+  box-shadow: none;
+  animation-name: flight-bubble;
+}
+
+.combat-flight[data-flight='precipitate'] .flight-particle,
+.combat-flight[data-flight='shards'] .flight-particle {
+  border-radius: 0;
+  animation-name: flight-crystal;
+}
+
+.combat-flight[data-flight='sparks'] .flight-particle,
+.combat-flight[data-flight='arc'] .flight-particle {
+  height: 2px;
+  width: calc(var(--particle-size) * 2.8);
+}
+
+.combat-flight[data-flight='arc'] .flight-trail {
+  height: 32px;
+  border-radius: 0;
+  clip-path: polygon(0 86%, 27% 31%, 38% 58%, 52% 17%, 62% 48%, 78% 5%, 86% 37%, 100% 6%,
+    100% 31%, 86% 61%, 77% 29%, 62% 73%, 52% 42%, 39% 82%, 27% 53%, 0 100%);
+}
+
+.combat-flight[data-tone='weak'] .flight-ring { border-width: 3px; }
+.combat-flight[data-tone='weak'] .flight-halo { transform: scale(1.24); }
+
+@keyframes flight-trace {
+  0% { opacity: 0; transform: scaleX(.03); }
+  36% { opacity: .8; transform: scaleX(.44); }
+  65% { opacity: .95; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes flight-travel {
+  0% { opacity: 0; transform: translateX(0); }
+  21% { opacity: 1; }
+  68% { opacity: 1; transform: translateX(100%); }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+@keyframes flight-contact {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.35); }
+  24% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.24); }
+}
+
+@keyframes flight-ring {
+  from { opacity: .95; transform: scale(.35); }
+  to { opacity: 0; transform: scale(1.52); }
+}
+
+@keyframes flight-halo {
+  0%, 100% { opacity: 0; }
+  22% { opacity: .52; }
+}
+
+@keyframes flight-shield {
+  0% { opacity: 0; transform: scale(.74); }
+  20%, 46% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+
+@keyframes flight-scatter {
+  0% { opacity: 1; transform: translate(0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) rotate(55deg) scale(.34); }
+}
+
+@keyframes flight-bubble {
+  0% { opacity: .7; transform: translateY(8px) scale(.55); }
+  100% { opacity: 0; transform: translate(calc(var(--particle-x) * .72), calc(var(--particle-y) * .3 - 55px)) scale(1.28); }
+}
+
+@keyframes flight-crystal {
+  0% { opacity: 1; transform: translate(0) rotate(45deg); }
+  100% { opacity: 0; transform: translate(var(--particle-x), calc(var(--particle-y) * .55 + 34px)) rotate(140deg); }
+}
+
+.reaction-preview {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 122px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 1px 8% 0;
+  border: 1px solid #857b624d;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #11171dee, #131c2460 49%, #11171de1),
+    var(--rift-image) center 61% / cover, #172028;
+  overflow: hidden;
+}
+
+.reaction-preview .combat-cue { flex-basis: 100px; }
+
+.reaction-preview .combat-cue .sprite-svg,
+.reaction-preview .combat-cue .sprite-fallback {
+  width: 100px;
+  height: 113px;
+}
+
+.reaction-preview .hit-cue { animation-delay: 226ms; }
+
+.counter-flight-area {
+  inset: 0 auto auto 0;
+  width: 57%;
+  height: 156px;
+  transform: rotate(12deg);
+  transform-origin: left center;
+  z-index: 5;
+  --flight-inset: 12%;
+}
+
+.duel-flights { --flight-inset: 24%; position: absolute; inset: 72px 0 38px; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-flight { display: none; }
+}
