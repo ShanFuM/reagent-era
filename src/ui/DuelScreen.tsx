@@ -11,7 +11,8 @@ import type { Reaction } from '../engine/data';
 import { conditionText, equationOperator, equationText, productMark } from '../engine/equation';
 import { formatFormula } from '../engine/formula.js';
 import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
-import { CombatEffect, reactionCombatLook } from './CombatEffect';
+import { reactionCombatLook } from './CombatEffect';
+import { CombatFlight } from './CombatFlight';
 import ReactionConditions from './ReactionConditions';
 import SoundButton from './SoundButton';
 import portraitAtlas from '../assets/chemists/chemist-atlas.webp';
@@ -27,6 +28,7 @@ export function warmPortraits() {
 }
 
 const labels = { balanced: '配平正确', wrong: '配平有误', skipped: '基础伤害', passed: '本回合未出招' };
+const COUNTER_DELAY = 510;
 const tint = (id: ChemistId) => ({ '--chemist-tint': CHEMISTS[id].tint }) as CSSProperties;
 
 function Portrait({ id }: { id: ChemistId }) {
@@ -102,7 +104,6 @@ function FighterPanel({ seat, own, animated }: { seat: SeatView; own: boolean; a
 function AttackCard({ label, attack }: { label: string; attack: Attack }) {
   const reaction = attack.reactionId ? REACTIONS[attack.reactionId] : null;
   return <div className="duel-report">
-    {reaction && <CombatEffect look={reactionCombatLook(reaction)} className="duel-reaction-fx" />}
     <strong>{label} · {labels[attack.accuracy]}</strong>
     <div className="duel-report-formula">{reaction ? equationText(reaction) : '—'}</div>
     <p>{attack.damage} 伤害 {attack.shield > 0 && `· ${attack.shield} 护盾 `}
@@ -138,7 +139,7 @@ function Arena({ room, enabled, offset, send }: {
     const timer = window.setTimeout(() => {
       if (opposingReactionId) playAttackSound(reactionCombatLook(REACTIONS[opposingReactionId]), true);
       if (blocked) sfx('shield');
-    }, 510);
+    }, COUNTER_DELAY);
     return () => window.clearTimeout(timer);
   }, [revealing, ownReactionId, opposingReactionId, blocked]);
   function toggle(index: number) {
@@ -161,6 +162,12 @@ function Arena({ room, enabled, offset, send }: {
         {expanded && <div className="duel-skill-tip">{own.chemist && CHEMISTS[own.chemist].skill}</div>}
       </div>
       <FighterPanel seat={opposing} own={false} animated={revealing && Boolean(room.attacks?.[otherSeat(room.seat)].reactionId)} />
+      {revealing && <div className="duel-flights">
+        {ownReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[ownReactionId])}
+          tone={opposingAttack?.shield ? 'guard' : 'normal'} />}
+        {opposingReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[opposingReactionId])}
+          tone={ownAttack?.shield ? 'guard' : 'hurt'} direction="left" delay={COUNTER_DELAY} />}
+      </div>}
     </div>
     {revealing && room.attacks ? <div className="duel-reports" aria-live="polite">
       <AttackCard label="你的反应" attack={room.attacks[room.seat]} />

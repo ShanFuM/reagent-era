@@ -87,6 +87,7 @@
 }
 .duel-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; flex-wrap: wrap; }
 .duel-arena {
+  position: relative;
   display: grid; grid-template-columns: 1fr 300px 1fr; gap: 30px; height: 514px;
   align-items: stretch; padding: 24px 96px 10px;
 }
@@ -135,7 +136,6 @@
 .duel-report b { color: #ffe1ae; font-size: 17px; }
 .duel-report p { margin: 7px 0; color: #e3cab0; }
 .duel-report-formula { margin-top: 10px; font: 700 27px var(--formula); }
-.duel-reaction-fx { position: absolute; pointer-events: none; top: -17px; right: -16px; width: 143px; height: 143px; opacity: .62; }
 .duel-overlay {
   position: absolute; inset: 84px 0 0; display: grid; place-items: center; z-index: 4;
   background: #0b1417be;

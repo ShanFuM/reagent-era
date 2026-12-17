@@ -598,6 +598,7 @@ button:focus-visible {
 }
 
 .field {
+  position: relative;
   display: grid;
   grid-template-columns: 296px 1fr 312px;
   gap: 16px;
@@ -1538,7 +1539,6 @@ button:focus-visible {
   opacity: 0;
 }
 
-.reaction-cast-fx,
 .reaction-charge-fx,
 .reaction-hit-fx {
   left: 50%;
@@ -1553,18 +1553,6 @@ button:focus-visible {
   animation: effect-charge 230ms ease-out both;
 }
 
-.reaction-cast-fx {
-  animation: effect-cast 310ms ease-out both;
-}
-
-.reaction-cast-fx:is([data-effect='bubbles'], [data-effect='mist']) {
-  animation-name: effect-rise;
-}
-
-.reaction-cast-fx[data-effect='precipitate'] {
-  animation-name: effect-settle;
-}
-
 .reaction-hit-fx {
   width: 92px;
   animation: effect-contact 210ms ease-out 55ms both;
@@ -1574,25 +1562,6 @@ button:focus-visible {
   0% { opacity: 0; transform: scale(.55); }
   32% { opacity: .55; }
   100% { opacity: 0; transform: scale(1.08); }
-}
-
-@keyframes effect-cast {
-  0% { opacity: 0; transform: translateX(-9px) scale(.62); }
-  26%, 48% { opacity: .93; }
-  100% { opacity: 0; transform: translateX(18px) scale(1.14); }
-}
-
-@keyframes effect-rise {
-  0% { opacity: 0; transform: translateY(11px) scale(.72); }
-  26%, 54% { opacity: .91; }
-  100% { opacity: 0; transform: translate(12px, -18px) scale(1.14); }
-}
-
-@keyframes effect-settle {
-  0% { opacity: 0; transform: translateY(-18px) scale(.85); }
-  35% { opacity: 1; }
-  68% { opacity: .84; transform: translate(9px, 6px) scale(1.05); }
-  100% { opacity: 0; transform: translate(10px, 11px) scale(1.08); }
 }
 
 @keyframes effect-contact {
@@ -1642,7 +1611,7 @@ button:focus-visible {
 
 .solution-impact b {
   font: 700 var(--heading) var(--formula);
-  animation: impact-number 0.24s ease-out both;
+  animation: impact-number 0.32s ease-out .22s both;
 }
 
 .impact-mark {
@@ -1664,7 +1633,7 @@ button:focus-visible {
 
 @keyframes impact-number {
   from { transform: translateY(5px) scale(0.88); }
-  55% { transform: translateY(-2px) scale(1.07); }
+  48% { transform: translateY(-3px) scale(1.18); }
   to { transform: none; }
 }
 
@@ -2154,20 +2123,6 @@ button:focus-visible {
 .player-motion {
   position: relative;
   transform-origin: center bottom;
-}
-
-.player-contact-fx {
-  left: 0;
-  top: 22px;
-  width: 113px;
-  height: 91px;
-}
-
-.enemy-counter-fx {
-  left: calc(50% - 95px);
-  top: 72px;
-  width: 190px;
-  height: 133px;
 }
 
 .result-heading {
