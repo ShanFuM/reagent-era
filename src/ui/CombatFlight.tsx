@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CombatEffect, PLAYER_HIT_EFFECT, SHIELD_EFFECT } from './CombatEffect';
 import type { CombatLook } from './CombatEffect';
 import './combat-flight.css';
@@ -14,10 +14,11 @@ interface Props {
   direction?: 'left' | 'right';
   delay?: number;
   contact?: boolean;
+  signature?: ReactNode;
 }
 
 /** 装饰层与命中数据分离，牌面可在粒子播放时继续操作。 */
-export function CombatFlight({ look, tone = 'normal', direction = 'right', delay = 0, contact = true }: Props) {
+export function CombatFlight({ look, tone = 'normal', direction = 'right', delay = 0, contact = true, signature }: Props) {
   const mark: CombatLook = tone === 'guard' ? SHIELD_EFFECT : tone === 'hurt' ? PLAYER_HIT_EFFECT :
     { kind: 'impact', color: tone === 'weak' || tone === 'perfect' ? '#ffd48a' : look.color };
   const style = { '--flight-color': look.color, '--contact-color': mark.color,
@@ -29,6 +30,7 @@ export function CombatFlight({ look, tone = 'normal', direction = 'right', delay
         <span className="flight-trail" />
         <span className="flight-glint" />
         <div className="flight-runner">
+          {signature && <div className="flight-signature">{signature}</div>}
           <CombatEffect look={look} className="flight-symbol" />
         </div>
         {contact && <div className="flight-contact">
