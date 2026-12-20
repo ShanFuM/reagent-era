@@ -14,6 +14,16 @@ export interface SeatView {
   hp: number;
   uses: number;
 }
+export interface RoundRecord {
+  round: number;
+  attacks: [Attack, Attack];
+  hp: [number, number];
+}
+export interface MatchResult {
+  chemists: [ChemistId, ChemistId];
+  completedRounds: number;
+  history: RoundRecord[];
+}
 export interface RoomView {
   code: string;
   seat: SeatIndex;
@@ -28,6 +38,7 @@ export interface RoomView {
   winner: Winner;
   forfeit: boolean;
   attacks: [Attack, Attack] | null;
+  result?: MatchResult;
   swaps: string[][];
 }
 export type ServerEvent =

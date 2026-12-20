@@ -59,6 +59,7 @@ export function useDuel() {
         if (event.type === 'room') {
           window.clearTimeout(handshakeTimer);
           tries = 0;
+          if (event.room.phase === 'finish') setError('');
           setRoom(event.room);
           setOffset(event.room.serverTime - Date.now());
           setStatus('online');
