@@ -6,7 +6,7 @@ import type { ChemistId } from './chemists';
 export const MAX_HP = 105;
 export const MAX_ROUNDS = 8;
 export const ROUND_MS = 25_000;
-export const REVEAL_MS = 4_200;
+export const REVEAL_MS = 2_600;
 export type SeatIndex = 0 | 1;
 export const otherSeat = (seat: SeatIndex): SeatIndex => seat === 0 ? 1 : 0;
 
@@ -92,6 +92,12 @@ export interface Attack {
   blessing: string | null;
 }
 
+/** 计算入射伤害及实际格挡量，供伤害结算、动画和整局复盘共用。 */
+export function attackImpact(incoming: Attack, defender: Attack) {
+  const blocked = Math.min(incoming.damage, Math.max(0, defender.shield - incoming.pierce));
+  return { blocked, damage: incoming.damage - blocked };
+}
+
 function attackFor(fighter: Fighter, move: Move): Attack {
   const reaction = move.reactionId ? REACTIONS[move.reactionId] : undefined;
   const attack: Attack = { reactionId: reaction ? move.reactionId : null, accuracy: 'passed',
@@ -135,8 +141,7 @@ export function settleDuel(fighters: [Fighter, Fighter], moves: [Move, Move], ro
     const old = fighters[seat];
     const own = attacks[seat];
     const incoming = attacks[otherSeat(seat)];
-    const protectedAmount = Math.max(0, own.shield - incoming.pierce);
-    const hp = Math.max(0, old.hp + own.healing - Math.max(0, incoming.damage - protectedAmount));
+    const hp = Math.max(0, old.hp + own.healing - attackImpact(incoming, own).damage);
     const seen = own.reactionId
       ? { ...old.seen, [own.reactionId]: (old.seen[own.reactionId] ?? 0) + 1 } : old.seen;
     return { ...old, hp, seen, uses: old.uses + Number(Boolean(own.blessing)) };

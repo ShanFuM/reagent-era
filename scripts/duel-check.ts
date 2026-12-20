@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { REACTIONS } from '../src/engine/data';
 import { CHEMIST_IDS } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
-import { coefficientsOf, duelReaction, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
+import { attackImpact, coefficientsOf, duelReaction, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
   shuffledHands, swapOptions } from '../src/pvp/rules';
 import type { Fighter, Move } from '../src/pvp/rules';
 
@@ -55,6 +55,8 @@ assert.deepEqual(simultaneous.fighters.map(({ hp }) => hp), [0, 0]);
 assert.equal(simultaneous.winner, 'draw');
 const shield = settleDuel([fighter('lavoisier'), fighter('faraday')], [move('r12'), move('r130')], 1);
 assert.equal(shield.fighters[0].hp, MAX_HP - 22);
+assert.deepEqual(attackImpact(shield.attacks[1], shield.attacks[0]), { damage: 22, blocked: 1 });
+assert.deepEqual(attackImpact({ ...shield.attacks[1], damage: 3, pierce: 0 }, shield.attacks[0]), { damage: 0, blocked: 3 });
 assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, none], MAX_ROUNDS).winner, 0);
 assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, none], 1).winner, null);
 assert.equal(settleDuel([fighter('boyle', 30, 1), fighter('faraday')], [move('r01'), none], 1).attacks[0].blessing, null);

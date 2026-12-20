@@ -5,7 +5,7 @@ import { coefficientsOf, duelReaction, MAX_HP, otherSeat, REVEAL_MS, ROUND_MS,
   settleDuel, shuffledHands, swapOptions } from '../src/pvp/rules';
 import type { Attack, Fighter, Move, SeatIndex } from '../src/pvp/rules';
 import { ROOM_CODE, SOCKET_PROTOCOL } from '../src/pvp/protocol';
-import type { Phase, RoomView, SeatView, ServerEvent, Winner } from '../src/pvp/protocol';
+import type { Phase, RoomView, RoundRecord, SeatView, ServerEvent, Winner } from '../src/pvp/protocol';
 import { REACTIONS } from '../src/engine/data';
 
 interface Env {
@@ -33,6 +33,7 @@ interface Room {
   winner: Winner;
   forfeit: boolean;
   attacks: [Attack, Attack] | null;
+  history?: RoundRecord[];
 }
 interface SocketData { seat: SeatIndex; window: number; count: number }
 const ROOM_LIFETIME = 10 * 60 * 1000;
@@ -96,7 +97,7 @@ export class DuelRoom extends DurableObject<Env> {
       if (room && room.expires > now) return errorResponse('请重新创建房间。', 409);
       const owner = newSeat();
       room = { code, players: [owner, null], phase: 'lobby', round: 0, match: 0,
-        deadline: 0, expires: now + ROOM_LIFETIME, winner: null, forfeit: false, attacks: null, hands: [] };
+        deadline: 0, expires: now + ROOM_LIFETIME, winner: null, forfeit: false, attacks: null, hands: [], history: [] };
       this.persist(room, true);
       return Response.json({ code, token: owner.token });
     }
@@ -168,6 +169,7 @@ export class DuelRoom extends DurableObject<Env> {
           this.online(0) && this.online(1)) this.start(room, now);
     } else if (message.type === 'forfeit' && (room.phase === 'plan' || room.phase === 'reveal') &&
       message.match === room.match) {
+      if (room.winner !== null) return fail('本局已分出胜负，正在结算。');
       room.winner = otherSeat(seat);
       room.forfeit = true;
       this.finish(room, now);
@@ -236,6 +238,7 @@ export class DuelRoom extends DurableObject<Env> {
     room.round = 0;
     room.forfeit = false;
     room.winner = null;
+    room.history = [];
     for (const player of room.players) {
       if (player?.chemist) player.fighter = { chemist: player.chemist, hp: MAX_HP, uses: 0, seen: {} };
     }
@@ -273,6 +276,8 @@ export class DuelRoom extends DurableObject<Env> {
       room.phase = 'reveal';
       room.deadline = now + REVEAL_MS;
       room.attacks = result.attacks;
+      (room.history ??= []).push({ round: room.round, attacks: result.attacks,
+        hp: [result.fighters[0].hp, result.fighters[1].hp] });
       room.winner = result.winner;
     } else if (room.phase === 'reveal') {
       if (room.winner === null) this.nextRound(room, now);
@@ -297,6 +302,11 @@ export class DuelRoom extends DurableObject<Env> {
       hand: player.hand, pending: player.pending, round: room.round, match: room.match,
       deadline: room.deadline, serverTime: Date.now(), winner: room.phase === 'finish' ? room.winner : null,
       forfeit: room.forfeit, attacks: room.attacks,
+      result: room.phase === 'finish' && room.players[0].fighter && room.players[1]?.fighter ? {
+        chemists: [room.players[0].fighter.chemist, room.players[1].fighter.chemist],
+        completedRounds: room.attacks ? room.round : Math.max(0, room.round - 1),
+        history: room.history ?? [],
+      } : undefined,
       swaps: room.phase === 'plan' && player.chemist === 'mendeleev' && !player.pending &&
         !player.locked && player.fighter?.uses === 0 ? player.hand.map((_, index) => swapOptions(player.hand, index)) : [],
     };

@@ -149,8 +149,8 @@
     100% 31%, 86% 61%, 77% 29%, 62% 73%, 52% 42%, 39% 82%, 27% 53%, 0 100%);
 }
 
-.combat-flight[data-tone='weak'] .flight-ring { border-width: 3px; }
-.combat-flight[data-tone='weak'] .flight-halo { transform: scale(1.24); }
+.combat-flight:is([data-tone='weak'], [data-tone='perfect']) .flight-ring { border-width: 3px; }
+.combat-flight:is([data-tone='weak'], [data-tone='perfect']) .flight-halo { transform: scale(1.24); }
 
 @keyframes flight-trace {
   0% { opacity: 0; transform: scaleX(.03); }
@@ -190,17 +190,17 @@
 
 @keyframes flight-scatter {
   0% { opacity: 1; transform: translate(0) scale(1); }
-  100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) rotate(55deg) scale(.34); }
+  100% { opacity: 0; transform: translate(calc(var(--particle-x) * var(--flight-spread, 1)), calc(var(--particle-y) * var(--flight-spread, 1))) rotate(55deg) scale(.34); }
 }
 
 @keyframes flight-bubble {
   0% { opacity: .7; transform: translateY(8px) scale(.55); }
-  100% { opacity: 0; transform: translate(calc(var(--particle-x) * .72), calc(var(--particle-y) * .3 - 55px)) scale(1.28); }
+  100% { opacity: 0; transform: translate(calc(var(--particle-x) * .72 * var(--flight-spread, 1)), calc((var(--particle-y) * .3 - 55px) * var(--flight-spread, 1))) scale(1.28); }
 }
 
 @keyframes flight-crystal {
   0% { opacity: 1; transform: translate(0) rotate(45deg); }
-  100% { opacity: 0; transform: translate(var(--particle-x), calc(var(--particle-y) * .55 + 34px)) rotate(140deg); }
+  100% { opacity: 0; transform: translate(calc(var(--particle-x) * var(--flight-spread, 1)), calc((var(--particle-y) * .55 + 34px) * var(--flight-spread, 1))) rotate(140deg); }
 }
 
 .reaction-preview {
@@ -240,7 +240,44 @@
   --flight-inset: 12%;
 }
 
-.duel-flights { --flight-inset: 24%; position: absolute; inset: 72px 0 38px; pointer-events: none; }
+.duel-flights {
+  --flight-inset: 30%; --flight-spread: 1.65;
+  position: absolute; inset: 286px 0 38px; pointer-events: none; z-index: 2;
+}
+.duel-flights .flight-track::before {
+  content: ''; position: absolute; left: -58px; top: calc(50% - 58px);
+  width: 116px; height: 116px; border: 2px solid var(--flight-color); border-radius: 50%;
+  background: radial-gradient(circle, #fff5dd8c, var(--flight-color) 10%, transparent 60%);
+  box-shadow: 0 0 18px var(--flight-color), inset 0 0 18px var(--flight-color);
+  opacity: 0; animation: duel-launch 370ms ease-out var(--flight-delay) both;
+}
+.duel-flights .flight-trail { height: 30px; inset-block-start: calc(50% - 15px); }
+.duel-flights .flight-glint { height: 5px; box-shadow: 0 0 17px var(--flight-color); }
+.duel-flights .flight-runner::before {
+  content: ''; position: absolute; top: calc(50% - 51px); left: -72px; width: 144px; height: 102px;
+  border-radius: 50%; background: radial-gradient(ellipse, #fffaf096, var(--flight-color) 19%, transparent 68%);
+  opacity: .65;
+}
+.duel-flights .combat-effect.flight-symbol { width: 240px; height: 164px; filter: drop-shadow(0 0 10px currentColor); }
+.duel-flights .combat-effect.flight-hit { width: 222px; height: 155px; }
+.duel-flights .flight-ring { width: 172px; height: 172px; inset: -86px auto auto -86px; }
+.duel-flights .flight-halo { width: 250px; height: 250px; inset: -125px auto auto -125px; }
+.duel-flights .flight-guard { width: 172px; height: 198px; inset: -99px auto auto -86px; }
+.duel-flights .flight-particle { color: var(--flight-color); }
+.duel-flights .combat-flight:is([data-flight='sparks'], [data-flight='arc']) .flight-particle {
+  height: 4px; width: calc(var(--particle-size) * 4.6); background: var(--flight-color);
+}
+.duel-flights .combat-flight:is([data-flight='shards'], [data-flight='precipitate']) .flight-particle {
+  width: calc(var(--particle-size) * 1.7); height: calc(var(--particle-size) * 1.7); background: var(--flight-color);
+}
+.duel-flights .combat-flight[data-flight='bubbles'] .flight-particle {
+  width: calc(var(--particle-size) + 19px); height: calc(var(--particle-size) + 19px); border-color: #e0fafa;
+}
+@keyframes duel-launch {
+  0%, 100% { opacity: 0; transform: scale(.42); }
+  22% { opacity: .91; }
+  66% { transform: scale(1.18); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .combat-flight { display: none; }

@@ -10,7 +10,7 @@ const PARTICLES = [
 
 interface Props {
   look: CombatLook;
-  tone?: 'weak' | 'guard' | 'hurt' | 'normal';
+  tone?: 'weak' | 'perfect' | 'guard' | 'hurt' | 'normal';
   direction?: 'left' | 'right';
   delay?: number;
   contact?: boolean;
@@ -19,7 +19,7 @@ interface Props {
 /** 装饰层与命中数据分离，牌面可在粒子播放时继续操作。 */
 export function CombatFlight({ look, tone = 'normal', direction = 'right', delay = 0, contact = true }: Props) {
   const mark: CombatLook = tone === 'guard' ? SHIELD_EFFECT : tone === 'hurt' ? PLAYER_HIT_EFFECT :
-    { kind: 'impact', color: tone === 'weak' ? '#ffd48a' : look.color };
+    { kind: 'impact', color: tone === 'weak' || tone === 'perfect' ? '#ffd48a' : look.color };
   const style = { '--flight-color': look.color, '--contact-color': mark.color,
     '--flight-delay': `${delay}ms` } as CSSProperties;
   return (

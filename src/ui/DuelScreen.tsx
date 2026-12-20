@@ -4,7 +4,7 @@ import { CHEMISTS, CHEMIST_IDS } from '../pvp/chemists';
 import type { ChemistId } from '../pvp/chemists';
 import { roomFromHash, useDuel } from '../pvp/client';
 import type { ClientAction, RoomView, SeatView } from '../pvp/protocol';
-import { MAX_HP, MAX_ROUNDS, otherSeat } from '../pvp/rules';
+import { attackImpact, MAX_HP, MAX_ROUNDS, otherSeat } from '../pvp/rules';
 import type { Attack } from '../pvp/rules';
 import { REACTIONS, substance } from '../engine/data';
 import type { Reaction } from '../engine/data';
@@ -13,6 +13,7 @@ import { formatFormula } from '../engine/formula.js';
 import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
 import { reactionCombatLook } from './CombatEffect';
 import { CombatFlight } from './CombatFlight';
+import DuelResult, { attackLabels } from './DuelResult';
 import ReactionConditions from './ReactionConditions';
 import SoundButton from './SoundButton';
 import portraitAtlas from '../assets/chemists/chemist-atlas.webp';
@@ -27,8 +28,8 @@ export function warmPortraits() {
   void portraitPreload.decode().catch(() => { portraitPreload = undefined; });
 }
 
-const labels = { balanced: '配平正确', wrong: '配平有误', skipped: '基础伤害', passed: '本回合未出招' };
-const COUNTER_DELAY = 510;
+const COUNTER_DELAY = 320;
+const IMPACT_DELAY = 226;
 const tint = (id: ChemistId) => ({ '--chemist-tint': CHEMISTS[id].tint }) as CSSProperties;
 
 function Portrait({ id }: { id: ChemistId }) {
@@ -85,9 +86,15 @@ function Balance({ reaction, enabled, deadline, offset, onLock, onBack }: {
   </div>;
 }
 
-function FighterPanel({ seat, own, animated }: { seat: SeatView; own: boolean; animated: boolean }) {
+function FighterPanel({ seat, own, attack, incoming }: {
+  seat: SeatView; own: boolean; attack?: Attack; incoming?: Attack;
+}) {
   const id = seat.chemist;
-  return <section className={`duel-fighter ${own ? 'duel-self' : 'duel-enemy'} ${animated ? 'duel-striking' : ''}`}>
+  const impact = attack && incoming ? attackImpact(incoming, attack) : null;
+  const castDelay = own ? 0 : COUNTER_DELAY;
+  const hitDelay = (own ? COUNTER_DELAY : 0) + IMPACT_DELAY;
+  const style = { '--duel-cast-delay': `${castDelay}ms`, '--duel-hit-delay': `${hitDelay}ms` } as CSSProperties;
+  return <section className={`duel-fighter ${own ? 'duel-self' : 'duel-enemy'}${attack?.reactionId ? ' duel-striking' : ''}`} style={style}>
     <div className="duel-fighter-label">
       <span>{own ? '你' : '对手'} · {id ? CHEMISTS[id].name : '配方师'}</span>
       <small>{seat.online ? seat.locked ? '已锁定' : '在线' : '已断线'}</small>
@@ -96,17 +103,27 @@ function FighterPanel({ seat, own, animated }: { seat: SeatView; own: boolean; a
       aria-valuemax={MAX_HP}><div style={{ width: `${seat.hp / MAX_HP * 100}%` }} />
       <b>{seat.hp} / {MAX_HP}</b>
     </div>
-    {id && <Portrait id={id} />}
+    <div className={`duel-avatar${impact?.damage ? ' receiving' : ''}`}>
+      {id && <Portrait id={id} />}
+      {impact && (impact.damage > 0 || impact.blocked > 0) && <div className="duel-impact-number" aria-hidden="true">
+        {impact.damage > 0 && <b>−{impact.damage}</b>}
+        {impact.blocked > 0 && <span>格挡 {impact.blocked}</span>}
+      </div>}
+      {attack && attack.healing > 0 && <div className="duel-heal-number" aria-hidden="true">+{attack.healing} 回复</div>}
+    </div>
     {id && <p className="duel-blessing">{CHEMISTS[id].title}</p>}
   </section>;
 }
 
-function AttackCard({ label, attack }: { label: string; attack: Attack }) {
+function AttackCard({ label, attack, opposing }: { label: string; attack: Attack; opposing: Attack }) {
   const reaction = attack.reactionId ? REACTIONS[attack.reactionId] : null;
-  return <div className="duel-report">
-    <strong>{label} · {labels[attack.accuracy]}</strong>
+  const dealt = attackImpact(attack, opposing).damage;
+  const blocked = attackImpact(opposing, attack).blocked;
+  return <div className="duel-report" data-accuracy={attack.accuracy}>
+    <div className="duel-report-head"><span>{label}</span><strong>{attackLabels[attack.accuracy]}</strong></div>
     <div className="duel-report-formula">{reaction ? equationText(reaction) : '—'}</div>
-    <p>{attack.damage} 伤害 {attack.shield > 0 && `· ${attack.shield} 护盾 `}
+    {reaction && <small className="duel-report-condition">{conditionText(reaction)}</small>}
+    <p><b>{dealt}</b> 伤害 {blocked > 0 && `· 格挡 ${blocked} `}
       {attack.healing > 0 && `· 回复 ${attack.healing} `}{attack.pierce > 0 && `· 穿透 ${attack.pierce}`}</p>
     {attack.blessing && <b>{attack.blessing}</b>}
   </div>;
@@ -128,7 +145,12 @@ function Arena({ room, enabled, offset, send }: {
   const opposingAttack = room.attacks?.[otherSeat(room.seat)];
   const ownReactionId = ownAttack?.reactionId;
   const opposingReactionId = opposingAttack?.reactionId;
-  const blocked = Boolean(ownAttack?.shield || opposingAttack?.shield);
+  const ownImpact = ownAttack && opposingAttack ? attackImpact(ownAttack, opposingAttack) : null;
+  const opposingImpact = ownAttack && opposingAttack ? attackImpact(opposingAttack, ownAttack) : null;
+  const ownDamage = ownImpact?.damage ?? 0;
+  const ownBlocked = ownImpact?.blocked ?? 0;
+  const opposingDamage = opposingImpact?.damage ?? 0;
+  const opposingBlocked = opposingImpact?.blocked ?? 0;
   useEffect(() => {
     setMusicFocus(Boolean(pending && room.phase === 'plan' && !own.locked));
     return () => setMusicFocus(false);
@@ -136,12 +158,15 @@ function Arena({ room, enabled, offset, send }: {
   useEffect(() => {
     if (!revealing) return;
     if (ownReactionId) playAttackSound(reactionCombatLook(REACTIONS[ownReactionId]));
+    if (ownBlocked) sfx('block', IMPACT_DELAY / 1000);
+    if (ownDamage) sfx('hit', IMPACT_DELAY / 1000);
     const timer = window.setTimeout(() => {
       if (opposingReactionId) playAttackSound(reactionCombatLook(REACTIONS[opposingReactionId]), true);
-      if (blocked) sfx('shield');
+      if (opposingBlocked) sfx('block', IMPACT_DELAY / 1000);
+      if (opposingDamage) sfx('hurt', IMPACT_DELAY / 1000);
     }, COUNTER_DELAY);
     return () => window.clearTimeout(timer);
-  }, [revealing, ownReactionId, opposingReactionId, blocked]);
+  }, [revealing, ownReactionId, opposingReactionId, ownDamage, ownBlocked, opposingDamage, opposingBlocked]);
   function toggle(index: number) {
     const picked = selected.includes(index);
     if (!picked && selected.length === 3) return;
@@ -151,27 +176,29 @@ function Arena({ room, enabled, offset, send }: {
 
   return <>
     <div className="duel-arena">
-      <FighterPanel seat={own} own animated={revealing && Boolean(room.attacks?.[room.seat].reactionId)} />
+      <FighterPanel seat={own} own attack={ownAttack} incoming={opposingAttack} />
       <div className="duel-center">
         <b>第 {room.round} / {MAX_ROUNDS} 回合</b>
         {room.phase === 'plan' ? <Countdown deadline={room.deadline} offset={offset} /> : <strong>揭晓</strong>}
         <span>{revealing ? '双方同时结算' : own.locked ? '已锁定，等待揭晓' : '选牌 · 配平 · 锁定'}</span>
-        <SoundButton sound="answer" className="btn-ghost small" onClick={() => setExpanded(!expanded)}>
-          {expanded ? '收起祝福' : '查看祝福'}
-        </SoundButton>
-        {expanded && <div className="duel-skill-tip">{own.chemist && CHEMISTS[own.chemist].skill}</div>}
+        {revealing ? <div className="duel-reveal-clock">继续 <Countdown deadline={room.deadline} offset={offset} /></div> : <>
+          <SoundButton sound="answer" className="btn-ghost small" onClick={() => setExpanded(!expanded)}>
+            {expanded ? '收起祝福' : '查看祝福'}
+          </SoundButton>
+          {expanded && <div className="duel-skill-tip">{own.chemist && CHEMISTS[own.chemist].skill}</div>}
+        </>}
       </div>
-      <FighterPanel seat={opposing} own={false} animated={revealing && Boolean(room.attacks?.[otherSeat(room.seat)].reactionId)} />
+      <FighterPanel seat={opposing} own={false} attack={opposingAttack} incoming={ownAttack} />
       {revealing && <div className="duel-flights">
         {ownReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[ownReactionId])}
-          tone={opposingAttack?.shield ? 'guard' : 'normal'} />}
+          tone={ownBlocked ? 'guard' : ownAttack?.accuracy === 'balanced' ? 'perfect' : 'normal'} />}
         {opposingReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[opposingReactionId])}
-          tone={ownAttack?.shield ? 'guard' : 'hurt'} direction="left" delay={COUNTER_DELAY} />}
+          tone={opposingBlocked ? 'guard' : 'hurt'} direction="left" delay={COUNTER_DELAY} />}
       </div>}
     </div>
     {revealing && room.attacks ? <div className="duel-reports" aria-live="polite">
-      <AttackCard label="你的反应" attack={room.attacks[room.seat]} />
-      <AttackCard label="对手反应" attack={room.attacks[otherSeat(room.seat)]} />
+      <AttackCard label="你的反应" attack={room.attacks[room.seat]} opposing={room.attacks[otherSeat(room.seat)]} />
+      <AttackCard label="对手反应" attack={room.attacks[otherSeat(room.seat)]} opposing={room.attacks[room.seat]} />
     </div> : <div className="duel-hand-row">
       <div className="duel-hand" aria-label="你的试剂">
         {room.hand.map((id, index) => <button key={id} type="button" className={selected.includes(index) ? 'picked' : ''}
@@ -208,9 +235,9 @@ function Arena({ room, enabled, offset, send }: {
   </>;
 }
 
-function Lobby({ room, enabled, connecting, send, cancel }: {
+function Lobby({ room, enabled, connecting, send, cancel, backToResult }: {
   room: RoomView | null; enabled: boolean; connecting: string; send: (action: ClientAction) => void;
-  cancel: () => void;
+  cancel: () => void; backToResult?: () => void;
 }) {
   const own = room?.players[room.seat];
   const opponent = room?.players[otherSeat(room.seat)];
@@ -218,8 +245,6 @@ function Lobby({ room, enabled, connecting, send, cancel }: {
   const inspected = own?.ready && own.chemist ? own.chemist : choice ?? own?.chemist ?? 'lavoisier';
   const [copied, setCopied] = useState(false);
   const finished = room?.phase === 'finish';
-  const winnerTitle = room?.winner === 'draw' ? '平局' : room?.winner === room?.seat ? '对战胜利' : '对战结束';
-  const reason = room?.forfeit ? room.winner === room.seat ? '对方认输' : '你已认输' : '双方最终生命';
   const chemist = CHEMISTS[inspected];
   const copy = async () => {
     try { await navigator.clipboard.writeText(location.href); setCopied(true); }
@@ -228,8 +253,8 @@ function Lobby({ room, enabled, connecting, send, cancel }: {
   return <div className="duel-lobby">
     <div className="duel-lobby-status">
       <div>
-        <h2>{finished ? winnerTitle : '挑选化学家'}</h2>
-        <p>{finished ? `${reason} · 你 ${own?.hp ?? 0} / 对手 ${opponent?.hp ?? 0}` :
+        <h2>{finished ? '再战 · 挑选化学家' : '挑选化学家'}</h2>
+        <p>{finished ? '留在原好友房，可重新选择祝福。双方同意后开始下一局。' :
           '裂谷实验站里保存着八位化学家的手记。点亮一件旧仪器，继承本局祝福。'}</p>
       </div>
       {room ? <div className="duel-room-code"><span>房间码</span><b>{room.code}</b>
@@ -261,6 +286,7 @@ function Lobby({ room, enabled, connecting, send, cancel }: {
         opponent ? opponent.online ? opponent.ready ? '对手已准备' : '对手正在选择' : '对手正在重连' : '等待好友加入'}</span>
       <div className="duel-actions">
         {!room && <SoundButton sound="back" className="btn-ghost" onClick={cancel}>取消连接</SoundButton>}
+        {backToResult && <SoundButton sound="back" className="btn-ghost" onClick={backToResult}>返回结算</SoundButton>}
         <SoundButton sound="enter" className="btn-primary" disabled={!enabled || !own}
           onClick={() => send({ type: 'ready', value: !own?.ready, chemist: inspected })}>
           {own?.ready ? '取消准备' : finished ? '再战准备' : '准备对战'}
@@ -276,6 +302,7 @@ export default function DuelScreen({ onExit, audioControl }: { onExit: () => voi
   const enabled = status === 'online';
   const active = room?.phase === 'plan' || room?.phase === 'reveal';
   const [resign, setResign] = useState(false);
+  const [rematch, setRematch] = useState<number | null>(null);
   const resultPlayed = useRef<number | null>(null);
   useEffect(warmPortraits, []);
   useEffect(() => {
@@ -299,10 +326,13 @@ export default function DuelScreen({ onExit, audioControl }: { onExit: () => voi
       <div>{room && status === 'retry' && <span role="status">连接中断 · 正在重连</span>}{audioControl}</div>
     </header>
     {error && <div className="duel-error" role="alert">{error}</div>}
-    {active && room
+    {room?.phase === 'finish' && rematch !== room.match
+      ? <DuelResult room={room} onExit={onExit} onRematch={() => setRematch(room.match)} />
+      : active && room
       ? <Arena key={`${room.match}-${room.round}`} room={room} enabled={enabled} offset={offset} send={send} />
       : room || awaitingRoom
       ? <Lobby room={room} enabled={enabled} send={send} cancel={reset}
+          backToResult={room?.phase === 'finish' ? () => setRematch(null) : undefined}
           connecting={status === 'retry' ? '正在重连…' : entry === 'create' ? '正在创建好友房…' : '正在连接好友房…'} />
       : <div className="duel-entrance">
         <div className="duel-entrance-copy">

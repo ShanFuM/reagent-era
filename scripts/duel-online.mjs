@@ -109,6 +109,10 @@ try {
   assert.equal(a.attacks[0].accuracy, 'balanced');
   assert.equal(a.attacks[0].shield, 6);
   assert.equal(a.attacks[1].accuracy, 'skipped');
+  assert(a.deadline - a.serverTime <= 2600 && a.deadline - a.serverTime > 0);
+  assert.equal(a.deadline, b.deadline);
+  assert.equal(a.result, undefined);
+  const revealed = [{ round: a.round, attacks: a.attacks, hp: a.players.map((seat) => seat.hp) }];
 
   for (let round = 2; round <= 8 && a.phase !== 'finish'; round++) {
     const next = (room) => room.phase === 'finish' || room.phase === 'plan' && room.round === round;
@@ -121,11 +125,18 @@ try {
     guest.send({ type: 'lock', ...act(b), coefficients: null });
     [a, b] = await Promise.all([owner.wait(phase('reveal')), guest.wait(phase('reveal'))]);
     assert.deepEqual(a.players.map((seat) => seat.hp), b.players.map((seat) => seat.hp));
+    revealed.push({ round: a.round, attacks: a.attacks, hp: a.players.map((seat) => seat.hp) });
   }
   [a, b] = await Promise.all([owner.wait(phase('finish')), guest.wait(phase('finish'))]);
   assert.equal(a.winner, b.winner);
   assert.notEqual(a.winner, null);
-  owner.send({ type: 'ready', value: true });
+  assert.deepEqual(a.result, b.result);
+  assert.deepEqual(a.result.history, revealed);
+  assert.equal(a.result.completedRounds, revealed.length);
+  assert.deepEqual(a.result.chemists, ['lavoisier', 'mendeleev']);
+  owner.send({ type: 'ready', value: true, chemist: 'boyle' });
+  const rematchWaiting = await owner.wait((room) => room.players[0].ready);
+  assert.deepEqual(rematchWaiting.result, a.result);
   guest.send({ type: 'ready', value: true });
   [a, b] = await Promise.all([owner.wait(phase('plan')), guest.wait(phase('plan'))]);
   assert.equal(a.match, 2);
@@ -143,6 +154,9 @@ try {
   a = await owner.wait(phase('finish'));
   assert.equal(a.winner, 0);
   assert.equal(a.forfeit, true);
+  assert.equal(a.result.completedRounds, process.argv.includes('--timeout') ? 1 : 0);
+  assert.equal(a.result.history.length, a.result.completedRounds);
+  assert.deepEqual(a.result.chemists, ['boyle', 'mendeleev']);
   console.log('✓ 双端建房、保密选牌、换牌、配平、重连、完整一局、再战、认输');
 } finally {
   for (const socket of sockets) socket.close();
