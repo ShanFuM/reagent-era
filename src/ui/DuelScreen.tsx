@@ -13,19 +13,24 @@ import { formatFormula } from '../engine/formula.js';
 import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
 import { reactionCombatLook } from './CombatEffect';
 import { CombatFlight } from './CombatFlight';
+import { InheritorSprite, ResearchCast, ResearchGlyph } from './DuelInheritor';
 import DuelResult, { attackLabels } from './DuelResult';
 import ReactionConditions from './ReactionConditions';
 import SoundButton from './SoundButton';
 import portraitAtlas from '../assets/chemists/chemist-atlas.webp';
+import inheritorAtlas from '../assets/chemists/inheritor-atlas.webp';
 import './duel.css';
 
-let portraitPreload: HTMLImageElement | undefined;
+let portraitPreload: HTMLImageElement[] | undefined;
 export function warmPortraits() {
   if (portraitPreload || typeof Image === 'undefined') return;
-  portraitPreload = new Image();
-  portraitPreload.decoding = 'async';
-  portraitPreload.src = portraitAtlas;
-  void portraitPreload.decode().catch(() => { portraitPreload = undefined; });
+  portraitPreload = [inheritorAtlas, portraitAtlas].map((source) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = source;
+    return image;
+  });
+  void Promise.all(portraitPreload.map((image) => image.decode())).catch(() => { portraitPreload = undefined; });
 }
 
 const COUNTER_DELAY = 320;
@@ -86,8 +91,8 @@ function Balance({ reaction, enabled, deadline, offset, onLock, onBack }: {
   </div>;
 }
 
-function FighterPanel({ seat, own, attack, incoming }: {
-  seat: SeatView; own: boolean; attack?: Attack; incoming?: Attack;
+function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
+  seat: SeatView; own: boolean; attack?: Attack; incoming?: Attack; swapPulse?: boolean;
 }) {
   const id = seat.chemist;
   const impact = attack && incoming ? attackImpact(incoming, attack) : null;
@@ -103,8 +108,13 @@ function FighterPanel({ seat, own, attack, incoming }: {
       aria-valuemax={MAX_HP}><div style={{ width: `${seat.hp / MAX_HP * 100}%` }} />
       <b>{seat.hp} / {MAX_HP}</b>
     </div>
-    <div className={`duel-avatar${impact?.damage ? ' receiving' : ''}`}>
-      {id && <Portrait id={id} />}
+    <div className="duel-avatar" style={id ? tint(id) : undefined}>
+      <div className="duel-ground" aria-hidden="true" />
+      <div className={`duel-actor${impact?.damage ? ' receiving' : ''}`}>
+        {id && <InheritorSprite id={id} />}
+      </div>
+      {id && (attack?.reactionId || swapPulse) && <ResearchCast key={attack?.reactionId ? 'cast' : 'swap'} id={id}
+        empowered={Boolean(attack?.blessing) || swapPulse} shield={Boolean(attack?.shield)} />}
       {impact && (impact.damage > 0 || impact.blocked > 0) && <div className="duel-impact-number" aria-hidden="true">
         {impact.damage > 0 && <b>−{impact.damage}</b>}
         {impact.blocked > 0 && <span>格挡 {impact.blocked}</span>}
@@ -135,8 +145,10 @@ function Arena({ room, enabled, offset, send }: {
   const [selected, setSelected] = useState<number[]>([]);
   const [swap, setSwap] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [swapPulse, setSwapPulse] = useState(false);
   const own = room.players[room.seat]!;
   const opposing = room.players[otherSeat(room.seat)]!;
+  const priorUses = useRef(own.uses);
   const pending = room.pending && REACTIONS[room.pending];
   const action = { match: room.match, round: room.round };
   const choosing = enabled && room.phase === 'plan' && !own.locked && !pending;
@@ -151,6 +163,13 @@ function Arena({ room, enabled, offset, send }: {
   const ownBlocked = ownImpact?.blocked ?? 0;
   const opposingDamage = opposingImpact?.damage ?? 0;
   const opposingBlocked = opposingImpact?.blocked ?? 0;
+  useEffect(() => {
+    if (room.phase === 'plan' && own.chemist === 'mendeleev' && own.uses > priorUses.current) {
+      setSwapPulse(true);
+      sfx('boostOn');
+    }
+    priorUses.current = own.uses;
+  }, [room.phase, own.chemist, own.uses]);
   useEffect(() => {
     setMusicFocus(Boolean(pending && room.phase === 'plan' && !own.locked));
     return () => setMusicFocus(false);
@@ -176,7 +195,7 @@ function Arena({ room, enabled, offset, send }: {
 
   return <>
     <div className="duel-arena">
-      <FighterPanel seat={own} own attack={ownAttack} incoming={opposingAttack} />
+      <FighterPanel seat={own} own attack={ownAttack} incoming={opposingAttack} swapPulse={!revealing && swapPulse} />
       <div className="duel-center">
         <b>第 {room.round} / {MAX_ROUNDS} 回合</b>
         {room.phase === 'plan' ? <Countdown deadline={room.deadline} offset={offset} /> : <strong>揭晓</strong>}
@@ -191,8 +210,10 @@ function Arena({ room, enabled, offset, send }: {
       <FighterPanel seat={opposing} own={false} attack={opposingAttack} incoming={ownAttack} />
       {revealing && <div className="duel-flights">
         {ownReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[ownReactionId])}
+          signature={own.chemist && <ResearchGlyph id={own.chemist} />}
           tone={ownBlocked ? 'guard' : ownAttack?.accuracy === 'balanced' ? 'perfect' : 'normal'} />}
         {opposingReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[opposingReactionId])}
+          signature={opposing.chemist && <ResearchGlyph id={opposing.chemist} />}
           tone={opposingBlocked ? 'guard' : 'hurt'} direction="left" delay={COUNTER_DELAY} />}
       </div>}
     </div>
@@ -267,13 +288,17 @@ function Lobby({ room, enabled, connecting, send, cancel, backToResult }: {
       <div className="duel-roster" aria-label="化学家">
         {CHEMIST_IDS.map((id) => <button key={id} className={inspected === id ? 'inspected' : ''}
           type="button" disabled={own?.ready} aria-pressed={inspected === id} onClick={() => { inspect(id); sfx('select'); }}>
-          <Portrait id={id} />
+          <div className="duel-roster-art" style={tint(id)}>
+            <InheritorSprite id={id} /><span className="duel-roster-mark">{CHEMISTS[id].mark}</span>
+          </div>
           <span>{CHEMISTS[id].name}</span><small>{own?.ready && own.chemist === id ? '已锁定' : CHEMISTS[id].role}</small>
         </button>)}
       </div>
       <section className="duel-bio" style={tint(inspected)}>
-        <span className="duel-years">{chemist.years} · {chemist.role}</span>
-        <h3>{chemist.full}</h3>
+        <div className="duel-bio-head">
+          <Portrait id={inspected} />
+          <div><span className="duel-years">{chemist.years} · {chemist.role}</span><h3>{chemist.full}</h3></div>
+        </div>
         <p className="duel-history"><b>研究成果</b> {chemist.history}</p>
         <h4>{chemist.title}</h4>
         <p>{chemist.story}</p>
