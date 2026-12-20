@@ -6,7 +6,7 @@ import type { ChemistId } from './chemists';
 export const MAX_HP = 105;
 export const MAX_ROUNDS = 8;
 export const ROUND_MS = 25_000;
-export const REVEAL_MS = 2_600;
+export const REVEAL_MS = 3_600;
 export type SeatIndex = 0 | 1;
 export const otherSeat = (seat: SeatIndex): SeatIndex => seat === 0 ? 1 : 0;
 

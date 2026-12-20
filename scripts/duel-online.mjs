@@ -109,7 +109,7 @@ try {
   assert.equal(a.attacks[0].accuracy, 'balanced');
   assert.equal(a.attacks[0].shield, 6);
   assert.equal(a.attacks[1].accuracy, 'skipped');
-  assert(a.deadline - a.serverTime <= 2600 && a.deadline - a.serverTime > 0);
+  assert(a.deadline - a.serverTime <= 3600 && a.deadline - a.serverTime > 0);
   assert.equal(a.deadline, b.deadline);
   assert.equal(a.result, undefined);
   const revealed = [{ round: a.round, attacks: a.attacks, hp: a.players.map((seat) => seat.hp) }];

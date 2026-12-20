@@ -6,7 +6,6 @@
 .combat-flight {
   inset: 0;
   z-index: 2;
-  --impact-time: calc(var(--flight-delay) + 226ms);
 }
 
 .combat-flight[data-direction='left'] { transform: scaleX(-1); }
@@ -173,7 +172,8 @@
 }
 
 @keyframes flight-ring {
-  from { opacity: .95; transform: scale(.35); }
+  0% { opacity: 0; transform: scale(.35); }
+  9% { opacity: .95; }
   to { opacity: 0; transform: scale(1.52); }
 }
 
@@ -189,17 +189,20 @@
 }
 
 @keyframes flight-scatter {
-  0% { opacity: 1; transform: translate(0) scale(1); }
+  0% { opacity: 0; transform: translate(0) scale(1); }
+  8% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(var(--particle-x) * var(--flight-spread, 1)), calc(var(--particle-y) * var(--flight-spread, 1))) rotate(55deg) scale(.34); }
 }
 
 @keyframes flight-bubble {
-  0% { opacity: .7; transform: translateY(8px) scale(.55); }
+  0% { opacity: 0; transform: translateY(8px) scale(.55); }
+  12% { opacity: .9; }
   100% { opacity: 0; transform: translate(calc(var(--particle-x) * .72 * var(--flight-spread, 1)), calc((var(--particle-y) * .3 - 55px) * var(--flight-spread, 1))) scale(1.28); }
 }
 
 @keyframes flight-crystal {
-  0% { opacity: 1; transform: translate(0) rotate(45deg); }
+  0% { opacity: 0; transform: translate(0) rotate(45deg); }
+  7% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(var(--particle-x) * var(--flight-spread, 1)), calc((var(--particle-y) * .55 + 34px) * var(--flight-spread, 1))) rotate(140deg); }
 }
 
@@ -240,38 +243,22 @@
   --flight-inset: 12%;
 }
 
+.duel-attack-motif { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.duel-attack-motif > g > g { filter: drop-shadow(0 0 4px #e3d0a780); }
 .duel-flights {
   --flight-inset: 26%; --flight-spread: 1.65;
-  position: absolute; inset: 80px 0 100px; pointer-events: none; z-index: 2;
+  position: absolute; inset: 64px 0 112px; pointer-events: none; z-index: 3;
 }
-.flight-signature {
-  --research-delay: var(--flight-delay); position: absolute; left: -153px; top: calc(50% - 55px);
-  width: 127px; height: 110px; pointer-events: none; opacity: .92;
+.duel-flights .combat-effect.flight-hit { width: 176px; height: 125px; animation-duration: 640ms; }
+.duel-flights .flight-ring { width: 172px; height: 172px; inset: -86px auto auto -86px; animation-duration: 720ms; }
+.duel-flights .flight-halo { width: 224px; height: 224px; inset: -112px auto auto -112px; animation-duration: 580ms; }
+.duel-flights .flight-guard { width: 164px; height: 190px; inset: -95px auto auto -82px; animation-duration: 760ms; }
+.duel-flights .flight-particle { color: var(--flight-color); animation-duration: 710ms; }
+.combat-effect.flight-phenomenon {
+  top: 0; left: 0; width: 194px; height: 145px;
+  opacity: 0; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px currentColor);
+  animation: flight-phenomenon 820ms ease-out calc(var(--impact-time) + 105ms) both;
 }
-.duel-flights .combat-flight[data-flight='ring'] .flight-signature {
-  left: -82px; top: calc(50% - 67px); width: 164px; height: 134px; opacity: 1; z-index: 3;
-}
-.duel-flights .combat-flight[data-flight='ring'] .flight-symbol { opacity: .42; }
-.duel-flights .flight-track::before {
-  content: ''; position: absolute; left: -58px; top: calc(50% - 58px);
-  width: 116px; height: 116px; border: 2px solid var(--flight-color); border-radius: 50%;
-  background: radial-gradient(circle, #fff5dd8c, var(--flight-color) 10%, transparent 60%);
-  box-shadow: 0 0 18px var(--flight-color), inset 0 0 18px var(--flight-color);
-  opacity: 0; animation: duel-launch 370ms ease-out var(--flight-delay) both;
-}
-.duel-flights .flight-trail { height: 30px; inset-block-start: calc(50% - 15px); }
-.duel-flights .flight-glint { height: 5px; box-shadow: 0 0 17px var(--flight-color); }
-.duel-flights .flight-runner::before {
-  content: ''; position: absolute; top: calc(50% - 51px); left: -72px; width: 144px; height: 102px;
-  border-radius: 50%; background: radial-gradient(ellipse, #fffaf096, var(--flight-color) 19%, transparent 68%);
-  opacity: .65;
-}
-.duel-flights .combat-effect.flight-symbol { width: 240px; height: 164px; filter: drop-shadow(0 0 10px currentColor); }
-.duel-flights .combat-effect.flight-hit { width: 222px; height: 155px; }
-.duel-flights .flight-ring { width: 172px; height: 172px; inset: -86px auto auto -86px; }
-.duel-flights .flight-halo { width: 250px; height: 250px; inset: -125px auto auto -125px; }
-.duel-flights .flight-guard { width: 172px; height: 198px; inset: -99px auto auto -86px; }
-.duel-flights .flight-particle { color: var(--flight-color); }
 .duel-flights .combat-flight:is([data-flight='sparks'], [data-flight='arc']) .flight-particle {
   height: 4px; width: calc(var(--particle-size) * 4.6); background: var(--flight-color);
 }
@@ -281,12 +268,13 @@
 .duel-flights .combat-flight[data-flight='bubbles'] .flight-particle {
   width: calc(var(--particle-size) + 19px); height: calc(var(--particle-size) + 19px); border-color: #e0fafa;
 }
-@keyframes duel-launch {
-  0%, 100% { opacity: 0; transform: scale(.42); }
-  22% { opacity: .91; }
-  66% { transform: scale(1.18); }
+@keyframes flight-phenomenon {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+  33% { opacity: .92; transform: translate(-50%, -50%) scale(.94); }
+  67% { opacity: .74; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .combat-flight { display: none; }
+  .combat-flight, .duel-attack-motif { display: none; }
 }
