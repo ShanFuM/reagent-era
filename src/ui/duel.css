@@ -68,6 +68,9 @@
   position: absolute; inset: 0; background: url('../assets/chemists/inheritor-atlas.webp')
     var(--portrait-x, 0%) var(--portrait-y, 0%) / 400% 200% no-repeat;
 }
+.inheritor-rig { width: 100%; height: 100%; display: block; visibility: hidden; }
+.inheritor-rig[data-rig-active='true'] { visibility: visible; }
+.inheritor-art:has(.inheritor-rig[data-rig-active='true']) { background-image: none; }
 .duel-portrait {
   position: relative; display: grid; place-items: center; height: 100%; overflow: hidden;
   background: radial-gradient(ellipse at 50% 49%, color-mix(in srgb, var(--chemist-tint) 23%, #141b20), #10151a 75%);
@@ -118,7 +121,7 @@
 .duel-fighter-label { display: flex; align-items: center; justify-content: space-between; gap: 11px; padding: 0 8px 12px; font-weight: 700; }
 .duel-fighter-label small { color: #bfb6a5; font-weight: 500; }
 .duel-health { position: relative; min-height: 29px; border: 1px solid #a3987c7a; border-radius: 5px; overflow: hidden; background: #11191d; }
-.duel-health > div { height: 100%; background: linear-gradient(90deg, #65844e, #94aa62); transition: width .24s ease var(--duel-hit-delay, 0ms); }
+.duel-health > div { height: 100%; background: linear-gradient(90deg, #65844e, #94aa62); transition: width .34s ease; }
 .duel-enemy .duel-health > div { background: linear-gradient(90deg, #ac6561, #d28b76); }
 .duel-health b { position: absolute; inset: 0; display: grid; place-items: center; text-shadow: 0 1px 3px #000; }
 .duel-avatar { position: relative; min-height: 0; display: grid; place-items: end center; isolation: isolate; }
@@ -142,8 +145,8 @@
 }
 .duel-enemy .inheritor-art { transform: scaleX(-1); }
 .duel-enemy .duel-actor .inheritor-frame { animation-delay: -.9s; }
-.duel-striking .duel-actor .inheritor-frame { animation: duel-strike .38s ease-out var(--duel-cast-delay) both; }
-.duel-actor.receiving { animation: duel-recoil .28s ease-out var(--duel-hit-delay); }
+.duel-striking .duel-actor .inheritor-frame { animation: duel-strike var(--duel-cast-duration) ease-in-out var(--duel-cast-delay) both; }
+.duel-actor.receiving { animation: duel-recoil .46s ease-out var(--duel-hit-delay); }
 @keyframes duel-breathe {
   0%, 100% { transform: scaleY(1); }
   50% { transform: scaleY(1.018); }
@@ -153,23 +156,24 @@
   54% { transform: translateX(calc(var(--duel-recoil) * -.4)); }
 }
 @keyframes duel-strike {
-  20% { transform: translateX(calc(var(--duel-lunge) * -.18)) scaleY(1.012); }
-  48% { transform: translateX(var(--duel-lunge)) scale(1.018, 1.012); }
+  21% { transform: translateX(calc(var(--duel-lunge) * -.24)) scaleY(1.012); }
+  43% { transform: translateX(var(--duel-lunge)) scale(1.018, 1.012); }
+  67% { transform: translateX(calc(var(--duel-lunge) * .32)); }
   100% { transform: none; }
 }
 .duel-research-cast {
   --research-delay: var(--duel-cast-delay, 0ms); pointer-events: none;
-  position: absolute; left: 62%; top: 35%; z-index: 3; width: 160px; height: 125px; transform: translate(-50%, -50%);
+  position: absolute; left: 72%; top: 23%; z-index: 3; width: 113px; height: 90px; transform: translate(-50%, -50%);
 }
-.duel-enemy .duel-research-cast { left: 38%; }
+.duel-enemy .duel-research-cast { left: 28%; }
 .research-glyph { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 5px currentColor); }
 .duel-research-cast > .research-glyph {
-  position: relative; opacity: 0; animation: research-cast .66s ease-out var(--research-delay) both;
+  position: relative; opacity: 0; animation: research-cast 1.12s ease-out var(--research-delay) both;
 }
 .research-aura {
   position: absolute; inset: -23px -13px; pointer-events: none; border-radius: 50%; opacity: 0;
   background: radial-gradient(ellipse, #fff1d68f 0%, color-mix(in srgb, var(--research-color) 47%, transparent) 24%, transparent 66%);
-  animation: research-aura .61s ease-out var(--research-delay) both;
+  animation: research-aura 1.12s ease-out var(--research-delay) both;
 }
 .duel-research-cast[data-empowered='true'] .research-aura {
   border: 2px solid var(--research-color); box-shadow: 0 0 24px var(--research-color);
@@ -179,13 +183,13 @@
   position: absolute; top: -20px; left: 50%; transform: translateX(-50%); white-space: nowrap;
   color: var(--research-color); font-size: 19px; font-weight: 700; background: #141d23de; border-radius: 5px;
   border: 1px solid color-mix(in srgb, var(--research-color) 55%, transparent); padding: 4px 10px;
-  opacity: 0; animation: research-label 1.04s ease-out var(--research-delay) both;
+  opacity: 0; animation: research-label 1.4s ease-out var(--research-delay) both;
 }
-.research-orbit { transform-box: fill-box; transform-origin: center; animation: research-orbit .72s linear var(--research-delay) both; }
-.research-pulse, .research-cell { transform-box: fill-box; transform-origin: center; animation: research-pulse .5s ease-out var(--research-delay) both; }
-.research-ion-left { animation: research-ion-left .52s ease-out var(--research-delay) both; }
-.research-ion-right { animation: research-ion-right .52s ease-out var(--research-delay) both; }
-.research-scan { animation: research-scan .61s linear var(--research-delay) both; }
+.research-orbit { transform-box: fill-box; transform-origin: center; animation: research-orbit 1.05s linear var(--research-delay) both; }
+.research-pulse, .research-cell { transform-box: fill-box; transform-origin: center; animation: research-pulse .84s ease-out var(--research-delay) both; }
+.research-ion-left { animation: research-ion-left .92s ease-out var(--research-delay) both; }
+.research-ion-right { animation: research-ion-right .92s ease-out var(--research-delay) both; }
+.research-scan { animation: research-scan 1s linear var(--research-delay) both; }
 @keyframes research-cast {
   0% { opacity: 0; transform: scale(.52); }
   24% { opacity: 1; transform: scale(1); }
@@ -207,14 +211,14 @@
   position: absolute; right: 8%; bottom: 10%; display: grid; place-items: end; gap: 3px;
   z-index: 4; pointer-events: none; opacity: 0;
   text-shadow: 0 2px 4px #10141b, 0 0 12px #16171b, 0 0 20px #16171b;
-  animation: duel-impact-number 1s ease-out var(--duel-hit-delay) both;
+  animation: duel-impact-number 1.35s ease-out var(--duel-hit-delay) both;
 }
 .duel-enemy .duel-impact-number, .duel-enemy .duel-heal-number { right: auto; left: 8%; place-items: start; }
 .duel-impact-number b { font: 800 57px var(--formula); color: #ffb29c; }
 .duel-impact-number span { font-size: 23px; font-weight: 700; color: #d5eeff; }
 .duel-heal-number {
   bottom: 44%; font-size: 29px; font-weight: 700; color: #d2efa1;
-  animation-delay: var(--duel-cast-delay);
+  animation-delay: var(--duel-release-delay);
 }
 @keyframes duel-impact-number {
   0% { opacity: 0; transform: translateY(8px) scale(.75); }

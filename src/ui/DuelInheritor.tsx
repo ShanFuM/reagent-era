@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { CHEMISTS } from '../pvp/chemists';
 import type { ChemistId } from '../pvp/chemists';
+import { InstrumentRig } from './DuelInstrumentRig';
 
-export function InheritorSprite({ id }: { id: ChemistId }) {
+export function InheritorSprite({ id, action, delay = 0 }: { id: ChemistId; action?: string; delay?: number }) {
   return <div className={`inheritor-frame portrait-${id}`} data-inheritor={id} aria-hidden="true">
-    <div className="inheritor-art" />
+    <div className="inheritor-art">{action && <InstrumentRig key={action} id={id} delay={delay} />}</div>
   </div>;
 }
 
@@ -66,18 +67,18 @@ const researchGraphics: Record<ChemistId, ReactNode> = {
   </g>,
 };
 
-export function ResearchGlyph({ id }: { id: ChemistId }) {
+function ResearchGlyph({ id }: { id: ChemistId }) {
   return <svg className="research-glyph" data-research={id} viewBox="0 0 140 112" fill="none" stroke="currentColor"
     strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
     style={{ color: CHEMISTS[id].tint }}>{researchGraphics[id]}</svg>;
 }
 
-export function ResearchCast({ id, empowered, shield }: { id: ChemistId; empowered: boolean; shield?: boolean }) {
+export function ResearchCast({ id, shield }: { id: ChemistId; shield?: boolean }) {
   const style = { '--research-color': CHEMISTS[id].tint } as CSSProperties;
-  return <div className="duel-research-cast" data-research-cast={id} data-empowered={empowered}
+  return <div className="duel-research-cast" data-research-cast={id} data-empowered="true"
     data-shield={Boolean(shield)} style={style} aria-hidden="true">
     <div className="research-aura" />
     <ResearchGlyph id={id} />
-    {empowered && <span>{CHEMISTS[id].title}</span>}
+    <span>{CHEMISTS[id].title}</span>
   </div>;
 }

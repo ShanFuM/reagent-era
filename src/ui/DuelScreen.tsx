@@ -13,7 +13,9 @@ import { formatFormula } from '../engine/formula.js';
 import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
 import { reactionCombatLook } from './CombatEffect';
 import { CombatFlight } from './CombatFlight';
-import { InheritorSprite, ResearchCast, ResearchGlyph } from './DuelInheritor';
+import { InheritorSprite, ResearchCast } from './DuelInheritor';
+import { DuelAttackEffect } from './DuelAttackEffect';
+import { CAST_DURATION_MS, CAST_IMPACT_MS, CAST_RELEASE_MS, CAST_STAGGER_MS } from './duelTiming';
 import DuelResult, { attackLabels } from './DuelResult';
 import ReactionConditions from './ReactionConditions';
 import SoundButton from './SoundButton';
@@ -33,8 +35,6 @@ export function warmPortraits() {
   void Promise.all(portraitPreload.map((image) => image.decode())).catch(() => { portraitPreload = undefined; });
 }
 
-const COUNTER_DELAY = 320;
-const IMPACT_DELAY = 226;
 const tint = (id: ChemistId) => ({ '--chemist-tint': CHEMISTS[id].tint }) as CSSProperties;
 
 function Portrait({ id }: { id: ChemistId }) {
@@ -96,25 +96,37 @@ function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
 }) {
   const id = seat.chemist;
   const impact = attack && incoming ? attackImpact(incoming, attack) : null;
-  const castDelay = own ? 0 : COUNTER_DELAY;
-  const hitDelay = (own ? COUNTER_DELAY : 0) + IMPACT_DELAY;
-  const style = { '--duel-cast-delay': `${castDelay}ms`, '--duel-hit-delay': `${hitDelay}ms` } as CSSProperties;
-  return <section className={`duel-fighter ${own ? 'duel-self' : 'duel-enemy'}${attack?.reactionId ? ' duel-striking' : ''}`} style={style}>
+  const castDelay = own ? 0 : CAST_STAGGER_MS;
+  const hitDelay = (own ? CAST_STAGGER_MS : 0) + CAST_IMPACT_MS;
+  const healthDelay = incoming?.reactionId ? hitDelay : attack?.healing ? castDelay + CAST_RELEASE_MS : 0;
+  const [shownHp, setShownHp] = useState(seat.hp);
+  useEffect(() => {
+    if (!healthDelay || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShownHp(seat.hp);
+      return;
+    }
+    const timer = window.setTimeout(() => setShownHp(seat.hp), healthDelay);
+    return () => window.clearTimeout(timer);
+  }, [seat.hp, healthDelay]);
+  const instrumentAction = attack?.reactionId ? 'cast' : swapPulse ? 'swap' : undefined;
+  const style = { '--duel-cast-delay': `${castDelay}ms`, '--duel-hit-delay': `${hitDelay}ms`,
+    '--duel-cast-duration': `${CAST_DURATION_MS}ms`, '--duel-release-delay': `${castDelay + CAST_RELEASE_MS}ms` } as CSSProperties;
+  return <section className={`duel-fighter ${own ? 'duel-self' : 'duel-enemy'}${attack?.reactionId ? ' duel-striking' : ''}`} style={style} data-chemist={id}>
     <div className="duel-fighter-label">
       <span>{own ? '你' : '对手'} · {id ? CHEMISTS[id].name : '配方师'}</span>
       <small>{seat.online ? seat.locked ? '已锁定' : '在线' : '已断线'}</small>
     </div>
-    <div className="duel-health" role="meter" aria-label={own ? '你的生命' : '对手生命'} aria-valuenow={seat.hp}
-      aria-valuemax={MAX_HP}><div style={{ width: `${seat.hp / MAX_HP * 100}%` }} />
-      <b>{seat.hp} / {MAX_HP}</b>
+    <div className="duel-health" role="meter" aria-label={own ? '你的生命' : '对手生命'} aria-valuenow={shownHp}
+      aria-valuemax={MAX_HP}><div style={{ width: `${shownHp / MAX_HP * 100}%` }} />
+      <b>{shownHp} / {MAX_HP}</b>
     </div>
     <div className="duel-avatar" style={id ? tint(id) : undefined}>
       <div className="duel-ground" aria-hidden="true" />
       <div className={`duel-actor${impact?.damage ? ' receiving' : ''}`}>
-        {id && <InheritorSprite id={id} />}
+        {id && <InheritorSprite id={id} action={instrumentAction} delay={castDelay} />}
       </div>
-      {id && (attack?.reactionId || swapPulse) && <ResearchCast key={attack?.reactionId ? 'cast' : 'swap'} id={id}
-        empowered={Boolean(attack?.blessing) || swapPulse} shield={Boolean(attack?.shield)} />}
+      {id && (attack?.blessing || swapPulse) && <ResearchCast key={instrumentAction} id={id}
+        shield={Boolean(attack?.shield)} />}
       {impact && (impact.damage > 0 || impact.blocked > 0) && <div className="duel-impact-number" aria-hidden="true">
         {impact.damage > 0 && <b>−{impact.damage}</b>}
         {impact.blocked > 0 && <span>格挡 {impact.blocked}</span>}
@@ -176,15 +188,20 @@ function Arena({ room, enabled, offset, send }: {
   }, [pending, room.phase, own.locked]);
   useEffect(() => {
     if (!revealing) return;
-    if (ownReactionId) playAttackSound(reactionCombatLook(REACTIONS[ownReactionId]));
-    if (ownBlocked) sfx('block', IMPACT_DELAY / 1000);
-    if (ownDamage) sfx('hit', IMPACT_DELAY / 1000);
-    const timer = window.setTimeout(() => {
-      if (opposingReactionId) playAttackSound(reactionCombatLook(REACTIONS[opposingReactionId]), true);
-      if (opposingBlocked) sfx('block', IMPACT_DELAY / 1000);
-      if (opposingDamage) sfx('hurt', IMPACT_DELAY / 1000);
-    }, COUNTER_DELAY);
-    return () => window.clearTimeout(timer);
+    const timers: number[] = [];
+    if (ownReactionId) {
+      sfx('cast');
+      timers.push(window.setTimeout(() => playAttackSound(reactionCombatLook(REACTIONS[ownReactionId])), CAST_RELEASE_MS));
+      if (ownBlocked) sfx('block', CAST_IMPACT_MS / 1000);
+      if (ownDamage) sfx('hit', CAST_IMPACT_MS / 1000);
+    }
+    if (opposingReactionId) {
+      sfx('cast', CAST_STAGGER_MS / 1000);
+      timers.push(window.setTimeout(() => playAttackSound(reactionCombatLook(REACTIONS[opposingReactionId]), true), CAST_STAGGER_MS + CAST_RELEASE_MS));
+      if (opposingBlocked) sfx('block', (CAST_STAGGER_MS + CAST_IMPACT_MS) / 1000);
+      if (opposingDamage) sfx('hurt', (CAST_STAGGER_MS + CAST_IMPACT_MS) / 1000);
+    }
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [revealing, ownReactionId, opposingReactionId, ownDamage, ownBlocked, opposingDamage, opposingBlocked]);
   function toggle(index: number) {
     const picked = selected.includes(index);
@@ -208,14 +225,16 @@ function Arena({ room, enabled, offset, send }: {
         </>}
       </div>
       <FighterPanel seat={opposing} own={false} attack={opposingAttack} incoming={ownAttack} />
-      {revealing && <div className="duel-flights">
-        {ownReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[ownReactionId])}
-          signature={own.chemist && <ResearchGlyph id={own.chemist} />}
-          tone={ownBlocked ? 'guard' : ownAttack?.accuracy === 'balanced' ? 'perfect' : 'normal'} />}
-        {opposingReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[opposingReactionId])}
-          signature={opposing.chemist && <ResearchGlyph id={opposing.chemist} />}
-          tone={opposingBlocked ? 'guard' : 'hurt'} direction="left" delay={COUNTER_DELAY} />}
-      </div>}
+      {revealing && <>
+        {ownReactionId && own.chemist && <DuelAttackEffect id={own.chemist} own delay={0} />}
+        {opposingReactionId && opposing.chemist && <DuelAttackEffect id={opposing.chemist} own={false} delay={CAST_STAGGER_MS} />}
+        <div className="duel-flights">
+          {ownReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[ownReactionId])} impactOnly delay={CAST_IMPACT_MS}
+            tone={ownBlocked ? 'guard' : ownAttack?.accuracy === 'balanced' ? 'perfect' : 'normal'} />}
+          {opposingReactionId && <CombatFlight look={reactionCombatLook(REACTIONS[opposingReactionId])} impactOnly
+            tone={opposingBlocked ? 'guard' : 'hurt'} direction="left" delay={CAST_STAGGER_MS + CAST_IMPACT_MS} />}
+        </div>
+      </>}
     </div>
     {revealing && room.attacks ? <div className="duel-reports" aria-live="polite">
       <AttackCard label="你的反应" attack={room.attacks[room.seat]} opposing={room.attacks[otherSeat(room.seat)]} />
