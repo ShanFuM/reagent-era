@@ -102,6 +102,8 @@ try {
   let [a, b] = await Promise.all([owner.wait(phase('plan')), guest.wait(phase('plan'))]);
   assert.deepEqual(a.hand, b.hand);
   assert.equal(a.hand.length, 9);
+  assert.equal(a.difficultyDamage, true);
+  let previousHand = a.hand.slice();
   const offered = legalIds(a.hand);
   const initial = new Set(offered);
   assert(offered.size >= 8);
@@ -135,7 +137,11 @@ try {
   assert.deepEqual(a.attacks, b.attacks);
   assert.equal(a.attacks[0].accuracy, 'balanced');
   assert.equal(a.attacks[0].shield, 6);
+  assert([4, 6, 8, 10].includes(a.attacks[0].balanceBonus));
+  assert([16, 19, 22, 25].includes(a.attacks[0].damage));
   assert.equal(a.attacks[1].accuracy, 'skipped');
+  assert.equal(a.attacks[1].balanceBonus, 0);
+  assert(a.attacks[1].damage >= 12 && a.attacks[1].damage <= 15);
   const swappedReaction = a.attacks[1].reactionId;
   assert(!initial.has(swappedReaction));
   assert(a.deadline - a.serverTime <= 3600 && a.deadline - a.serverTime > 0);
@@ -149,6 +155,8 @@ try {
     if (a.phase === 'finish') break;
     assert.equal(a.hand.length, 9);
     assert.deepEqual(a.hand, b.hand);
+    assert(a.hand.filter(card => previousHand.includes(card)).length <= 1);
+    previousHand = a.hand.slice();
     const options = legalIds(a.hand);
     assert(options.size >= 8);
     for (const id of options) {

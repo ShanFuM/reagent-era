@@ -42,9 +42,9 @@ def main():
     draw.text((158, 692), "选试剂，配方程，以反应决胜。",
               font=font("msyh.ttc", 50), fill="#e2ded5", anchor="lt")
     copy = font("msyh.ttc", 34)
-    draw.text((158, 865), "雾封住了元素裂谷，怪物盘踞在通往深处的路上。",
+    draw.text((158, 865), "元素灾变席卷裂谷，幸存的配方师重建实验站。",
               font=copy, fill="#e0ded7", anchor="lt")
-    draw.text((158, 931), "身为最后一位配方师，你只能用手边的试剂闯出一条路。",
+    draw.text((158, 931), "深入迷雾远征，与同伴磨炼配方，守护文明。",
               font=copy, fill="#e0ded7", anchor="lt")
 
     credit, draw = type_layer()

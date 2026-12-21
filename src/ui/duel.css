@@ -275,6 +275,7 @@
 .duel-report[data-accuracy='balanced'] { border-color: #c4cb8580; }
 .duel-report-formula { margin-top: 10px; font: 700 29px var(--formula); color: #ffecd6; overflow-wrap: anywhere; }
 .duel-report-condition { display: block; color: #bdb4a4; font-size: 16px; }
+.duel-balance-bonus { color: #d6e9a2; font-weight: 700; }
 .duel-report p b { font: 750 29px var(--formula); color: #ffd3ad; }
 
 .duel-result {
@@ -340,6 +341,11 @@
 .duel-dialog-heading .duel-countdown { font-size: 35px; }
 .duel-dialog h2 { margin: 0 0 8px; font-size: 36px; }
 .duel-dialog p { color: #cfc3b1; margin: 12px 0; }
+.duel-damage-preview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px;
+  color: #cfc3b1; font-size: 17px; margin: 12px 0;
+}
+.duel-damage-preview b { color: #d6e9a2; font-variant-numeric: tabular-nums; }
 .duel-swap { width: 690px; }
 .duel-equation {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 19px;

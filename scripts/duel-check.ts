@@ -4,7 +4,7 @@ import { REACTIONS, reactionCardOptions, SUBSTANCES, lookupReaction } from '../s
 import { duelSelectionHint } from '../src/pvp/deck';
 import { CHEMISTS, CHEMIST_IDS } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
-import { attackImpact, coefficientsOf, duelReaction, DUEL_HAND_SIZE, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
+import { attackImpact, coefficientsOf, duelDamageProfile, duelReaction, DUEL_HAND_SIZE, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
   shuffledHands, swapOptions, swapOptionsForRound } from '../src/pvp/rules';
 import type { Fighter, Move } from '../src/pvp/rules';
 
@@ -77,12 +77,16 @@ let smallestRound = Infinity;
 let largestRound = 0;
 let smallestMatch = Infinity;
 let largestMatch = 0;
+let smallestReagents = Infinity;
+let largestReagents = 0;
+let adjacentOverlaps = 0;
 for (const deck of deckData) {
   assert.equal(deck.length, MAX_ROUNDS);
   const signature = deck.map((hand) => hand.slice().sort().join('+')).sort().join('|');
   assert(!plannedDecks.has(signature), '重复的发牌方案');
   plannedDecks.add(signature);
   const used = new Set<string>();
+  const reagentCounts = new Map<string, number>();
   let electrolysis = 0;
   let neutralisation = 0;
   let gas = 0;
@@ -92,7 +96,12 @@ for (const deck of deckData) {
     for (const reagent of hand) {
       assert(Object.hasOwn(SUBSTANCES, reagent));
       dealtReagents.add(reagent);
+      reagentCounts.set(reagent, (reagentCounts.get(reagent) ?? 0) + 1);
     }
+    const nextHand = deck[(round + 1) % deck.length];
+    const overlap = hand.filter(reagent => nextHand.includes(reagent)).length;
+    assert(overlap <= 1, '相邻回合至少八张新试剂');
+    adjacentOverlaps += overlap;
     const available = optionsFor(hand);
     assert(available.size >= 8);
     assert(new Set([...available].map((id) => REACTIONS[id].type)).size >= 3);
@@ -123,6 +132,10 @@ for (const deck of deckData) {
     }
   }
   assert(used.size >= 100);
+  assert(reagentCounts.size >= 54, '整局必须至少包含 54 种试剂');
+  assert([...reagentCounts.values()].every(count => count <= 3), '任何基础试剂至多出现在三回合');
+  smallestReagents = Math.min(smallestReagents, reagentCounts.size);
+  largestReagents = Math.max(largestReagents, reagentCounts.size);
   for (const id of used) appearances.set(id, (appearances.get(id) ?? 0) + 1);
   assert(electrolysis >= 2 && neutralisation >= 3 && gas >= 3);
   smallestMatch = Math.min(smallestMatch, used.size);
@@ -134,6 +147,10 @@ assert([...appearances.values()].every(count => count >= 4), '每条方程式至
 assert.deepEqual(dealtReagents, new Set(Object.keys(REACTIONS).flatMap((id) => reactionCardOptions(id)).flat()));
 
 const hands = shuffledHands(17);
+for (let seed = 0; seed < 512; seed++) {
+  const deal = shuffledHands(Math.imul(seed, 2654435761));
+  assert(deal.every((hand, index) => index === 0 || hand.filter(card => deal[index - 1].includes(card)).length <= 1));
+}
 for (const hand of hands) {
   assert.equal(hand.length, DUEL_HAND_SIZE);
   const bruteForce = new Set<string>();
@@ -177,11 +194,11 @@ const compare = (chemist: ChemistId, id: string, hp = MAX_HP, correct = true) =>
   settleDuel([fighter(chemist, hp), fighter('mendeleev')], [move(id, correct), none], 1);
 
 assert.equal(compare('lavoisier', 'r01').attacks[0].shield, 6);
-assert.equal(compare('boyle', 'r01', MAX_HP, false).attacks[0].damage, 23);
-assert.equal(compare('avogadro', 'r01').attacks[0].damage, 24);
-assert.equal(compare('avogadro', 'r01', MAX_HP, false).attacks[0].damage, 13);
+assert.equal(compare('boyle', 'r01', MAX_HP, false).attacks[0].damage, 22);
+assert.equal(compare('avogadro', 'r01').attacks[0].damage, 22);
+assert.equal(compare('avogadro', 'r01', MAX_HP, false).attacks[0].damage, 12);
 assert.equal(compare('faraday', 'r130').attacks[0].pierce, 5);
-assert.equal(compare('arrhenius', 'r12').attacks[0].damage, 24);
+assert.equal(compare('arrhenius', 'r12').attacks[0].damage, 22);
 assert.equal(compare('sorensen', 'r12', MAX_HP - 5).fighters[0].hp, MAX_HP);
 assert.equal(compare('sorensen', 'r12').fighters[0].uses, 0);
 assert.equal(compare('curie', 'r12', 35).attacks[0].shield, 12);
@@ -192,13 +209,32 @@ const simultaneous = settleDuel([fighter('mendeleev', 12), fighter('mendeleev', 
 assert.deepEqual(simultaneous.fighters.map(({ hp }) => hp), [0, 0]);
 assert.equal(simultaneous.winner, 'draw');
 const shield = settleDuel([fighter('lavoisier'), fighter('faraday')], [move('r12'), move('r130')], 1);
-assert.equal(shield.fighters[0].hp, MAX_HP - 22);
-assert.deepEqual(attackImpact(shield.attacks[1], shield.attacks[0]), { damage: 22, blocked: 1 });
+assert.equal(shield.fighters[0].hp, MAX_HP - 20);
+assert.deepEqual(attackImpact(shield.attacks[1], shield.attacks[0]), { damage: 20, blocked: 1 });
 assert.deepEqual(attackImpact({ ...shield.attacks[1], damage: 3, pierce: 0 }, shield.attacks[0]), { damage: 0, blocked: 3 });
 assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, none], MAX_ROUNDS).winner, 0);
 assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, none], 1).winner, null);
 assert.equal(settleDuel([fighter('boyle', 30, 1), fighter('faraday')], [move('r01'), none], 1).attacks[0].blessing, null);
 const repeated = compare('mendeleev', 'r01').fighters[0];
-assert(settleDuel([repeated, fighter('mendeleev')], [move('r01'), none], 2).attacks[0].damage < 18);
+assert(settleDuel([repeated, fighter('mendeleev')], [move('r01'), none], 2).attacks[0].damage < 16);
+const tiers = new Set<string>();
+for (const [id, reaction] of Object.entries(REACTIONS)) {
+  const profile = duelDamageProfile(reaction);
+  tiers.add(profile.difficulty);
+  const correct = compare('mendeleev', id).attacks[0];
+  const skipped = compare('mendeleev', id, MAX_HP, false).attacks[0];
+  const wrong = settleDuel([fighter('mendeleev'), fighter('mendeleev')],
+    [{ reactionId: id, coefficients: coefficientsOf(reaction).map(n => n * 2) }, none], 1).attacks[0];
+  assert.equal(correct.damage, profile.base + profile.bonus);
+  assert.equal(correct.balanceBonus, profile.bonus);
+  assert.equal(correct.difficulty, profile.difficulty);
+  assert.equal(skipped.damage, profile.base);
+  assert.equal(skipped.balanceBonus, 0);
+  assert.equal(wrong.damage, profile.wrong);
+  assert(wrong.damage < skipped.damage && skipped.damage < correct.damage);
+}
+assert.deepEqual(tiers, new Set(['基础', '进阶', '困难', '专家']));
+assert.equal(settleDuel([fighter('mendeleev'), fighter('mendeleev')], [move('r01'), none], 1, false).attacks[0].damage, 18);
 console.log(`✓ ${plannedDecks.size} 套发牌 · ${dealtReagents.size} 种试剂 · ${covered.size} 条方程式 · 每回合 ${smallestRound}–${largestRound} 条 · 每局 ${smallestMatch}–${largestMatch} 条，同局无重复`);
-console.log('✓ 八位化学家、换牌不与其他回合重复、配平、同步伤害与平局规则');
+console.log(`✓ 每局 ${smallestReagents}–${largestReagents} 种不同试剂 · ${adjacentOverlaps} 张相邻回合重复试剂 / ${plannedDecks.size * MAX_ROUNDS} 对相邻手牌`);
+console.log('✓ 八位化学家、换牌、全题库四级难度、配平奖励、同步伤害与平局规则');

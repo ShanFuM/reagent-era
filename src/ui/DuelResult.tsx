@@ -20,7 +20,8 @@ function RecordedAttack({ attack }: { attack: Attack }) {
   const reaction = attack.reactionId ? REACTIONS[attack.reactionId] : undefined;
   return <div>
     <strong>{reaction ? equationText(reaction) : '—'}</strong>
-    <small>{attackLabels[attack.accuracy]}{reaction && ` · ${conditionText(reaction)}`}</small>
+    <small>{attackLabels[attack.accuracy]}{reaction && ` · ${conditionText(reaction)}`}{attack.difficulty && ` · ${attack.difficulty}`}
+      {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}</small>
   </div>;
 }
 
