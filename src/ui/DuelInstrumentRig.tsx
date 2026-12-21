@@ -3,10 +3,10 @@ import { CHEMIST_IDS } from '../pvp/chemists';
 import type { ChemistId } from '../pvp/chemists';
 import atlasUrl from '../assets/chemists/inheritor-atlas.webp';
 import { CAST_DURATION_MS } from './duelTiming';
+import { compactDevice } from '../platform';
 
 const WIDTH = 448;
 const HEIGHT = 672;
-const GRID = 6;
 type Point = readonly [number, number];
 type Pose = readonly [progress: number, dx: number, dy: number, degrees: number];
 interface Rig {
@@ -89,11 +89,16 @@ function drawTriangle(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, 
   ctx.closePath();
   ctx.clip();
   ctx.setTransform(a, b, c, d, dx - a * x - c * y, dy - b * x - d * y);
-  ctx.drawImage(source, 0, 0);
+  // 只采样当前三角形所在的局部矩形，避免每次变形都搬运整张角色原画。
+  const left = Math.min(x, xx) - 1;
+  const top = Math.min(y, yy) - 1;
+  const width = Math.abs(xx - x) + 2;
+  const height = Math.abs(yy - y) + 2;
+  ctx.drawImage(source, left, top, width, height, left, top, width, height);
   ctx.restore();
 }
 
-function renderRig(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, rig: Rig, progress: number) {
+function renderRig(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, rig: Rig, progress: number, grid: number) {
   const [left, top, right, bottom] = rig.bounds;
   const [, moveX, moveY, degrees] = interpolate(rig.poses, progress);
   const [pivotX, pivotY] = rig.pivot;
@@ -102,13 +107,13 @@ function renderRig(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, rig
   const sin = Math.sin(angle);
   const original: Point[][] = [];
   const deformed: Point[][] = [];
-  for (let row = 0; row <= GRID; row++) {
+  for (let row = 0; row <= grid; row++) {
     const points: Point[] = [];
     const moved: Point[] = [];
-    for (let col = 0; col <= GRID; col++) {
-      const x = left + (right - left) * col / GRID;
-      const y = top + (bottom - top) * row / GRID;
-      const weight = Math.pow(Math.max(0, Math.sin(Math.PI * col / GRID) * Math.sin(Math.PI * row / GRID)), .65);
+    for (let col = 0; col <= grid; col++) {
+      const x = left + (right - left) * col / grid;
+      const y = top + (bottom - top) * row / grid;
+      const weight = Math.pow(Math.max(0, Math.sin(Math.PI * col / grid) * Math.sin(Math.PI * row / grid)), .65);
       const rotatedX = pivotX + (x - pivotX) * cos - (y - pivotY) * sin;
       const rotatedY = pivotY + (x - pivotX) * sin + (y - pivotY) * cos;
       points.push([x, y]);
@@ -120,14 +125,31 @@ function renderRig(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, rig
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   ctx.drawImage(source, 0, 0);
   ctx.clearRect(left, top, right - left, bottom - top);
-  for (let row = 0; row < GRID; row++) {
-    for (let col = 0; col < GRID; col++) {
+  for (let row = 0; row < grid; row++) {
+    for (let col = 0; col < grid; col++) {
       drawTriangle(ctx, source, [original[row][col], original[row][col + 1], original[row + 1][col]],
         [deformed[row][col], deformed[row][col + 1], deformed[row + 1][col]]);
       drawTriangle(ctx, source, [original[row + 1][col + 1], original[row + 1][col], original[row][col + 1]],
         [deformed[row + 1][col + 1], deformed[row + 1][col], deformed[row][col + 1]]);
     }
   }
+}
+
+// 一局通常只有两个角色，复用裁切好的原画，避免每回合重新分配和上传纹理。
+const sources = new Map<ChemistId, HTMLCanvasElement>();
+function sourceFor(atlas: HTMLImageElement, id: ChemistId): HTMLCanvasElement | undefined {
+  const cached = sources.get(id);
+  if (cached) return cached;
+  const source = document.createElement('canvas');
+  source.width = WIDTH;
+  source.height = HEIGHT;
+  const sourceCtx = source.getContext('2d');
+  if (!sourceCtx) return;
+  const cell = CHEMIST_IDS.indexOf(id);
+  sourceCtx.drawImage(atlas, cell % 4 * WIDTH, Math.floor(cell / 4) * HEIGHT, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT);
+  if (sources.size >= 2) sources.delete(sources.keys().next().value!);
+  sources.set(id, source);
+  return source;
 }
 
 /** 只在出招期间绘制现有原画的局部动作，待机继续使用缓存图集。 */
@@ -141,23 +163,21 @@ export function InstrumentRig({ id, delay }: { id: ChemistId; delay: number }) {
     let stopped = false;
     let request = 0;
     let lastPaint = -Infinity;
+    const compact = compactDevice();
+    const grid = compact ? 4 : 6;
+    const frameInterval = compact ? 40 : 28;
     const start = performance.now() + delay;
     void loadAtlas().then((atlas) => {
       if (stopped) return;
-      const source = document.createElement('canvas');
-      source.width = WIDTH;
-      source.height = HEIGHT;
-      const cell = CHEMIST_IDS.indexOf(id);
-      const sourceCtx = source.getContext('2d');
-      if (!sourceCtx) return;
-      sourceCtx.drawImage(atlas, cell % 4 * WIDTH, Math.floor(cell / 4) * HEIGHT, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT);
+      const source = sourceFor(atlas, id);
+      if (!source) return;
       const paint = (now: number) => {
         if (stopped) return;
         const elapsed = now - start;
         if (elapsed >= CAST_DURATION_MS) { canvas.dataset.rigActive = 'false'; return; }
-        if (elapsed >= 0 && now - lastPaint >= 28) {
-          renderRig(ctx, source, rigs[id], elapsed / CAST_DURATION_MS);
-          canvas.dataset.rigActive = 'true';
+        if (elapsed >= 0 && now - lastPaint >= frameInterval) {
+          renderRig(ctx, source, rigs[id], elapsed / CAST_DURATION_MS, grid);
+          if (canvas.dataset.rigActive !== 'true') canvas.dataset.rigActive = 'true';
           lastPaint = now;
         }
         request = requestAnimationFrame(paint);

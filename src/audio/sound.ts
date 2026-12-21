@@ -8,6 +8,7 @@ import { BAR_STEPS, createOrchestra, LOOP_STEPS, makeWaves, STEP_SECONDS } from 
 import type { MusicScene } from './orchestra';
 import { COMBAT_SOUNDS, INTERFACE_SOUNDS } from './effects';
 import type { NoiseOptions, Phrase, ToneOptions } from './effects';
+import { compactDevice } from '../platform';
 
 export type SfxName = keyof typeof INTERFACE_SOUNDS;
 
@@ -23,6 +24,8 @@ let muted = loadMute();
 let scene: MusicScene = 'menu';
 let focusing = false;
 let bgmTimer: number | null = null;
+let bgmStartFrame: number | null = null;
+let bgmStartTimer: number | null = null;
 let bgmStep = 0;
 let nextNoteTime = 0;
 
@@ -74,7 +77,6 @@ function ensureContext(): AudioContext | null {
     musicBus = ctx.createGain();
     musicBus.gain.value = 0;
     wave = makeWaves(ctx);
-    orchestra = createOrchestra(ctx, musicBus, master, noise(ctx), wave);
     musicBus.connect(master);
     effectBus = ctx.createDynamicsCompressor();
     effectBus.threshold.value = -14;
@@ -83,7 +85,6 @@ function ensureContext(): AudioContext | null {
     effectBus.attack.value = 0.003;
     effectBus.release.value = 0.09;
     effectBus.connect(master);
-    effectBus.connect(orchestra.effectSend);
   }
   if (ctx.state === 'suspended' && !document.hidden) void ctx.resume().catch(() => undefined);
   return ctx;
@@ -241,16 +242,35 @@ function scheduler(): void {
 export function startBgm(): void {
   if (muted) return;
   const c = ensureContext();
-  if (!c || bgmTimer !== null) return;
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  orchestra?.mix(scene, focusing);
-  bgmStep = 0;
-  nextNoteTime = c.currentTime + 0.1;
-  scheduler();
-  bgmTimer = window.setInterval(scheduler, 75);
+  if (!c || bgmTimer !== null || bgmStartFrame !== null || bgmStartTimer !== null) return;
+  const begin = () => {
+    if (muted || !master || !musicBus || !effectBus || !wave) return;
+    if (!orchestra) {
+      orchestra = createOrchestra(c, musicBus, master, noise(c), wave, compactDevice());
+      effectBus.connect(orchestra.effectSend);
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    orchestra.mix(scene, focusing);
+    bgmStep = 0;
+    nextNoteTime = c.currentTime + 0.1;
+    scheduler();
+    bgmTimer = window.setInterval(scheduler, 75);
+  };
+  if (orchestra) { begin(); return; }
+  // 用户手势内先解锁音频及短音效；渲染首帧之后再生成交响声部和混响。
+  bgmStartFrame = window.requestAnimationFrame(() => {
+    bgmStartFrame = null;
+    bgmStartTimer = window.setTimeout(() => {
+      bgmStartTimer = null;
+      begin();
+    }, 0);
+  });
 }
 
 export function stopBgm(): void {
+  if (bgmStartFrame !== null) window.cancelAnimationFrame(bgmStartFrame);
+  if (bgmStartTimer !== null) window.clearTimeout(bgmStartTimer);
+  bgmStartFrame = bgmStartTimer = null;
   if (bgmTimer !== null) {
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.clearInterval(bgmTimer);

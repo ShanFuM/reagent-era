@@ -613,5 +613,20 @@
     "name": "次溴酸",
     "formula": "HBrO",
     "kind": "酸"
+  },
+  "Mg(NO3)2": {
+    "name": "硝酸镁",
+    "formula": "Mg(NO3)2",
+    "kind": "盐"
+  },
+  "Ba(NO3)2": {
+    "name": "硝酸钡",
+    "formula": "Ba(NO3)2",
+    "kind": "盐"
+  },
+  "Al(NO3)3": {
+    "name": "硝酸铝",
+    "formula": "Al(NO3)3",
+    "kind": "盐"
   }
 }

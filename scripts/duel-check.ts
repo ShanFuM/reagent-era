@@ -13,6 +13,13 @@ assert.equal(CHEMISTS.curie.title, '透视的祝福');
 assert.deepEqual(shuffledHands(17), shuffledHands(17));
 assert.notDeepEqual(shuffledHands(17), shuffledHands(18));
 assert.equal(DUEL_HAND_SIZE, 9);
+const copperNitrate = duelReaction(['HNO3', 'Cu(OH)2']);
+assert(copperNitrate);
+assert.equal(copperNitrate.reaction.type, '中和');
+assert.deepEqual(copperNitrate.reaction.products, [['Cu(NO3)2', 1], ['H2O', 2]]);
+assert(isBalanced(copperNitrate.reaction, [1, 2, 1, 2]));
+assert.equal(duelReaction(['Cu(OH)2', 'HNO3'])?.id, copperNitrate.id);
+for (const id of ['Mg(OH)2', 'Fe(OH)3', 'NaOH', 'CaO', 'CaCO3']) assert(duelReaction([id, 'HNO3']));
 
 const covered = new Set<string>();
 const dealtReagents = new Set<string>();

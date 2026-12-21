@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { compactDevice } from '../platform';
 
 const BASE_W = 1600;
 const BASE_H = BASE_W * 9 / 16;
@@ -27,8 +28,9 @@ function deviceIsPortrait(): boolean {
  */
 export default function Stage({ children }: { children: React.ReactNode }) {
   const outerRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  const [rotated, setRotated] = useState(false);
+  const [layout, setLayout] = useState({ scale: 0.5, rotated: false, compact: false,
+    left: '50%', top: '50%' });
+  const { scale, rotated, compact, left, top } = layout;
   const [showTip, setShowTip] = useState(false);
   const tipTimer = useRef<number | null>(null);
   const wasRotated = useRef(false);
@@ -42,28 +44,29 @@ export default function Stage({ children }: { children: React.ReactNode }) {
       // getBoundingClientRect 返回的是「变换之后」的真实可见尺寸，
       // 比 clientWidth 可靠：预览面板 / iframe / 浏览器缩放都会反映在这里。
       const rect = el.getBoundingClientRect();
-      const widths = [rect.width, vv?.width ?? Infinity, window.innerWidth].filter(
-        (n) => Number.isFinite(n) && n > 0,
-      );
-      const heights = [rect.height, vv?.height ?? Infinity, window.innerHeight].filter(
-        (n) => Number.isFinite(n) && n > 0,
-      );
-      const w = Math.min(...widths);
-      const h = Math.min(...heights);
+      const visibleLeft = Math.max(rect.left, vv?.offsetLeft ?? 0);
+      const visibleTop = Math.max(rect.top, vv?.offsetTop ?? 0);
+      const visibleRight = Math.min(rect.right, (vv?.offsetLeft ?? 0) + (vv?.width ?? window.innerWidth));
+      const visibleBottom = Math.min(rect.bottom, (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight));
+      const w = visibleRight - visibleLeft;
+      const h = visibleBottom - visibleTop;
+      if (w <= 0 || h <= 0) return;
 
       const narrow = Math.min(w, h) < 820;
       const clearlyLandscape = w > h * 1.05;
       // 竖着拿、屏幕窄、视口本身不是横的 → 旋转铺满
-      const portrait = narrow && !clearlyLandscape && deviceIsPortrait();
+      const portrait = narrow && !clearlyLandscape &&
+        (deviceIsPortrait() || (compactDevice() && h > w * 1.05));
 
-      if (portrait) {
-        // 旋转后「宽」对应屏幕高度、「高」对应屏幕宽度
-        setScale(Math.min(h / BASE_W, w / BASE_H));
-        setRotated(true);
-      } else {
-        setScale(Math.min(w / BASE_W, h / BASE_H));
-        setRotated(false);
-      }
+      const next = {
+        scale: portrait ? Math.min(h / BASE_W, w / BASE_H) : Math.min(w / BASE_W, h / BASE_H),
+        rotated: portrait,
+        compact: compactDevice() || narrow,
+        left: `${(visibleLeft + visibleRight) / 2 - rect.left}px`,
+        top: `${(visibleTop + visibleBottom) / 2 - rect.top}px`,
+      };
+      setLayout((previous) => previous.scale === next.scale && previous.rotated === next.rotated &&
+        previous.compact === next.compact && previous.left === next.left && previous.top === next.top ? previous : next);
     };
 
     measure();
@@ -99,7 +102,7 @@ export default function Stage({ children }: { children: React.ReactNode }) {
     // 最后一道保险：轮询。开销只是一次布局读取，但能兜住不派发事件的 webview
     const poll = window.setInterval(() => {
       if (!document.hidden && navigator.maxTouchPoints > 0) queueMeasure();
-    }, 700);
+    }, 1500);
 
     return () => {
       if (frame !== undefined) window.cancelAnimationFrame(frame);
@@ -138,10 +141,12 @@ export default function Stage({ children }: { children: React.ReactNode }) {
   return (
     <div className="stage-outer" ref={outerRef}>
       <div
-        className="stage"
+        className={`stage${compact ? ' compact-stage' : ''}`}
         style={{
           width: BASE_W,
           height: BASE_H,
+          left,
+          top,
           transform: `translate(-50%, -50%) rotate(${rotated ? 90 : 0}deg) scale(${scale})`,
         }}
       >
