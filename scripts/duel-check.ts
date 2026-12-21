@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import deckData from '../data/duel-decks.json';
-import { REACTIONS, reactionCardOptions, SUBSTANCES } from '../src/engine/data';
+import { REACTIONS, reactionCardOptions, SUBSTANCES, lookupReaction } from '../src/engine/data';
+import { duelSelectionHint } from '../src/pvp/deck';
 import { CHEMISTS, CHEMIST_IDS } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
 import { attackImpact, coefficientsOf, duelReaction, DUEL_HAND_SIZE, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
@@ -20,8 +21,56 @@ assert.deepEqual(copperNitrate.reaction.products, [['Cu(NO3)2', 1], ['H2O', 2]])
 assert(isBalanced(copperNitrate.reaction, [1, 2, 1, 2]));
 assert.equal(duelReaction(['Cu(OH)2', 'HNO3'])?.id, copperNitrate.id);
 for (const id of ['Mg(OH)2', 'Fe(OH)3', 'NaOH', 'CaO', 'CaCO3']) assert(duelReaction([id, 'HNO3']));
+const alumina = duelReaction(['HCl', 'Al2O3']);
+assert(alumina);
+assert.deepEqual(alumina.reaction.products, [['AlCl3', 2], ['H2O', 3]]);
+assert(isBalanced(alumina.reaction, [1, 6, 2, 3]));
+assert(alumina.reaction.otherConditions?.some(({ outcome }) => outcome.includes('[Al(OH)₄]')));
+assert.equal(duelReaction(['Al2O3', 'HCl'])?.id, alumina.id);
+for (const cards of [['FeCl3','Zn'], ['CuSO4','KI'], ['NaHCO3','KOH'], ['HNO3','Na2SO3'], ['AlCl3','Na2SO3'], ['CaO','NH4Cl'], ['Na[Al(OH)4]','HCl'], ['C2H5OH','CuO'], ['AgCl'], ['NH3','AlCl3','H2O']]) {
+  assert(duelReaction(cards), `缺少教材规律反应 ${cards.join('+')}`);
+}
+for (const cards of [['BaCl2','Na2S'], ['FeSO4','H2S'], ['NaCl','Na2SO4'], ['Cu','HCl'], ['FeCl2','NaCl'], ['HCl','H2O']]) {
+  assert.equal(duelReaction(cards), null, `误判 ${cards.join('+')}`);
+}
+assert(duelSelectionHint(['KMnO4', 'FeSO4'], ['KMnO4', 'FeSO4', 'H2SO4']).includes('硫酸'));
+assert(duelSelectionHint(['NaCl', 'Na2SO4'], ['NaCl', 'Na2SO4']).includes('暂未匹配'));
+
+// 枚举全卡池，而不仅是抽到的某套手牌；任何单人规则新支持的常规组合都需要显式收录。
+const catalog = new Map<string, string>();
+const cardKey = (cards: string[]) => [...cards].sort().join('+');
+for (const id of Object.keys(REACTIONS)) {
+  for (const cards of reactionCardOptions(id)) {
+    const key = cardKey(cards);
+    assert(!catalog.has(key), `重复选牌签名 ${key}`);
+    catalog.set(key, id);
+  }
+}
+const allCards = [...new Set(Object.keys(REACTIONS).flatMap(id => reactionCardOptions(id)).flat())].sort();
+let combinationCount = 0;
+let validCombinationCount = 0;
+const verifyCombination = (cards: string[]) => {
+  combinationCount++;
+  const expected = catalog.get(cardKey(cards));
+  const found = duelReaction(cards);
+  assert.equal(found?.id, expected, `全库选牌不一致 ${cards.join('+')}`);
+  assert.equal(duelReaction([...cards].reverse())?.id, expected);
+  if (expected) validCombinationCount++;
+  if (cards.length === 2) assert.equal(lookupReaction(cards)?.id, expected,
+    `单人化学规则已支持但联机未收录 ${cards.join('+')}`);
+};
+for (let i = 0; i < allCards.length; i++) {
+  verifyCombination([allCards[i]]);
+  for (let j = i + 1; j < allCards.length; j++) {
+    verifyCombination([allCards[i], allCards[j]]);
+    for (let k = j + 1; k < allCards.length; k++) verifyCombination([allCards[i], allCards[j], allCards[k]]);
+  }
+}
+assert.equal(validCombinationCount, catalog.size);
+console.log(`✓ 全卡池 ${allCards.length} 种试剂 · ${combinationCount} 个单、双、三选组合 · ${validCombinationCount} 个已支持的选牌签名`);
 
 const covered = new Set<string>();
+const appearances = new Map<string, number>();
 const dealtReagents = new Set<string>();
 const plannedDecks = new Set<string>();
 let smallestRound = Infinity;
@@ -74,12 +123,14 @@ for (const deck of deckData) {
     }
   }
   assert(used.size >= 100);
+  for (const id of used) appearances.set(id, (appearances.get(id) ?? 0) + 1);
   assert(electrolysis >= 2 && neutralisation >= 3 && gas >= 3);
   smallestMatch = Math.min(smallestMatch, used.size);
   largestMatch = Math.max(largestMatch, used.size);
 }
 assert(plannedDecks.size >= 128);
 assert.deepEqual(covered, new Set(Object.keys(REACTIONS)));
+assert([...appearances.values()].every(count => count >= 4), '每条方程式至少出现在四种发牌方案中');
 assert.deepEqual(dealtReagents, new Set(Object.keys(REACTIONS).flatMap((id) => reactionCardOptions(id)).flat()));
 
 const hands = shuffledHands(17);

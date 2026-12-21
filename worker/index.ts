@@ -7,6 +7,7 @@ import type { Attack, Fighter, Move, SeatIndex } from '../src/pvp/rules';
 import { ROOM_CODE, SOCKET_PROTOCOL } from '../src/pvp/protocol';
 import type { Phase, RoomView, RoundRecord, SeatView, ServerEvent, Winner } from '../src/pvp/protocol';
 import { REACTIONS } from '../src/engine/data';
+import { duelSelectionHint } from '../src/pvp/deck';
 
 interface Env {
   DUELS: DurableObjectNamespace<DuelRoom>;
@@ -177,7 +178,7 @@ export class DuelRoom extends DurableObject<Env> {
       if (message.type === 'select' && !player.pending && Array.isArray(message.cards) &&
         message.cards.length <= 3 && message.cards.every((id) => typeof id === 'string' && player.hand.includes(id))) {
         const matched = duelReaction(message.cards);
-        if (!matched) return fail('这组试剂无法在对战中出招，请换一种组合。');
+        if (!matched) return fail(duelSelectionHint(message.cards, player.hand));
         player.pending = matched.id;
       } else if (message.type === 'cancel' && player.pending) {
         player.pending = null;

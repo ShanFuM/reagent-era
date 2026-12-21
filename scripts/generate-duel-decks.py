@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HAND_SIZE = 9
 ROUNDS = 8
 DECK_COUNT = 128
+MIN_DECK_APPEARANCES = 4
 MIN_HAND_OPTIONS = 8
 MIN_MATCH_OPTIONS = 100
 
@@ -96,7 +97,7 @@ def build_hand(anchor, used_reactions, used_reagents, rng):
     return hand, options
 
 
-def build_deck(rng, covered):
+def build_deck(rng, coverage_met):
     selected = []
     used_reactions = 0
     used_reagents = 0
@@ -116,8 +117,8 @@ def build_deck(rng, covered):
         anchors = [(index, mask) for index, mask in variants
                    if not used_reactions & (1 << index) and (not required or required & (1 << index))]
         rng.shuffle(anchors)
-        if slot == 0 and covered != all_reactions:
-            anchors = [item for item in anchors if not covered & (1 << item[0])] or anchors
+        if slot == 0 and coverage_met != all_reactions:
+            anchors = [item for item in anchors if not coverage_met & (1 << item[0])] or anchors
 
         candidates = []
         for _, anchor in anchors[:45]:
@@ -130,7 +131,7 @@ def build_deck(rng, covered):
             return None
 
         # Cover uncommon equations across the library, while keeping a wide reagent mix in each deck.
-        candidates.sort(key=lambda item: (item[1] & ~covered).bit_count() * 2 + item[1].bit_count() * .35
+        candidates.sort(key=lambda item: (item[1] & ~coverage_met).bit_count() * 2 + item[1].bit_count() * .35
                         + (item[0] & ~used_reagents).bit_count() * .7 + rng.random() * 3, reverse=True)
         hand, options = candidates[0]
         selected.append((hand, options))
@@ -150,11 +151,13 @@ def main():
     decks = []
     signatures = set()
     covered = 0
+    coverage_met = 0
+    appearances = [0] * len(reactions)
     card_coverage = 0
     option_counts = []
     match_counts = []
     for _ in range(2000):
-        deck = build_deck(rng, covered)
+        deck = build_deck(rng, coverage_met)
         if not deck:
             continue
         selected, equations, cards = deck
@@ -163,22 +166,28 @@ def main():
             continue
         signatures.add(signature)
         covered |= equations
+        for index in range(len(reactions)):
+            if equations & (1 << index):
+                appearances[index] += 1
+                if appearances[index] >= MIN_DECK_APPEARANCES:
+                    coverage_met |= 1 << index
         card_coverage |= cards
         option_counts.extend(options.bit_count() for _, options in selected)
         match_counts.append(equations.bit_count())
         decks.append([[card for index, card in enumerate(reagents) if hand & (1 << index)] for hand, _ in selected])
-        if len(decks) >= DECK_COUNT and covered == all_reactions and card_coverage == all_reagents:
+        if len(decks) >= DECK_COUNT and coverage_met == all_reactions and card_coverage == all_reagents:
             break
 
-    if len(decks) < DECK_COUNT or covered != all_reactions or card_coverage != all_reagents:
-        missing = [rid for index, rid in enumerate(reaction_ids) if not covered & (1 << index)]
+    if len(decks) < DECK_COUNT or coverage_met != all_reactions or card_coverage != all_reagents:
+        missing = [rid for index, rid in enumerate(reaction_ids) if not coverage_met & (1 << index)]
         raise RuntimeError(f"Incomplete deck coverage: {len(decks)} decks, missing reactions: {missing}")
 
     # One complete match per line, with no generated reaction definitions.
     output = ROOT / "data/duel-decks.json"
     output.write_text("[\n" + ",\n".join("  " + json.dumps(deck, ensure_ascii=False, separators=(",", ":")) for deck in decks)
                       + "\n]\n", encoding="utf-8")
-    print(f"{len(decks)} decks, {card_coverage.bit_count()} reagents, {covered.bit_count()} reactions; "
+    print(f"{len(decks)} decks, {card_coverage.bit_count()} reagents, {covered.bit_count()} reactions, "
+          f"at least {min(appearances)} decks/reaction; "
           f"{min(option_counts)}–{max(option_counts)} options/round, {min(match_counts)}–{max(match_counts)} per match")
 
 

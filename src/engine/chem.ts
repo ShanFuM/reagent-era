@@ -168,7 +168,8 @@ export function isSoluble(c: CationDef, a: AnionDef): boolean {
     case 'OH':
       return c.id === 'Na' || c.id === 'K' || c.id === 'Ba' || c.id === 'Ca';
     case 'S':
-      return c.id === 'Na' || c.id === 'K' || c.id === 'NH4';
+      // 硫化钡可溶，硫化钙在水中伴随水解；不按普通难溶硫化物生成沉淀推断。
+      return ['Na', 'K', 'NH4', 'Ba', 'Ca'].includes(c.id);
     default:
       return true;
   }
@@ -264,6 +265,7 @@ const H = cation('H');
 // 水溶液中会水解或发生氧化还原，不能作为简单交换得出的产物。
 const UNSUPPORTED_ION_PRODUCTS = new Set([
   'Al2(CO3)3', 'Fe2(CO3)3', 'CuCO3', 'AgOH', 'Al2S3', 'Fe2S3', 'Fe2(SO3)3', 'CuI2', 'FeI3',
+  'Al2(SO3)3', 'MgS', 'CuSO3',
 ]);
 
 function slightlySolubleSulfate(salts: string[]): Pick<Prediction, 'conditionDetail' | 'otherConditions'> {
@@ -367,6 +369,8 @@ function acidWithSalt(
   acid: Extract<Species, { kind: 'acid' }>,
   salt: Extract<Species, { kind: 'salt' }>,
 ): Prediction | null {
+  // 酸性硫化氢溶液中，CuS、Ag₂S 等极难溶盐才能按此交换规律稳定析出。
+  if (acid.anion.id === 'S' && !['Cu', 'Ag'].includes(salt.cation.id)) return null;
   const precipitates = !isSoluble(salt.cation, acid.anion);
   const newAcidAnion = salt.anion;
   const weakAcid = WEAK_ACID_ANIONS.has(newAcidAnion.id);
@@ -562,6 +566,9 @@ function ammoniumWithBase(
  * 返回 null 表示「在中学化学范围内不反应」。
  */
 export function predictPair(aFormula: string, aKind: string, bFormula: string, bKind: string): Prediction | null {
+  // 课内铝的两性用强酸/强碱演示，醋酸中的溶解与水解需另行审核，不能直接套强酸规则。
+  const pair = [aFormula, bFormula];
+  if (pair.includes('CH3COOH') && (pair.includes('Al2O3') || pair.includes('Al(OH)3'))) return null;
   const prediction = predictPairRaw(aFormula, aKind, bFormula, bKind);
   if (!prediction) return null;
   if (prediction.products.some((product) => UNSUPPORTED_ION_PRODUCTS.has(product))) return null;

@@ -127,6 +127,7 @@ const TYPE_PROFILE: Record<ReactionType, { base: number; effect: string }> = {
   燃烧: { base: 2.0, effect: 'burn' },
   氧化还原: { base: 1.6, effect: 'burn' },
   水解: { base: 1.1, effect: 'shield' },
+  取代: { base: 1.1, effect: 'shield' },
   复分解: { base: 1.1, effect: 'shield' },
 };
 
