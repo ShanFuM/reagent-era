@@ -241,12 +241,19 @@
   border-top: 1px solid #a3917255;
   background: linear-gradient(180deg, #182227ee, #11191dea);
 }
-.duel-hand { display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; height: 166px; }
+.duel-hand { display: grid; grid-template-columns: repeat(var(--duel-hand-size, 6), minmax(0, 1fr)); gap: 11px; height: 166px; }
+.duel-hand.expanded-hand { gap: 8px; }
 .duel-hand button {
-  display: grid; place-content: center; gap: 9px; border: 1px solid #887b657a; border-radius: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 9px; min-width: 0; padding: 8px 6px;
+  border: 1px solid #887b657a; border-radius: 12px; text-align: center;
   color: #f2e7d6; background: linear-gradient(#242f35, #151f24); cursor: pointer; font: inherit;
 }
-.duel-hand button b { font: 750 31px var(--formula); }
+.duel-hand button b { font: 750 31px/1.2 var(--formula); overflow-wrap: anywhere; }
+.duel-hand.expanded-hand button b { font-size: 26px; }
+.duel-hand.expanded-hand button b.long { font-size: 21px; }
+.duel-hand.expanded-hand button b.extra-long { font-size: 17px; }
+.duel-hand.expanded-hand button span { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.duel-hand.expanded-hand button small { font-size: 15px; }
 .duel-hand button small { color: #c4b5a0; }
 .duel-hand button.picked { color: #ffdec0; border-color: #efc586; box-shadow: inset 0 0 25px #d6ad5942; }
 .duel-hand button:disabled { opacity: .65; cursor: default; }
