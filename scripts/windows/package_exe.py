@@ -1,4 +1,4 @@
-"""在 Windows 上执行 pnpm build:single 后，使用 .check/carnival/electron 中解压的 Electron x64 运行时构建。"""
+"""执行 pnpm build 和 pnpm build:single 后，使用 .check/carnival/electron 中解压的 Windows Electron x64 构建。"""
 
 import hashlib
 from pathlib import Path
@@ -26,7 +26,11 @@ if "--reuse" not in sys.argv:
                 continue
             archive.write(file, rel.as_posix())
         archive.write(root / "dist-single/index.html", "resources/app/index.html")
+        for file in sorted((root / "dist").rglob("*")):
+            if file.is_file():
+                archive.write(file, "resources/app/web/" + file.relative_to(root / "dist").as_posix())
         archive.write(source / "main.cjs", "resources/app/main.cjs")
+        archive.write(source / "desktop-protocol.cjs", "resources/app/desktop-protocol.cjs")
         archive.write(source / "game.ico", "resources/app/game.ico")
         archive.writestr("resources/app/package.json",
                          '{"name":"reagent-era","version":"0.2.0","main":"main.cjs"}')

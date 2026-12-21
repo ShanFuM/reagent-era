@@ -11,6 +11,8 @@ import { duelAvailable } from './pvp/client';
 const loadDuel = () => import('./ui/DuelScreen');
 const DuelScreen = import.meta.env.MODE === 'single' ? null : lazy(loadDuel);
 const ONLINE_DUEL = 'https://reagent-era.pages.dev/#/pvp';
+const desktopFallback = typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).has('desktopFallback');
 
 const STORE_KEY = 'reagent-era.progress.v1';
 const LINE_KEY = 'reagent-era.line.v1';
@@ -54,6 +56,7 @@ function parseHash(): { screen: Screen; levelId: number } {
       if (LEVELS.some((l) => l.id === id)) return { screen: 'battle', levelId: id };
     }
     if (hash === 'levels') return { screen: 'select', levelId: 1 };
+    if (hash === 'modes') return { screen: 'modes', levelId: 1 };
     if (duelAvailable && (hash === 'pvp' || hash.startsWith('pvp/'))) {
       return { screen: 'duel', levelId: 1 };
     }
@@ -122,7 +125,14 @@ export default function App() {
   };
   const openDuel = () => {
     if (!duelAvailable) {
-      window.open(ONLINE_DUEL, '_blank', 'noopener,noreferrer');
+      if (desktopFallback) {
+        history.replaceState(null, '', '#/modes');
+        const online = new URL(ONLINE_DUEL);
+        online.searchParams.set('desktopFallback', '1');
+        location.assign(online.href);
+      } else {
+        window.open(ONLINE_DUEL, '_blank', 'noopener,noreferrer');
+      }
       return;
     }
     history.replaceState(null, '', '#/pvp');
@@ -144,10 +154,14 @@ export default function App() {
     <Stage>
       {(screen === 'title' || screen === 'modes') && <TitleScreen onStart={openModes} audioControl={audioControl}
         modes={screen === 'modes' ? { campaign: () => setScreen('select'), duel: openDuel,
-          back: () => setScreen('title'), opensOnline: !duelAvailable } : undefined} />}
+          back: () => setScreen('title'), opensOnline: !duelAvailable, opensInWindow: desktopFallback } : undefined} />}
       {screen === 'duel' && DuelScreen && (
         <Suspense fallback={<div role="status">正在打开对战界面…</div>}>
           <DuelScreen audioControl={audioControl} onExit={() => {
+            if (desktopFallback && history.length > 1) {
+              history.back();
+              return;
+            }
             history.replaceState(null, '', location.pathname + location.search);
             setScreen('modes');
           }} />

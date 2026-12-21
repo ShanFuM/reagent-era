@@ -95,7 +95,7 @@ AGENTS.md        给「两个人的 AI」看的项目宪法
 |---|---|---|
 | 网页（主） | `pnpm build` | `dist/`，静态托管即可 |
 | 离线单文件 | `pnpm build:single` | `dist-single/index.html`，双击即玩 |
-| Windows x64 | 以同一份离线构建打包 | [GitHub Releases](https://github.com/ShanFuM/reagent-era/releases) |
+| Windows x64 | `pnpm build`、`pnpm build:single` 后运行 `python scripts/windows/package_exe.py` | 内置闯关及好友对战，[GitHub Releases](https://github.com/ShanFuM/reagent-era/releases) |
 
 更新线上版本：
 

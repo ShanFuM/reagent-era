@@ -49,3 +49,6 @@ jobs:
 
       - name: 构建
         run: pnpm build
+
+      - name: Windows 游戏资源及联机入口
+        run: node --test scripts/windows/desktop-protocol.test.cjs

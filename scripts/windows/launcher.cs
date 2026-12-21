@@ -7,7 +7,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("试剂纪元")]
-[assembly: AssemblyDescription("Reagent Era — Windows 离线试玩版")]
+[assembly: AssemblyDescription("Reagent Era — Windows 闯关及联机版")]
 [assembly: AssemblyProduct("试剂纪元")]
 [assembly: AssemblyCompany("化出界限")]
 [assembly: AssemblyFileVersion("0.2.0.1214")]
@@ -75,7 +75,7 @@ internal static class Launcher
             using (Process browser = Process.Start(new ProcessStartInfo {
                 FileName = edge, UseShellExecute = false,
                 Arguments = "--no-first-run --disable-gpu --disable-background-networking --user-data-dir=\"" +
-                    profile + "\" --app=\"" + new Uri(game).AbsoluteUri + "\"",
+                    profile + "\" --app=\"" + new Uri(game).AbsoluteUri + "?desktopFallback=1\"",
             })) {
                 if (browser == null || !browser.WaitForExit(1500) || browser.ExitCode == 0) return;
             }
