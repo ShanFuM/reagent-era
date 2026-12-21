@@ -75,9 +75,22 @@ function legal(hand, avoid = new Set()) {
 const phase = (value) => (room) => room.phase === value;
 const act = (room) => ({ match: room.match, round: room.round });
 try {
+  const health = await fetch(endpoint + '/health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { ok: true });
+  const foreign = await fetch(endpoint + '/rooms', { method: 'POST', headers: { Origin: 'https://example.invalid' } });
+  assert.equal(foreign.status, 403);
   const ownerTicket = await post('/rooms');
   const guestTicket = await post(`/rooms/${ownerTicket.code}/join`);
   await post(`/rooms/${ownerTicket.code}/join`, 409);
+  // 同源 GET 不需要 Origin，浏览器重连时会查询原席位是否有效。
+  const sessionHeaders = new URL(endpoint).origin === origin ? {} : { Origin: origin };
+  for (const [token, expected] of [[guestTicket.token, 200], ['invalid', 401]]) {
+    const session = await fetch(endpoint + `/rooms/${ownerTicket.code}/session`, {
+      headers: { ...sessionHeaders, Authorization: `Bearer ${token}` },
+    });
+    assert.equal(session.status, expected, await session.clone().text());
+  }
   const owner = open(ownerTicket);
   let guest = open(guestTicket);
   await Promise.all([owner.wait((room) => room.players[1]?.online), guest.wait(phase('lobby'))]);

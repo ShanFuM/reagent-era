@@ -1,0 +1,7 @@
+name = "reagent-era"
+compatibility_date = "2026-11-29"
+pages_build_output_dir = "./dist"
+
+[[services]]
+binding = "PVP"
+service = "reagent-era-pvp"

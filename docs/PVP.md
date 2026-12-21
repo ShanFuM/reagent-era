@@ -12,6 +12,7 @@
 
 1. 在一个终端启动 `pnpm dev:pvp`，另一个终端启动 `pnpm dev`。联机前端允许 `localhost:5173`、`127.0.0.1:5173` 和游戏 Pages 域名。
 2. `pnpm check:pvp` 验证化学家技能、发牌、换牌和同步结算。 `pnpm check:pvp-worker` 检查 Worker 类型。双端协议验证使用 `node scripts/duel-online.mjs`，加 `--timeout` 可同时验证回合到时自动结算。
-3. 使用 `pnpm deploy:pvp` 部署独立的房间 Worker，先验证对战服务，再构建并发布 Pages。需要改联机地址时，在构建中设置 `VITE_PVP_URL`。
+3. 房间 Worker 有改动时使用 `pnpm deploy:pvp` 部署。正式站的联机入口默认为 `/api/pvp/`，通过 Pages 服务绑定 `PVP` 调用已部署的 `reagent-era-pvp` Worker。使用 `pnpm build` 和 `pnpm deploy` 更新现有 Pages 项目。`VITE_PVP_URL` 仍可覆盖开发或测试环境的地址。
+4. 部署后访问 `https://reagent-era.pages.dev/api/pvp/health`，再运行 `node scripts/duel-online.mjs https://reagent-era.pages.dev/api/pvp https://reagent-era.pages.dev` 验证同域名的 HTTP、WebSocket、断线重连及完整对局。国内可达性需在实际国内网络验证。
 
 席位凭证仅在创建或加入时发给对应客户端。房间服务只发本人的手牌、当前反应和双方可公开状态，双方操作在揭晓前保密。选人面板展示八位祝福继承者以及对应真实化学家的史实、肖像与来源。对战显示相向站立的全身继承者和对应的研究主题特效，祝福强化以实际结算为准。单文件中的「闯关模式」可以离线玩，「双人对战」按钮会在浏览器中打开正式线上版本。
