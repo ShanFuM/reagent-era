@@ -1,4 +1,4 @@
-import { REACTIONS, lookupListedReaction } from '../engine/data';
+import { REACTIONS } from '../engine/data';
 import type { Reaction } from '../engine/data';
 import { CHEMISTS } from './chemists';
 import type { ChemistId } from './chemists';
@@ -10,57 +10,7 @@ export const REVEAL_MS = 3_600;
 export type SeatIndex = 0 | 1;
 export const otherSeat = (seat: SeatIndex): SeatIndex => seat === 0 ? 1 : 0;
 
-// 每场使用相同的八组教学试剂，发牌顺序在开局时打乱。
-const HANDS = [
-  ['Zn', 'HCl', 'NaOH', 'CuSO4', 'H2O', 'CaCO3'],
-  ['Fe', 'HCl', 'Na2CO3', 'Ca(OH)2', 'O2', 'CO2'],
-  ['Mg', 'HCl', 'NaHCO3', 'NaOH', 'CuSO4', 'H2O'],
-  ['CaCO3', 'HCl', 'CuO', 'NaOH', 'O2', 'C'],
-  ['Na2CO3', 'HCl', 'Ca(OH)2', 'CaO', 'H2O', 'CO2'],
-  ['Fe2O3', 'HCl', 'Cu', 'FeCl3', 'NaOH', 'O2'],
-  ['Zn', 'H2SO4', 'NaOH', 'BaCl2', 'CuSO4', 'H2O'],
-  ['NaCl', 'H2O', 'NaOH', 'HCl', 'CO2', 'Ca(OH)2'],
-];
-const RESERVE = [...new Set(HANDS.flat())];
-
-export function shuffledHands(seed: number): string[][] {
-  const hands = HANDS.map((hand) => hand.slice());
-  for (let i = hands.length - 1; i > 0; i--) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const j = seed % (i + 1);
-    [hands[i], hands[j]] = [hands[j], hands[i]];
-  }
-  return hands;
-}
-
-export function duelReaction(cards: string[]): { id: string; reaction: Reaction } | null {
-  if (cards.length < 1 || cards.length > 3 || new Set(cards).size !== cards.length) return null;
-  return lookupListedReaction(cards);
-}
-
-export function optionsFor(hand: string[]) {
-  const known = new Set<string>();
-  for (let i = 0; i < hand.length; i++) {
-    const choices = [[hand[i]]];
-    for (let j = i + 1; j < hand.length; j++) {
-      choices.push([hand[i], hand[j]]);
-      for (let k = j + 1; k < hand.length; k++) choices.push([hand[i], hand[j], hand[k]]);
-    }
-    for (const cards of choices) {
-      const result = duelReaction(cards);
-      if (result) known.add(result.id);
-    }
-  }
-  return known;
-}
-
-export function swapOptions(hand: string[], index: number): string[] {
-  if (!Number.isInteger(index) || index < 0 || index >= hand.length) return [];
-  const held = hand.filter((_, i) => i !== index);
-  const existing = optionsFor(held);
-  return RESERVE.filter((candidate) => !hand.includes(candidate) &&
-    [...optionsFor([...held, candidate])].some((id) => !existing.has(id))).slice(0, 2);
-}
+export { DUEL_HAND_SIZE, duelReaction, optionsFor, shuffledHands, swapOptions, swapOptionsForRound } from './deck';
 
 export const coefficientsOf = (reaction: Reaction) =>
   [...reaction.reactants, ...reaction.products].map(([, n]) => n);

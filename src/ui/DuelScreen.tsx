@@ -137,7 +137,7 @@ function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
   </section>;
 }
 
-function AttackCard({ label, attack, opposing }: { label: string; attack: Attack; opposing: Attack }) {
+function AttackCard({ label, attack, opposing, chemist }: { label: string; attack: Attack; opposing: Attack; chemist: ChemistId | null }) {
   const reaction = attack.reactionId ? REACTIONS[attack.reactionId] : null;
   const dealt = attackImpact(attack, opposing).damage;
   const blocked = attackImpact(opposing, attack).blocked;
@@ -147,7 +147,7 @@ function AttackCard({ label, attack, opposing }: { label: string; attack: Attack
     {reaction && <small className="duel-report-condition">{conditionText(reaction)}</small>}
     <p><b>{dealt}</b> 伤害 {blocked > 0 && `· 格挡 ${blocked} `}
       {attack.healing > 0 && `· 回复 ${attack.healing} `}{attack.pierce > 0 && `· 穿透 ${attack.pierce}`}</p>
-    {attack.blessing && <b>{attack.blessing}</b>}
+    {attack.blessing && <b>{chemist ? CHEMISTS[chemist].title : attack.blessing}</b>}
   </div>;
 }
 
@@ -237,14 +237,20 @@ function Arena({ room, enabled, offset, send }: {
       </>}
     </div>
     {revealing && room.attacks ? <div className="duel-reports" aria-live="polite">
-      <AttackCard label="你的反应" attack={room.attacks[room.seat]} opposing={room.attacks[otherSeat(room.seat)]} />
-      <AttackCard label="对手反应" attack={room.attacks[otherSeat(room.seat)]} opposing={room.attacks[room.seat]} />
+      <AttackCard label="你的反应" attack={room.attacks[room.seat]} opposing={room.attacks[otherSeat(room.seat)]} chemist={own.chemist} />
+      <AttackCard label="对手反应" attack={room.attacks[otherSeat(room.seat)]} opposing={room.attacks[room.seat]} chemist={opposing.chemist} />
     </div> : <div className="duel-hand-row">
-      <div className="duel-hand" aria-label="你的试剂">
-        {room.hand.map((id, index) => <button key={id} type="button" className={selected.includes(index) ? 'picked' : ''}
-          disabled={!choosing} onClick={() => toggle(index)} aria-pressed={selected.includes(index)}>
-          <b>{formatFormula(id)}</b><span>{substance(id).name}</span><small>{substance(id).kind}</small>
-        </button>)}
+      <div className={`duel-hand${room.hand.length > 6 ? ' expanded-hand' : ''}`} aria-label="你的试剂"
+        style={{ '--duel-hand-size': Math.max(1, room.hand.length) } as CSSProperties}>
+        {room.hand.map((id, index) => {
+          const formula = formatFormula(id);
+          const item = substance(id);
+          return <button key={id} type="button" className={selected.includes(index) ? 'picked' : ''}
+            disabled={!choosing} onClick={() => toggle(index)} aria-pressed={selected.includes(index)}>
+            <b className={formula.length > 10 ? 'extra-long' : formula.length > 7 ? 'long' : undefined}>{formula}</b>
+            <span>{item.name}</span><small>{item.kind}</small>
+          </button>;
+        })}
       </div>
       <div className="duel-turn-actions">
         {choosing && room.swaps.length > 0 && <SoundButton sound="boostOn" className="btn-ghost"
@@ -254,7 +260,7 @@ function Arena({ room, enabled, offset, send }: {
           onClick={() => send({ type: 'select', cards: selected.map((index) => room.hand[index]), ...action })}>
           {own.locked ? '已锁定' : '开始配平'}
         </SoundButton>
-        <small>{own.locked ? '对手只能看到你已锁定。' : '同种试剂选一张，数量在配平时填写。'}</small>
+        <small>{own.locked ? '对手只能看到你已锁定。' : `本回合 ${room.hand.length} 种试剂，选择 1–3 种，系数在配平时填写。`}</small>
       </div>
     </div>}
     {swap !== null && choosing && <div className="duel-overlay">

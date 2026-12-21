@@ -1,18 +1,96 @@
 import assert from 'node:assert/strict';
-import { REACTIONS } from '../src/engine/data';
-import { CHEMIST_IDS } from '../src/pvp/chemists';
+import deckData from '../data/duel-decks.json';
+import { REACTIONS, reactionCardOptions, SUBSTANCES } from '../src/engine/data';
+import { CHEMISTS, CHEMIST_IDS } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
-import { attackImpact, coefficientsOf, duelReaction, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
-  shuffledHands, swapOptions } from '../src/pvp/rules';
+import { attackImpact, coefficientsOf, duelReaction, DUEL_HAND_SIZE, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
+  shuffledHands, swapOptions, swapOptionsForRound } from '../src/pvp/rules';
 import type { Fighter, Move } from '../src/pvp/rules';
 
 assert.equal(CHEMIST_IDS.length, 8);
+assert.equal(CHEMISTS.curie.full, '玛丽·居里');
+assert.equal(CHEMISTS.curie.title, '透视的祝福');
 assert.deepEqual(shuffledHands(17), shuffledHands(17));
 assert.notDeepEqual(shuffledHands(17), shuffledHands(18));
+assert.equal(DUEL_HAND_SIZE, 9);
+
+const covered = new Set<string>();
+const dealtReagents = new Set<string>();
+const plannedDecks = new Set<string>();
+let smallestRound = Infinity;
+let largestRound = 0;
+let smallestMatch = Infinity;
+let largestMatch = 0;
+for (const deck of deckData) {
+  assert.equal(deck.length, MAX_ROUNDS);
+  const signature = deck.map((hand) => hand.slice().sort().join('+')).sort().join('|');
+  assert(!plannedDecks.has(signature), '重复的发牌方案');
+  plannedDecks.add(signature);
+  const used = new Set<string>();
+  let electrolysis = 0;
+  let neutralisation = 0;
+  let gas = 0;
+  for (const [round, hand] of deck.entries()) {
+    assert.equal(hand.length, DUEL_HAND_SIZE);
+    assert.equal(new Set(hand).size, DUEL_HAND_SIZE);
+    for (const reagent of hand) {
+      assert(Object.hasOwn(SUBSTANCES, reagent));
+      dealtReagents.add(reagent);
+    }
+    const available = optionsFor(hand);
+    assert(available.size >= 8);
+    assert(new Set([...available].map((id) => REACTIONS[id].type)).size >= 3);
+    smallestRound = Math.min(smallestRound, available.size);
+    largestRound = Math.max(largestRound, available.size);
+    electrolysis += Number([...available].some((id) => REACTIONS[id].condition === '通电'));
+    neutralisation += Number([...available].some((id) => REACTIONS[id].type === '中和'));
+    gas += Number([...available].some((id) => REACTIONS[id].gas?.length));
+    for (const id of available) {
+      assert(!used.has(id), `同一局跨回合重复 ${id}`);
+      used.add(id);
+      covered.add(id);
+    }
+
+    const other = new Set(deck.flatMap((otherHand, index) => index === round ? [] : [...optionsFor(otherHand)]));
+    const swaps = swapOptionsForRound(hand, deck, round + 1);
+    assert(swaps.some((choices) => choices.length > 0), '门捷列夫必须有可换试剂');
+    for (const [index, choices] of swaps.entries()) {
+      assert(choices.length <= 2 && new Set(choices).size === choices.length);
+      for (const reagent of choices) {
+        assert(!hand.includes(reagent));
+        const changed = hand.slice();
+        changed[index] = reagent;
+        const updated = optionsFor(changed);
+        assert([...updated].some((id) => !available.has(id)));
+        assert([...updated].every((id) => !other.has(id)), '换牌引入了其他回合的方程式');
+      }
+    }
+  }
+  assert(used.size >= 100);
+  assert(electrolysis >= 2 && neutralisation >= 3 && gas >= 3);
+  smallestMatch = Math.min(smallestMatch, used.size);
+  largestMatch = Math.max(largestMatch, used.size);
+}
+assert(plannedDecks.size >= 128);
+assert.deepEqual(covered, new Set(Object.keys(REACTIONS)));
+assert.deepEqual(dealtReagents, new Set(Object.keys(REACTIONS).flatMap((id) => reactionCardOptions(id)).flat()));
+
 const hands = shuffledHands(17);
 for (const hand of hands) {
-  assert.equal(hand.length, 6);
-  assert(optionsFor(hand).size >= 2);
+  assert.equal(hand.length, DUEL_HAND_SIZE);
+  const bruteForce = new Set<string>();
+  for (let i = 0; i < hand.length; i++) {
+    const combinations = [[hand[i]]];
+    for (let j = i + 1; j < hand.length; j++) {
+      combinations.push([hand[i], hand[j]]);
+      for (let k = j + 1; k < hand.length; k++) combinations.push([hand[i], hand[j], hand[k]]);
+    }
+    for (const cards of combinations) {
+      const result = duelReaction(cards);
+      if (result) bruteForce.add(result.id);
+    }
+  }
+  assert.deepEqual(optionsFor(hand), bruteForce);
   for (let index = 0; index < hand.length; index++) {
     const choices = swapOptions(hand, index);
     assert.equal(new Set(choices).size, choices.length);
@@ -20,13 +98,15 @@ for (const hand of hands) {
       assert(!hand.includes(reagent));
       const changed = hand.slice();
       changed[index] = reagent;
-      const without = optionsFor(hand.filter((_, at) => at !== index));
-      assert([...optionsFor(changed)].some((id) => !without.has(id)));
+      assert([...optionsFor(changed)].some((id) => !optionsFor(hand).has(id)));
     }
   }
 }
 const available = hands.map(optionsFor);
 assert(available.filter((hand) => [...hand].some((id) => REACTIONS[id].condition === '通电')).length >= 2);
+assert.deepEqual(swapOptions(hands[0], -1), []);
+assert(swapOptionsForRound(['Zn', 'HCl', 'NaOH', 'CuSO4', 'H2O', 'CaCO3'],
+  [['Zn', 'HCl', 'NaOH', 'CuSO4', 'H2O', 'CaCO3']], 1).some((choices) => choices.length > 0));
 assert.equal(duelReaction(['HCl', 'Zn'])?.id, 'r01');
 assert.equal(duelReaction(['HCl', 'HCl']), null);
 assert(!isBalanced(REACTIONS.r01, coefficientsOf(REACTIONS.r01).map((n) => n * 2)));
@@ -62,4 +142,5 @@ assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, n
 assert.equal(settleDuel([fighter('boyle', 30, 1), fighter('faraday')], [move('r01'), none], 1).attacks[0].blessing, null);
 const repeated = compare('mendeleev', 'r01').fighters[0];
 assert(settleDuel([repeated, fighter('mendeleev')], [move('r01'), none], 2).attacks[0].damage < 18);
-console.log('✓ 八位化学家、八组发牌、换牌有效性、配平、同步伤害与平局规则');
+console.log(`✓ ${plannedDecks.size} 套发牌 · ${dealtReagents.size} 种试剂 · ${covered.size} 条方程式 · 每回合 ${smallestRound}–${largestRound} 条 · 每局 ${smallestMatch}–${largestMatch} 条，同局无重复`);
+console.log('✓ 八位化学家、换牌不与其他回合重复、配平、同步伤害与平局规则');

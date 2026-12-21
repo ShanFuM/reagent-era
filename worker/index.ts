@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { isChemist } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
 import { coefficientsOf, duelReaction, MAX_HP, otherSeat, REVEAL_MS, ROUND_MS,
-  settleDuel, shuffledHands, swapOptions } from '../src/pvp/rules';
+  settleDuel, shuffledHands, swapOptionsForRound } from '../src/pvp/rules';
 import type { Attack, Fighter, Move, SeatIndex } from '../src/pvp/rules';
 import { ROOM_CODE, SOCKET_PROTOCOL } from '../src/pvp/protocol';
 import type { Phase, RoomView, RoundRecord, SeatView, ServerEvent, Winner } from '../src/pvp/protocol';
@@ -190,7 +190,8 @@ export class DuelRoom extends DurableObject<Env> {
         if (room.players.every((item) => item?.locked)) this.progress(room, now);
       } else if (message.type === 'swap' && !player.pending && player.chemist === 'mendeleev' &&
         player.fighter && player.fighter.uses === 0 && typeof message.index === 'number' &&
-        typeof message.id === 'string' && swapOptions(player.hand, message.index).includes(message.id)) {
+        Number.isInteger(message.index) && typeof message.id === 'string' &&
+        swapOptionsForRound(player.hand, room.hands, room.round)[message.index]?.includes(message.id)) {
         player.hand[message.index] = message.id;
         player.fighter.uses++;
       } else return fail('这项操作当前不可用。');
@@ -308,7 +309,7 @@ export class DuelRoom extends DurableObject<Env> {
         history: room.history ?? [],
       } : undefined,
       swaps: room.phase === 'plan' && player.chemist === 'mendeleev' && !player.pending &&
-        !player.locked && player.fighter?.uses === 0 ? player.hand.map((_, index) => swapOptions(player.hand, index)) : [],
+        !player.locked && player.fighter?.uses === 0 ? swapOptionsForRound(player.hand, room.hands, room.round) : [],
     };
   }
 

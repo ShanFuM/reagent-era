@@ -55,11 +55,21 @@ function open(ticket) {
   };
 }
 
-function legal(hand, avoid = '') {
-  const candidates = reactions.filter(([id, r]) => id !== avoid && r.reactants.length <= 3 &&
-    r.reactants.every(([card]) => hand.includes(card)));
+function legalOptions(hand) {
+  return reactions.flatMap(([id, reaction]) =>
+    [reaction.reactants.map(([card]) => card), ...(reaction.cardAliases ?? [])]
+      .filter((cards) => cards.length <= 3 && cards.every((card) => hand.includes(card)))
+      .map((cards) => ({ id, cards })));
+}
+
+function legalIds(hand) {
+  return new Set(legalOptions(hand).map(({ id }) => id));
+}
+
+function legal(hand, avoid = new Set()) {
+  const candidates = legalOptions(hand).filter(({ id }) => !avoid.has(id));
   assert(candidates.length > 0);
-  return candidates[0][1].reactants.map(([card]) => card);
+  return candidates[0].cards;
 }
 
 const phase = (value) => (room) => room.phase === value;
@@ -78,6 +88,10 @@ try {
   guest.send({ type: 'ready', value: true, chemist: 'mendeleev' });
   let [a, b] = await Promise.all([owner.wait(phase('plan')), guest.wait(phase('plan'))]);
   assert.deepEqual(a.hand, b.hand);
+  assert.equal(a.hand.length, 9);
+  const offered = legalIds(a.hand);
+  const initial = new Set(offered);
+  assert(offered.size >= 8);
   assert.equal(a.deadline, b.deadline);
   assert.equal(a.players[1].chemist, 'mendeleev');
   const swapIndex = b.swaps.findIndex((options) => options.length > 0);
@@ -101,7 +115,7 @@ try {
   guest = open(guestTicket);
   b = await guest.wait((room) => room.players[0].locked && room.players[1].online);
   assert.equal(b.hand[swapIndex], swap);
-  guest.send({ type: 'select', ...act(b), cards: legal(b.hand) });
+  guest.send({ type: 'select', ...act(b), cards: legal(b.hand, initial) });
   b = await guest.wait((room) => Boolean(room.pending));
   guest.send({ type: 'lock', ...act(b), coefficients: null });
   [a, b] = await Promise.all([owner.wait(phase('reveal')), guest.wait(phase('reveal'))]);
@@ -109,6 +123,8 @@ try {
   assert.equal(a.attacks[0].accuracy, 'balanced');
   assert.equal(a.attacks[0].shield, 6);
   assert.equal(a.attacks[1].accuracy, 'skipped');
+  const swappedReaction = a.attacks[1].reactionId;
+  assert(!initial.has(swappedReaction));
   assert(a.deadline - a.serverTime <= 3600 && a.deadline - a.serverTime > 0);
   assert.equal(a.deadline, b.deadline);
   assert.equal(a.result, undefined);
@@ -118,6 +134,15 @@ try {
     const next = (room) => room.phase === 'finish' || room.phase === 'plan' && room.round === round;
     [a, b] = await Promise.all([owner.wait(next), guest.wait(next)]);
     if (a.phase === 'finish') break;
+    assert.equal(a.hand.length, 9);
+    assert.deepEqual(a.hand, b.hand);
+    const options = legalIds(a.hand);
+    assert(options.size >= 8);
+    for (const id of options) {
+      assert(!offered.has(id), `相同方程式跨回合出现 ${id}`);
+      assert.notEqual(id, swappedReaction);
+      offered.add(id);
+    }
     owner.send({ type: 'select', ...act(a), cards: legal(a.hand) });
     guest.send({ type: 'select', ...act(b), cards: legal(b.hand) });
     [a, b] = await Promise.all([owner.wait((room) => room.pending !== null), guest.wait((room) => room.pending !== null)]);
@@ -157,7 +182,7 @@ try {
   assert.equal(a.result.completedRounds, process.argv.includes('--timeout') ? 1 : 0);
   assert.equal(a.result.history.length, a.result.completedRounds);
   assert.deepEqual(a.result.chemists, ['boyle', 'mendeleev']);
-  console.log('✓ 双端建房、保密选牌、换牌、配平、重连、完整一局、再战、认输');
+  console.log(`✓ 双端建房、九张相同手牌、${offered.size} 条无重复可用方程式、换牌、配平、重连、完整一局、再战、认输`);
 } finally {
   for (const socket of sockets) socket.close();
 }

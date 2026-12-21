@@ -20,7 +20,7 @@ export const CHEMISTS = {
     title: '周期表的祝福', role: '换牌',
     history: '在周期表中为未知元素留空，并预测其性质。',
     story: '你找到一张留着空格的手绘周期表。沿着相邻的元素推断下去，实验台会给出补上缺项的试剂。',
-    skill: '每局一次，在两张候选试剂中选一张，替换自己的任意一张手牌。',
+    skill: '每局一次，选择一张可替换的手牌，从候选试剂中选一种换入，获得新的反应。',
     source: 'https://periodic-table.rsc.org/history/about',
   },
   avogadro: {
@@ -56,8 +56,8 @@ export const CHEMISTS = {
     source: 'https://www.sciencehistory.org/education/scientific-biographies/soren-sorensen/',
   },
   curie: {
-    name: '居里夫人', full: '玛丽·斯克沃多夫斯卡-居里', years: '1867–1934', mark: '✥', tint: '#d9b4c0',
-    title: '移动诊断的祝福', role: '救急',
+    name: '玛丽·居里', full: '玛丽·居里', years: '1867–1934', mark: '✥', tint: '#d9b4c0',
+    title: '透视的祝福', role: '救急',
     history: '第一次世界大战期间推动移动 X 光设备用于检查伤员。',
     story: '你推开一辆检修车，车里还留着一张透视底片。危急时，诊断仪会标出护具的薄弱处，让你及时架起防护。',
     skill: '每局一次，回合开始时生命不高于 35，正确配平可获得 12 点护盾。',
