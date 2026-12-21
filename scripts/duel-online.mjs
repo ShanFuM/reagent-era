@@ -103,6 +103,7 @@ try {
   assert.deepEqual(a.hand, b.hand);
   assert.equal(a.hand.length, 9);
   assert.equal(a.difficultyDamage, true);
+  assert.equal(a.rebalancedBlessings, true);
   let previousHand = a.hand.slice();
   const offered = legalIds(a.hand);
   const initial = new Set(offered);
@@ -115,6 +116,10 @@ try {
   guest.send({ type: 'swap', ...act(b), index: swapIndex, id: swap });
   b = await guest.wait((room) => room.hand[swapIndex] === swap);
   assert.equal(b.swaps.length, 0);
+  assert.equal(b.players[1].uses, 1);
+  assert(b.swapReward?.length > 0);
+  const opposingSwap = await owner.wait(room => room.players[1].uses === 1);
+  assert.equal(opposingSwap.swapReward, undefined);
   assert(!a.hand.includes(swap));
 
   owner.send({ type: 'select', ...act(a), cards: legal(a.hand) });
@@ -130,20 +135,23 @@ try {
   guest = open(guestTicket);
   b = await guest.wait((room) => room.players[0].locked && room.players[1].online);
   assert.equal(b.hand[swapIndex], swap);
+  assert(b.swapReward?.length > 0, '重连恢复当回合换牌奖励');
   guest.send({ type: 'select', ...act(b), cards: legal(b.hand, initial) });
   b = await guest.wait((room) => Boolean(room.pending));
   guest.send({ type: 'lock', ...act(b), coefficients: null });
   [a, b] = await Promise.all([owner.wait(phase('reveal')), guest.wait(phase('reveal'))]);
   assert.deepEqual(a.attacks, b.attacks);
   assert.equal(a.attacks[0].accuracy, 'balanced');
-  assert.equal(a.attacks[0].shield, 6);
+  assert.equal(a.attacks[0].shield, 5);
   assert([4, 6, 8, 10].includes(a.attacks[0].balanceBonus));
   assert([16, 19, 22, 25].includes(a.attacks[0].damage));
   assert.equal(a.attacks[1].accuracy, 'skipped');
   assert.equal(a.attacks[1].balanceBonus, 0);
-  assert(a.attacks[1].damage >= 12 && a.attacks[1].damage <= 15);
-  const swappedReaction = a.attacks[1].reactionId;
-  assert(!initial.has(swappedReaction));
+  assert(a.attacks[1].damage >= 17 && a.attacks[1].damage <= 20);
+  assert.equal(a.attacks[1].blessingDamage, 5);
+  assert.equal(a.players[1].uses, 1);
+  const swappedReactions = new Set([a.attacks[1].reactionId]);
+  assert(!initial.has(a.attacks[1].reactionId));
   assert(a.deadline - a.serverTime <= 3600 && a.deadline - a.serverTime > 0);
   assert.equal(a.deadline, b.deadline);
   assert.equal(a.result, undefined);
@@ -161,16 +169,34 @@ try {
     assert(options.size >= 8);
     for (const id of options) {
       assert(!offered.has(id), `相同方程式跨回合出现 ${id}`);
-      assert.notEqual(id, swappedReaction);
+      assert(!swappedReactions.has(id));
       offered.add(id);
     }
+    if (round === 2) {
+      const index = b.swaps.findIndex(choices => choices.length > 0);
+      assert(index >= 0, '次回合应可再换一次');
+      const replacement = b.swaps[index][0];
+      guest.send({ type: 'swap', ...act(b), index, id: replacement });
+      b = await guest.wait(room => room.hand[index] === replacement);
+      assert.equal(b.players[1].uses, 2);
+      assert.equal(b.swaps.length, 0);
+      assert(b.swapReward?.length > 0);
+    } else {
+      assert.equal(b.swaps.length, 0, '次数耗尽后不再出现换牌选项');
+    }
     owner.send({ type: 'select', ...act(a), cards: legal(a.hand) });
-    guest.send({ type: 'select', ...act(b), cards: legal(b.hand) });
+    guest.send({ type: 'select', ...act(b), cards: legal(b.hand, round === 2 ? options : new Set()) });
     [a, b] = await Promise.all([owner.wait((room) => room.pending !== null), guest.wait((room) => room.pending !== null)]);
     owner.send({ type: 'lock', ...act(a), coefficients: null });
     guest.send({ type: 'lock', ...act(b), coefficients: null });
     [a, b] = await Promise.all([owner.wait(phase('reveal')), guest.wait(phase('reveal'))]);
     assert.deepEqual(a.players.map((seat) => seat.hp), b.players.map((seat) => seat.hp));
+    if (round === 2) {
+      assert.equal(a.attacks[1].blessingDamage, 5);
+      assert.equal(a.players[1].uses, 2);
+      assert(!offered.has(a.attacks[1].reactionId));
+      swappedReactions.add(a.attacks[1].reactionId);
+    } else assert.equal(a.attacks[1].blessing, null);
     revealed.push({ round: a.round, attacks: a.attacks, hp: a.players.map((seat) => seat.hp) });
   }
   [a, b] = await Promise.all([owner.wait(phase('finish')), guest.wait(phase('finish'))]);

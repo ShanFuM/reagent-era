@@ -4,7 +4,7 @@ import { REACTIONS, reactionCardOptions, SUBSTANCES, lookupReaction } from '../s
 import { duelSelectionHint } from '../src/pvp/deck';
 import { CHEMISTS, CHEMIST_IDS } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
-import { attackImpact, coefficientsOf, duelDamageProfile, duelReaction, DUEL_HAND_SIZE, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
+import { applyDuelSwap, attackImpact, canDuelSwap, coefficientsOf, duelDamageProfile, duelReaction, DUEL_HAND_SIZE, isBalanced, MAX_HP, MAX_ROUNDS, optionsFor, settleDuel,
   shuffledHands, swapOptions, swapOptionsForRound } from '../src/pvp/rules';
 import type { Fighter, Move } from '../src/pvp/rules';
 
@@ -193,24 +193,52 @@ const none: Move = { reactionId: null, coefficients: null };
 const compare = (chemist: ChemistId, id: string, hp = MAX_HP, correct = true) =>
   settleDuel([fighter(chemist, hp), fighter('mendeleev')], [move(id, correct), none], 1);
 
-assert.equal(compare('lavoisier', 'r01').attacks[0].shield, 6);
+assert.equal(compare('lavoisier', 'r01').attacks[0].shield, 5);
 assert.equal(compare('boyle', 'r01', MAX_HP, false).attacks[0].damage, 22);
-assert.equal(compare('avogadro', 'r01').attacks[0].damage, 22);
+assert.equal(compare('avogadro', 'r01').attacks[0].damage, 21);
 assert.equal(compare('avogadro', 'r01', MAX_HP, false).attacks[0].damage, 12);
 assert.equal(compare('faraday', 'r130').attacks[0].pierce, 5);
+assert.equal(compare('faraday', 'r01').attacks[0].blessingDamage, 5);
+assert.equal(compare('faraday', 'r01').attacks[0].pierce, 0);
+assert.equal(compare('faraday', 'r12').attacks[0].blessing, null);
 assert.equal(compare('arrhenius', 'r12').attacks[0].damage, 22);
+assert.equal(compare('arrhenius', 'r22', MAX_HP, false).attacks[0].blessingDamage, 4);
+assert.equal(compare('arrhenius', 'r22').attacks[0].blessingDamage, 6);
+assert.equal(compare('sorensen', 'r01', MAX_HP - 15).attacks[0].healing, 5);
 assert.equal(compare('sorensen', 'r12', MAX_HP - 5).fighters[0].hp, MAX_HP);
 assert.equal(compare('sorensen', 'r12').fighters[0].uses, 0);
-assert.equal(compare('curie', 'r12', 35).attacks[0].shield, 12);
-assert.equal(compare('curie', 'r12', 36).attacks[0].shield, 0);
+assert.equal(compare('curie', 'r12', 45).attacks[0].shield, 10);
+assert.equal(compare('curie', 'r12', 46).attacks[0].shield, 0);
+assert.equal(compare('curie', 'r12', 45, false).attacks[0].shield, 0);
+
+const mendeleev = fighter('mendeleev');
+assert(canDuelSwap(mendeleev));
+const firstSwap = applyDuelSwap(mendeleev, ['r01']);
+assert.equal(firstSwap.uses, 1);
+assert(!canDuelSwap(firstSwap), '同回合不得重复换牌');
+const swapped = settleDuel([firstSwap, fighter('boyle')], [move('r01'), none], 1);
+assert.equal(swapped.attacks[0].blessingDamage, 5);
+assert.equal(swapped.fighters[0].uses, 1, '换牌奖励不得重复消耗次数');
+assert(canDuelSwap(swapped.fighters[0]));
+assert.equal(swapped.fighters[0].swapReward, undefined);
+const secondSwap = applyDuelSwap(swapped.fighters[0], ['r12']);
+const unused = settleDuel([secondSwap, fighter('boyle')], [move('r01'), none], 2);
+assert.equal(unused.attacks[0].blessing, null, '原手牌反应没有换牌奖励');
+assert.equal(unused.fighters[0].uses, 2);
+assert(!canDuelSwap(unused.fighters[0]));
+assert.equal(settleDuel([unused.fighters[0], fighter('boyle')], [move('r12'), none], 3).attacks[0].blessing, null);
+const legacySwap = applyDuelSwap(mendeleev, ['r01'], false);
+assert(!canDuelSwap(legacySwap, false));
+assert.equal(settleDuel([legacySwap, fighter('boyle')], [move('r01'), none], 1, true, false).attacks[0].blessing, null);
+assert.equal(settleDuel([fighter('lavoisier'), fighter('boyle')], [move('r01'), none], 1, true, false).attacks[0].shield, 6);
 
 const simultaneous = settleDuel([fighter('mendeleev', 12), fighter('mendeleev', 10)],
   [move('r01'), move('r12')], 2);
 assert.deepEqual(simultaneous.fighters.map(({ hp }) => hp), [0, 0]);
 assert.equal(simultaneous.winner, 'draw');
 const shield = settleDuel([fighter('lavoisier'), fighter('faraday')], [move('r12'), move('r130')], 1);
-assert.equal(shield.fighters[0].hp, MAX_HP - 20);
-assert.deepEqual(attackImpact(shield.attacks[1], shield.attacks[0]), { damage: 20, blocked: 1 });
+assert.equal(shield.fighters[0].hp, MAX_HP - 21);
+assert.deepEqual(attackImpact(shield.attacks[1], shield.attacks[0]), { damage: 21, blocked: 0 });
 assert.deepEqual(attackImpact({ ...shield.attacks[1], damage: 3, pierce: 0 }, shield.attacks[0]), { damage: 0, blocked: 3 });
 assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, none], MAX_ROUNDS).winner, 0);
 assert.equal(settleDuel([fighter('boyle', 20), fighter('faraday', 18)], [none, none], 1).winner, null);

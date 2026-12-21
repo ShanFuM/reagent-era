@@ -39,6 +39,8 @@ export interface RoomView {
   forfeit: boolean;
   attacks: [Attack, Attack] | null;
   difficultyDamage?: boolean;
+  rebalancedBlessings?: boolean;
+  swapReward?: string[];
   result?: MatchResult;
   swaps: string[][];
 }

@@ -1,6 +1,6 @@
-import { REACTIONS } from '../engine/data';
+import { REACTIONS, substance } from '../engine/data';
 import type { Reaction } from '../engine/data';
-import { CHEMISTS } from './chemists';
+import { blessingLimit, CHEMISTS } from './chemists';
 import type { ChemistId } from './chemists';
 
 export const MAX_HP = 105;
@@ -43,6 +43,7 @@ export interface Fighter {
   hp: number;
   uses: number;
   seen: Record<string, number>;
+  swapReward?: string[];
 }
 
 export interface Move {
@@ -60,6 +61,7 @@ export interface Attack {
   blessing: string | null;
   difficulty?: DuelDifficulty;
   balanceBonus?: number;
+  blessingDamage?: number;
 }
 
 /** 计算入射伤害及实际格挡量，供伤害结算、动画和整局复盘共用。 */
@@ -68,7 +70,16 @@ export function attackImpact(incoming: Attack, defender: Attack) {
   return { blocked, damage: incoming.damage - blocked };
 }
 
-function attackFor(fighter: Fighter, move: Move, difficultyDamage: boolean): Attack {
+export function canDuelSwap(fighter: Fighter, rebalanced = true) {
+  return fighter.chemist === 'mendeleev' && fighter.uses < blessingLimit(fighter.chemist, rebalanced) && !fighter.swapReward;
+}
+
+/** 换牌次数在执行时消耗，新解锁方程式的奖励仅在当回合有效。 */
+export function applyDuelSwap(fighter: Fighter, added: string[], rebalanced = true): Fighter {
+  return { ...fighter, uses: fighter.uses + 1, swapReward: rebalanced ? added : undefined };
+}
+
+export function duelAttack(fighter: Fighter, move: Move, difficultyDamage = true, rebalanced = true): Attack {
   const reaction = move.reactionId ? REACTIONS[move.reactionId] : undefined;
   const attack: Attack = { reactionId: reaction ? move.reactionId : null, accuracy: 'passed',
     damage: 0, shield: 0, healing: 0, pierce: 0, blessing: null };
@@ -89,32 +100,39 @@ function attackFor(fighter: Fighter, move: Move, difficultyDamage: boolean): Att
   attack.damage = baseDamage;
   const gas = Boolean(reaction.gas?.length);
   const uses = fighter.uses;
+  const available = uses < blessingLimit(fighter.chemist, rebalanced);
   switch (fighter.chemist) {
-    case 'lavoisier': if (balanced && uses < 2) attack.shield = 6; break;
-    case 'boyle': if (gas && uses === 0) attack.damage += 10; break;
-    case 'avogadro': if (gas && balanced && uses < 2) attack.damage += 6; break;
+    case 'lavoisier': if (balanced && available) attack.shield = rebalanced ? 5 : 6; break;
+    case 'boyle': if (gas && available) attack.damage += 10; break;
+    case 'mendeleev': if (rebalanced && fighter.swapReward?.includes(move.reactionId)) attack.damage += 5; break;
+    case 'avogadro': if (gas && balanced && available) attack.damage += rebalanced ? 5 : 6; break;
     case 'faraday':
-      if (reaction.condition === '通电' && uses < 2) {
+      if (available && (reaction.condition === '通电' || rebalanced && ['氧化还原', '置换'].includes(reaction.type))) {
         attack.damage += 5;
-        attack.pierce = 5;
+        if (reaction.condition === '通电') attack.pierce = 5;
       }
       break;
     case 'arrhenius':
-      if ((reaction.type === '沉淀' || reaction.type === '中和') && uses < 2) attack.damage += 6;
+      if (available && (reaction.type === '沉淀' || reaction.type === '中和' || rebalanced && ['复分解', '产气'].includes(reaction.type))) {
+        attack.damage += rebalanced && !balanced ? 4 : 6;
+      }
       break;
     case 'sorensen':
-      if (reaction.type === '中和' && uses < 2) attack.healing = Math.min(7, MAX_HP - fighter.hp);
+      if (available && (rebalanced ? reaction.reactants.some(([id]) => ['酸', '碱'].includes(substance(id).kind)) : reaction.type === '中和')) {
+        attack.healing = Math.min(rebalanced ? 5 : 7, MAX_HP - fighter.hp);
+      }
       break;
-    case 'curie': if (fighter.hp <= 35 && balanced && uses === 0) attack.shield = 12; break;
+    case 'curie': if (fighter.hp <= (rebalanced ? 45 : 35) && balanced && available) attack.shield = rebalanced ? 10 : 12; break;
   }
   if (attack.shield || attack.healing || attack.damage > baseDamage) {
     attack.blessing = CHEMISTS[fighter.chemist].title;
+    if (attack.damage > baseDamage) attack.blessingDamage = attack.damage - baseDamage;
   }
   return attack;
 }
 
-export function settleDuel(fighters: [Fighter, Fighter], moves: [Move, Move], round: number, difficultyDamage = true) {
-  const attacks: [Attack, Attack] = [attackFor(fighters[0], moves[0], difficultyDamage), attackFor(fighters[1], moves[1], difficultyDamage)];
+export function settleDuel(fighters: [Fighter, Fighter], moves: [Move, Move], round: number, difficultyDamage = true, rebalanced = true) {
+  const attacks: [Attack, Attack] = [duelAttack(fighters[0], moves[0], difficultyDamage, rebalanced), duelAttack(fighters[1], moves[1], difficultyDamage, rebalanced)];
   const apply = (seat: SeatIndex): Fighter => {
     const old = fighters[seat];
     const own = attacks[seat];
@@ -122,7 +140,8 @@ export function settleDuel(fighters: [Fighter, Fighter], moves: [Move, Move], ro
     const hp = Math.max(0, old.hp + own.healing - attackImpact(incoming, own).damage);
     const seen = own.reactionId
       ? { ...old.seen, [own.reactionId]: (old.seen[own.reactionId] ?? 0) + 1 } : old.seen;
-    return { ...old, hp, seen, uses: old.uses + Number(Boolean(own.blessing)) };
+    const { swapReward: _expired, ...remaining } = old;
+    return { ...remaining, hp, seen, uses: old.uses + Number(Boolean(own.blessing) && old.chemist !== 'mendeleev') };
   };
   const next: [Fighter, Fighter] = [apply(0), apply(1)];
   const [a, b] = next.map((player) => player.hp);

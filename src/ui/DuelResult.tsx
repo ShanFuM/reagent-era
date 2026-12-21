@@ -21,7 +21,8 @@ function RecordedAttack({ attack }: { attack: Attack }) {
   return <div>
     <strong>{reaction ? equationText(reaction) : '—'}</strong>
     <small>{attackLabels[attack.accuracy]}{reaction && ` · ${conditionText(reaction)}`}{attack.difficulty && ` · ${attack.difficulty}`}
-      {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}</small>
+      {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}
+      {attack.blessing && <span> · {attack.blessing}{attack.blessingDamage ? ` +${attack.blessingDamage} 伤害` : ''}</span>}</small>
   </div>;
 }
 

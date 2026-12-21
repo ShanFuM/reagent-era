@@ -44,6 +44,8 @@ jobs:
         run: pnpm check:types
       - name: 双人对战规则
         run: pnpm check:pvp
+      - name: 八位化学家镜像对战模拟
+        run: pnpm check:pvp-balance
       - name: 对战服务端类型检查
         run: pnpm check:pvp-worker
 

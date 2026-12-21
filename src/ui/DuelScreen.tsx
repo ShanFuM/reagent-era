@@ -1,12 +1,12 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { CHEMISTS, CHEMIST_IDS } from '../pvp/chemists';
+import { blessingLimit, blessingSkill, CHEMISTS, CHEMIST_IDS } from '../pvp/chemists';
 import type { ChemistId } from '../pvp/chemists';
 import { roomFromHash, useDuel } from '../pvp/client';
 import type { ClientAction, RoomView, SeatView } from '../pvp/protocol';
-import { attackImpact, duelDamageProfile, MAX_HP, MAX_ROUNDS, otherSeat } from '../pvp/rules';
+import { attackImpact, coefficientsOf, duelAttack, duelDamageProfile, duelReaction, MAX_HP, MAX_ROUNDS, optionsFor, otherSeat } from '../pvp/rules';
 import type { Attack } from '../pvp/rules';
-import { REACTIONS, substance } from '../engine/data';
+import { REACTIONS, reactionCardOptions, substance } from '../engine/data';
 import type { Reaction } from '../engine/data';
 import { conditionText, equationOperator, equationText, productMark } from '../engine/equation';
 import { formatFormula } from '../engine/formula.js';
@@ -59,14 +59,23 @@ function Countdown({ deadline, offset }: { deadline: number; offset: number }) {
   return <span className={seconds <= 5 ? 'duel-countdown urgent' : 'duel-countdown'}>{seconds}s</span>;
 }
 
-function Balance({ reaction, enabled, deadline, offset, difficultyDamage, onLock, onBack }: {
+function blessingEffect(attack?: Attack) {
+  if (!attack?.blessing) return '';
+  return [attack.blessingDamage && `伤害 +${attack.blessingDamage}`, attack.shield && `护盾 +${attack.shield}`,
+    attack.healing && `回复 ${attack.healing}`, attack.pierce && `穿透至多 ${attack.pierce}`].filter(Boolean).join(' · ');
+}
+
+function Balance({ reaction, enabled, deadline, offset, difficultyDamage, blessing, skippedBlessing, onLock, onBack }: {
   reaction: Reaction; enabled: boolean; deadline: number; offset: number; difficultyDamage?: boolean;
+  blessing?: Attack; skippedBlessing?: Attack;
   onLock: (values: number[] | null) => void; onBack: () => void;
 }) {
   const terms = [...reaction.reactants, ...reaction.products];
   const [values, setValues] = useState(() => terms.map(() => 1));
   const left = reaction.reactants.length;
   const profile = duelDamageProfile(reaction);
+  const correctEffect = blessingEffect(blessing);
+  const skippedEffect = blessingEffect(skippedBlessing);
   const bump = (index: number, amount: number) => setValues((prev) =>
     prev.map((value, i) => i === index ? Math.max(1, Math.min(30, value + amount)) : value));
   return <div className="duel-overlay">
@@ -77,6 +86,9 @@ function Balance({ reaction, enabled, deadline, offset, difficultyDamage, onLock
         <span>{profile.difficulty}反应</span><span>基础伤害 <b>{profile.base}</b></span>
         <span>正确配平 <b>+{profile.bonus}</b></span><span>合计 <b>{profile.base + profile.bonus}</b></span>
       </div> : <p>基础伤害 13 · 正确配平 +5</p>}
+      {correctEffect && <div className="duel-blessing-preview">
+        {correctEffect === skippedEffect ? `祝福可触发 · ${correctEffect}` : `正确配平触发祝福 · ${correctEffect}${skippedEffect ? `；跳过配平 · ${skippedEffect}` : ''}`}
+      </div>}
       <div className="duel-equation">
         {terms.map(([id], i) => <div className="duel-term" key={`${i}-${id}`}>
           {i > 0 && <strong>{i === left ? equationOperator(reaction) : '+'}</strong>}
@@ -102,8 +114,8 @@ function Balance({ reaction, enabled, deadline, offset, difficultyDamage, onLock
   </div>;
 }
 
-const FighterPanel = memo(function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
-  seat: SeatView; own: boolean; attack?: Attack; incoming?: Attack; swapPulse?: boolean;
+const FighterPanel = memo(function FighterPanel({ seat, own, attack, incoming, swapPulse = false, rebalanced }: {
+  seat: SeatView; own: boolean; attack?: Attack; incoming?: Attack; swapPulse?: boolean; rebalanced: boolean;
 }) {
   const id = seat.chemist;
   const impact = attack && incoming ? attackImpact(incoming, attack) : null;
@@ -144,7 +156,7 @@ const FighterPanel = memo(function FighterPanel({ seat, own, attack, incoming, s
       </div>}
       {attack && attack.healing > 0 && <div className="duel-heal-number" aria-hidden="true">+{attack.healing} 回复</div>}
     </div>
-    {id && <p className="duel-blessing">{CHEMISTS[id].title}</p>}
+    {id && <p className="duel-blessing">{CHEMISTS[id].title} <small>· 剩余 {Math.max(0, blessingLimit(id, rebalanced) - seat.uses)} 次</small></p>}
   </section>;
 });
 
@@ -159,7 +171,7 @@ function AttackCard({ label, attack, opposing, chemist }: { label: string; attac
       {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}</small>}
     <p><b>{dealt}</b> 伤害 {blocked > 0 && `· 格挡 ${blocked} `}
       {attack.healing > 0 && `· 回复 ${attack.healing} `}{attack.pierce > 0 && `· 穿透 ${attack.pierce}`}</p>
-    {attack.blessing && <b>{chemist ? CHEMISTS[chemist].title : attack.blessing}</b>}
+    {attack.blessing && <b>{chemist ? CHEMISTS[chemist].title : attack.blessing}{attack.blessingDamage ? ` · 伤害 +${attack.blessingDamage}` : ''}</b>}
   </div>;
 }
 
@@ -172,8 +184,12 @@ function Arena({ room, enabled, offset, send }: {
   const [swapPulse, setSwapPulse] = useState(false);
   const own = room.players[room.seat]!;
   const opposing = room.players[otherSeat(room.seat)]!;
+  const rebalanced = room.rebalancedBlessings === true;
   const priorUses = useRef(own.uses);
   const pending = room.pending && REACTIONS[room.pending];
+  const fighter = own.chemist ? { chemist: own.chemist, hp: own.hp, uses: own.uses, seen: {}, swapReward: room.swapReward } : null;
+  const blessing = pending && fighter ? duelAttack(fighter, { reactionId: room.pending, coefficients: coefficientsOf(pending) }, room.difficultyDamage === true, rebalanced) : undefined;
+  const skippedBlessing = pending && fighter ? duelAttack(fighter, { reactionId: room.pending, coefficients: null }, room.difficultyDamage === true, rebalanced) : undefined;
   const action = { match: room.match, round: room.round };
   const choosing = enabled && room.phase === 'plan' && !own.locked && !pending;
   const revealing = room.phase === 'reveal';
@@ -224,7 +240,7 @@ function Arena({ room, enabled, offset, send }: {
 
   return <>
     <div className="duel-arena">
-      <FighterPanel seat={own} own attack={ownAttack} incoming={opposingAttack} swapPulse={!revealing && swapPulse} />
+      <FighterPanel seat={own} own attack={ownAttack} incoming={opposingAttack} swapPulse={!revealing && swapPulse} rebalanced={rebalanced} />
       <div className="duel-center">
         <b>第 {room.round} / {MAX_ROUNDS} 回合</b>
         {room.phase === 'plan' ? <Countdown deadline={room.deadline} offset={offset} /> : <strong>揭晓</strong>}
@@ -233,10 +249,10 @@ function Arena({ room, enabled, offset, send }: {
           <SoundButton sound="answer" className="btn-ghost small" onClick={() => setExpanded(!expanded)}>
             {expanded ? '收起祝福' : '查看祝福'}
           </SoundButton>
-          {expanded && <div className="duel-skill-tip">{own.chemist && CHEMISTS[own.chemist].skill}</div>}
+          {expanded && <div className="duel-skill-tip">{own.chemist && blessingSkill(own.chemist, rebalanced)}</div>}
         </>}
       </div>
-      <FighterPanel seat={opposing} own={false} attack={opposingAttack} incoming={ownAttack} />
+      <FighterPanel seat={opposing} own={false} attack={opposingAttack} incoming={ownAttack} rebalanced={rebalanced} />
       {revealing && <>
         {ownReactionId && own.chemist && <DuelAttackEffect id={own.chemist} own delay={0} />}
         {opposingReactionId && opposing.chemist && <DuelAttackEffect id={opposing.chemist} own={false} delay={CAST_STAGGER_MS} />}
@@ -277,17 +293,28 @@ function Arena({ room, enabled, offset, send }: {
     </div>}
     {swap !== null && choosing && <div className="duel-overlay">
       <section className="duel-dialog duel-swap" aria-label="选择替换试剂">
-        <h2>周期表的祝福</h2><p>替换 {formatFormula(room.hand[swap])} · 每局可用一次</p>
+        <h2>周期表的祝福</h2><p>替换 {formatFormula(room.hand[swap])} · 剩余 {Math.max(0, blessingLimit('mendeleev', rebalanced) - own.uses)} 次</p>
+        {rebalanced && <p className="duel-blessing-preview">本次换牌新解锁的反应可追加 5 点伤害。</p>}
         <div className="duel-actions">
-          {room.swaps[swap]?.map((id) => <SoundButton key={id} sound="confirm" className="btn-primary"
-            onClick={() => { send({ type: 'swap', index: swap, id, ...action }); setSelected([]); setSwap(null); }}>
-            {formatFormula(id)} · {substance(id).name}
-          </SoundButton>)}
+          {room.swaps[swap]?.map((id) => {
+            const next = room.hand.slice();
+            next[swap] = id;
+            const before = optionsFor(room.hand);
+            const added = [...optionsFor(next)].filter(reaction => !before.has(reaction));
+            const example = added.flatMap(reaction => reactionCardOptions(reaction).filter(cards =>
+              cards.every(card => next.includes(card)) && duelReaction(cards)?.id === reaction))[0];
+            return <SoundButton key={id} sound="confirm" className="btn-primary duel-swap-option"
+              onClick={() => { send({ type: 'swap', index: swap, id, ...action }); setSelected([]); setSwap(null); }}>
+              {formatFormula(id)} · {substance(id).name}
+              {rebalanced && example && <small>新增 {added.length} 种反应 · 试试 {example.map(formatFormula).join(' + ')}</small>}
+            </SoundButton>;
+          })}
           <SoundButton sound="back" className="btn-ghost" onClick={() => setSwap(null)}>取消</SoundButton>
         </div>
       </section>
     </div>}
     {pending && room.phase === 'plan' && !own.locked && <Balance key={room.pending} reaction={pending} difficultyDamage={room.difficultyDamage}
+      blessing={blessing} skippedBlessing={skippedBlessing}
       enabled={enabled} deadline={room.deadline} offset={offset} onLock={(coefficients) => send({ type: 'lock', coefficients, ...action })}
       onBack={() => send({ type: 'cancel', ...action })} />}
   </>;
