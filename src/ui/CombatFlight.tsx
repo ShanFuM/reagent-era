@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { CombatEffect, PLAYER_HIT_EFFECT, SHIELD_EFFECT } from './CombatEffect';
 import type { CombatLook } from './CombatEffect';
+import { compactDevice } from '../platform';
 import './combat-flight.css';
 
 const PARTICLES = [
@@ -39,7 +40,7 @@ export function CombatFlight({ look, tone = 'normal', direction = 'right', delay
           {tone === 'guard' && <i className="flight-guard" />}
           <CombatEffect look={mark} className="flight-hit" />
           {impactOnly && <CombatEffect look={look} className="flight-phenomenon" />}
-          {PARTICLES.map(([x, y], index) => (
+          {(compactDevice() ? PARTICLES.filter((_, index) => index % 2 === 0) : PARTICLES).map(([x, y], index) => (
             <i className="flight-particle" key={index} style={{
               '--particle-x': `${x}px`, '--particle-y': `${y}px`,
               '--particle-delay': `${index % 5 * 13}ms`, '--particle-size': `${3 + index % 4 * 2}px`,

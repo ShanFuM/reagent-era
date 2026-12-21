@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { CHEMISTS, CHEMIST_IDS } from '../pvp/chemists';
 import type { ChemistId } from '../pvp/chemists';
@@ -44,12 +44,18 @@ function Portrait({ id }: { id: ChemistId }) {
 }
 
 function Countdown({ deadline, offset }: { deadline: number; offset: number }) {
-  const [now, setNow] = useState(Date.now);
+  const remaining = () => Math.max(0, Math.ceil((deadline - Date.now() - offset) / 1000));
+  const [seconds, setSeconds] = useState(remaining);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 150);
-    return () => window.clearInterval(timer);
-  }, []);
-  const seconds = Math.max(0, Math.ceil((deadline - now - offset) / 1000));
+    let timer = 0;
+    const tick = () => {
+      const ms = Math.max(0, deadline - Date.now() - offset);
+      setSeconds(Math.ceil(ms / 1000));
+      if (ms > 0) timer = window.setTimeout(tick, (ms % 1000 || 1000) + 10);
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [deadline, offset]);
   return <span className={seconds <= 5 ? 'duel-countdown urgent' : 'duel-countdown'}>{seconds}s</span>;
 }
 
@@ -91,7 +97,7 @@ function Balance({ reaction, enabled, deadline, offset, onLock, onBack }: {
   </div>;
 }
 
-function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
+const FighterPanel = memo(function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
   seat: SeatView; own: boolean; attack?: Attack; incoming?: Attack; swapPulse?: boolean;
 }) {
   const id = seat.chemist;
@@ -135,7 +141,7 @@ function FighterPanel({ seat, own, attack, incoming, swapPulse = false }: {
     </div>
     {id && <p className="duel-blessing">{CHEMISTS[id].title}</p>}
   </section>;
-}
+});
 
 function AttackCard({ label, attack, opposing, chemist }: { label: string; attack: Attack; opposing: Attack; chemist: ChemistId | null }) {
   const reaction = attack.reactionId ? REACTIONS[attack.reactionId] : null;

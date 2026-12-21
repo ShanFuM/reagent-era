@@ -8276,5 +8276,616 @@
     ],
     "textbook": "人教版高中化学 必修第二册 第五章 第一、二节（知识点拓展）",
     "stars": 2
+  },
+  "r220": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Cu(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "蓝色氢氧化铜沉淀溶解，形成蓝色硝酸铜溶液",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r221": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Mg(OH)2",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Mg(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "白色氢氧化镁固体溶解，生成无色溶液",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r222": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Fe(OH)3",
+        1
+      ],
+      [
+        "HNO3",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe(NO3)3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "红褐色氢氧化铁固体溶解，形成黄色含铁(III)溶液",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r223": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NaOH",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "生成硝酸钠和水，溶液温度升高",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r224": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "KOH",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "KNO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "生成硝酸钾和水，溶液温度升高",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r225": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ca(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "生成可溶性硝酸钙和水",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r226": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ba(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "生成可溶性硝酸钡和水",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r227": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "HNO3",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(NO3)3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "白色氢氧化铝沉淀溶解",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "otherConditions": [
+      {
+        "condition": "改用足量强碱水溶液",
+        "outcome": "两性物质可转化为 [Al(OH)₄]⁻。"
+      }
+    ]
+  },
+  "r228": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ca(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "氧化钙溶解，反应放热",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r229": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "CuO",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Cu(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "黑色氧化铜固体溶解，溶液呈蓝色",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r230": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Fe2O3",
+        1
+      ],
+      [
+        "HNO3",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "Fe(NO3)3",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "红棕色氧化铁固体逐渐溶解",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r231": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Na2O",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "氧化钠与酸反应，放出热量",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）"
+  },
+  "r232": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Al2O3",
+        1
+      ],
+      [
+        "HNO3",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "Al(NO3)3",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "氧化铝在酸中逐渐溶解",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "otherConditions": [
+      {
+        "condition": "改用足量强碱水溶液",
+        "outcome": "两性物质可转化为 [Al(OH)₄]⁻。"
+      }
+    ]
+  },
+  "r233": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ca(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "白色固体溶解，放出二氧化碳",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r234": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "溶液产生二氧化碳气泡",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "gas": [
+      "CO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸量不足、碳酸钠过量",
+        "outcome": "先生成 NaHCO₃，继续加酸才放出 CO₂。"
+      }
+    ]
+  },
+  "r235": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NaHCO3",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "产生二氧化碳气泡",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r236": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ca(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "产生二氧化碳气泡",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r237": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Cu2(OH)2CO3",
+        1
+      ],
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "Cu(NO3)2",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "绿色碱式碳酸铜溶解，生成蓝色溶液及二氧化碳气泡",
+    "stars": 2,
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
+    "gas": [
+      "CO2"
+    ]
   }
 }

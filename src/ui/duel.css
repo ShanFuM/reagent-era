@@ -143,6 +143,9 @@
   z-index: 1; transform-origin: 50% 98%; animation: duel-breathe 4.3s ease-in-out infinite;
   filter: drop-shadow(0 5px 8px #0b0e10b3);
 }
+.compact-stage .duel-actor .inheritor-frame,
+.compact-stage .research-glyph { filter: none; }
+.compact-stage .research-aura { box-shadow: none; }
 .duel-enemy .inheritor-art { transform: scaleX(-1); }
 .duel-enemy .duel-actor .inheritor-frame { animation-delay: -.9s; }
 .duel-striking .duel-actor .inheritor-frame { animation: duel-strike var(--duel-cast-duration) ease-in-out var(--duel-cast-delay) both; }

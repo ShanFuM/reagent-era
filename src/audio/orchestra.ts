@@ -68,10 +68,10 @@ export function makeWaves(c: AudioContext) {
 }
 
 /** 双声道混响，左右声道的早期反射与尾音独立，低频留在干声中。 */
-function hall(c: AudioContext, destination: AudioNode, noise: AudioBuffer) {
-  const impulse = c.createBuffer(2, Math.floor(c.sampleRate * 2.2), c.sampleRate);
+function hall(c: AudioContext, destination: AudioNode, noise: AudioBuffer, compact: boolean) {
+  const impulse = c.createBuffer(2, Math.floor(c.sampleRate * (compact ? 1.2 : 2.2)), c.sampleRate);
   const samples = noise.getChannelData(0);
-  const step = Math.exp(-2.55 / c.sampleRate);
+  const step = Math.exp(-(compact ? 4.2 : 2.55) / c.sampleRate);
   for (let channel = 0; channel < 2; channel++) {
     const data = impulse.getChannelData(channel);
     let amplitude = 2.12 / Math.sqrt(c.sampleRate);
@@ -95,8 +95,9 @@ function hall(c: AudioContext, destination: AudioNode, noise: AudioBuffer) {
 
 export function createOrchestra(
   c: AudioContext, stage: GainNode, master: GainNode, noise: AudioBuffer, wave: ReturnType<typeof makeWaves>,
+  compact = false,
 ) {
-  const room = hall(c, master, noise);
+  const room = hall(c, master, noise, compact);
   stage.connect(room);
   const effectSend = c.createGain();
   effectSend.gain.value = .56;
@@ -123,6 +124,7 @@ export function createOrchestra(
     env.gain.linearRampToValueAtTime(peak, time + attack);
     env.gain.exponentialRampToValueAtTime(.0001, time + attack + decay);
     source.connect(band).connect(env).connect(bus);
+    source.onended = () => { source.disconnect(); band.disconnect(); env.disconnect(); };
     source.start(time, time % 1.6, attack + decay);
   }
 
@@ -132,7 +134,8 @@ export function createOrchestra(
   ) {
     const bass = name === 'organ';
     const brass = name === 'horn';
-    const players = bass ? [0] : short ? [-3, 4] : [-7, 1, 6];
+    const players = bass ? [0] : compact ? short ? [0] : [-5, 5] : short ? [-3, 4] : [-7, 1, 6];
+    if (compact && !bass) level *= short ? 1.4 : 1.2;
     const attack = short ? .023 : Math.min(duration * .46, brass ? .24 : .64);
     const release = short ? .18 : brass ? .46 : .87;
     const filter = c.createBiquadFilter();
@@ -155,6 +158,7 @@ export function createOrchestra(
     filter.connect(env).connect(short ? rhythm : bass ? stage : seats[seat]);
     if (short) texture(rhythm, time, 1900, level * .26, .014, .16);
     else if (name === 'strings' && note >= 60) texture(seats[seat], time, 3650, level * .093, .18, 1.2);
+    let active = players.length;
     players.forEach((cents, i) => {
       const osc = c.createOscillator();
       osc.setPeriodicWave(wave(name));
@@ -164,7 +168,7 @@ export function createOrchestra(
       // 每位演奏者有独立的起弓时间、揉弦速率与力度，管风琴保持稳定。
       if (short || bass) osc.detune.value = cents;
       else {
-        const bend = new Float32Array(96);
+        const bend = new Float32Array(compact ? 48 : 96);
         for (let j = 0; j < bend.length; j++) {
           const t = j / (bend.length - 1) * (end - start);
           const vibrato = Math.sin(t * (28 + i * 1.9) + note + i);
@@ -173,6 +177,10 @@ export function createOrchestra(
         osc.detune.setValueCurveAtTime(bend, start, end - start);
       }
       osc.connect(filter);
+      osc.onended = () => {
+        osc.disconnect();
+        if (--active === 0) { filter.disconnect(); env.disconnect(); }
+      };
       osc.start(start);
       osc.stop(end);
     });
@@ -190,6 +198,7 @@ export function createOrchestra(
       env.gain.linearRampToValueAtTime(strength * weight, time + .014);
       env.gain.exponentialRampToValueAtTime(.0001, time + duration);
       osc.connect(env).connect(rhythm);
+      osc.onended = () => { osc.disconnect(); env.disconnect(); };
       osc.start(time);
       osc.stop(time + duration);
     }
