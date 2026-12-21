@@ -1873,8 +1873,8 @@
     "stars": 2,
     "cardAliases": [
       [
-        "Na2CO3",
-        "CO2"
+        "CO2",
+        "Na2CO3"
       ]
     ],
     "conditionDetail": "碳酸钠水溶液，二氧化碳足量",
@@ -3017,6 +3017,10 @@
       {
         "condition": "无水硫酸铜遇少量水",
         "outcome": "形成蓝色水合物，常写作 CuSO₄·5H₂O；足量水中可形成蓝色溶液。"
+      },
+      {
+        "condition": "未通电，仅配成水溶液",
+        "outcome": "铜离子会发生微弱水解，溶液呈酸性，通常无明显沉淀。"
       }
     ]
   },
@@ -3623,6 +3627,10 @@
       {
         "condition": "氧气不足",
         "outcome": "可生成 CO 或炭黑，仍会生成水。"
+      },
+      {
+        "condition": "铜或银催化氧化",
+        "outcome": "可生成乙醛：2C₂H₅OH + O₂ → 2CH₃CHO + 2H₂O。"
       }
     ]
   },
@@ -4677,8 +4685,8 @@
     "trap": "二氧化硫的还原性；氯水与二氧化硫不能同时用于漂白",
     "cardAliases": [
       [
-        "SO2",
-        "Cl2"
+        "Cl2",
+        "SO2"
       ]
     ],
     "conditionDetail": "含水介质，硫被氧化为硫酸根"
@@ -4843,8 +4851,8 @@
     ],
     "cardAliases": [
       [
-        "CaCO3",
-        "CO2"
+        "CO2",
+        "CaCO3"
       ]
     ]
   },
@@ -7029,8 +7037,8 @@
     "stars": 2,
     "cardAliases": [
       [
-        "Na",
-        "CuSO4"
+        "CuSO4",
+        "Na"
       ]
     ],
     "gas": [
@@ -7611,7 +7619,7 @@
     ],
     "type": "氧化还原",
     "condition": "常温",
-    "conditionDetail": "用水吸收，氧气足量",
+    "conditionDetail": "用水吸收，氧气足量，配平时计入水",
     "phenomenon": "水吸收二氧化氮，生成的一氧化氮被氧气继续氧化，总产物为硝酸。",
     "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物，实验5-5",
     "stars": 2,
@@ -7620,6 +7628,12 @@
         "condition": "无额外氧气",
         "outcome": "3NO₂ + H₂O → 2HNO₃ + NO↑。游戏中选二氧化氮和水。"
       }
+    ],
+    "cardAliases": [
+      [
+        "NO2",
+        "O2"
+      ]
     ]
   },
   "r203": {
@@ -7699,8 +7713,8 @@
     "stars": 2,
     "cardAliases": [
       [
-        "NH3",
-        "CO2"
+        "CO2",
+        "NH3"
       ]
     ],
     "otherConditions": [
@@ -8886,6 +8900,11134 @@
     "textbook": "人教版高中化学 必修第二册 第五章 第二节（酸碱反应规律应用）",
     "gas": [
       "CO2"
+    ]
+  },
+  "r238": {
+    "reactants": [
+      [
+        "AgNO3",
+        3
+      ],
+      [
+        "Al",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Al(NO3)3",
+        1
+      ],
+      [
+        "Ag",
+        3
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Al表面析出Ag",
+    "stars": 1,
+    "conditionDetail": "水溶液，铝表面氧化膜已去除",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r239": {
+    "reactants": [
+      [
+        "AgNO3",
+        3
+      ],
+      [
+        "AlCl3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgCl",
+        3
+      ],
+      [
+        "Al(NO3)3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgCl"
+    ],
+    "stars": 1,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r240": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "BaCl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgCl",
+        2
+      ],
+      [
+        "Ba(NO3)2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgCl"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r241": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "CuSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2SO4",
+        1
+      ],
+      [
+        "Cu(NO3)2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "Ag2SO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "Ag2SO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Ag2SO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r242": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Fe",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(NO3)2",
+        1
+      ],
+      [
+        "Ag",
+        2
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Fe表面析出Ag",
+    "stars": 1,
+    "conditionDetail": "铁过量的硝酸银水溶液",
+    "otherConditions": [
+      {
+        "condition": "硝酸银过量",
+        "outcome": "Ag⁺还可能氧化 Fe²⁺生成 Fe³⁺。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r243": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "FeCl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgCl",
+        2
+      ],
+      [
+        "Fe(NO3)2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgCl"
+    ],
+    "stars": 1,
+    "conditionDetail": "氯化亚铁水溶液，优先生成氯化银沉淀",
+    "otherConditions": [
+      {
+        "condition": "Ag⁺过量",
+        "outcome": "氯离子沉淀后，过量银离子还可能氧化 Fe²⁺。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r244": {
+    "reactants": [
+      [
+        "AgNO3",
+        3
+      ],
+      [
+        "FeCl3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgCl",
+        3
+      ],
+      [
+        "Fe(NO3)3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgCl"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r245": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2S",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "出现沉淀",
+    "gas": [],
+    "precipitate": [
+      "Ag2S"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r246": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2SO4",
+        1
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "Ag2SO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "Ag2SO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "出现沉淀",
+    "gas": [],
+    "precipitate": [
+      "Ag2SO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r247": {
+    "reactants": [
+      [
+        "AgNO3",
+        1
+      ],
+      [
+        "KI",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgI",
+        1
+      ],
+      [
+        "KNO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgI"
+    ],
+    "stars": 1,
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物"
+  },
+  "r248": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Mg",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Mg(NO3)2",
+        1
+      ],
+      [
+        "Ag",
+        2
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Mg表面析出Ag",
+    "stars": 1,
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r249": {
+    "reactants": [
+      [
+        "AgNO3",
+        1
+      ],
+      [
+        "NH4Cl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgCl",
+        1
+      ],
+      [
+        "NH4NO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgCl"
+    ],
+    "stars": 1,
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物"
+  },
+  "r250": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2CO3",
+        1
+      ],
+      [
+        "NaNO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Ag2CO3"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r251": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2S",
+        1
+      ],
+      [
+        "NaNO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Ag2S"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r252": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2SO3",
+        1
+      ],
+      [
+        "NaNO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Ag2SO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r253": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2SO4",
+        1
+      ],
+      [
+        "NaNO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "Ag2SO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "Ag2SO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Ag2SO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r254": {
+    "reactants": [
+      [
+        "AgNO3",
+        1
+      ],
+      [
+        "NaBr",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgBr",
+        1
+      ],
+      [
+        "NaNO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "AgBr"
+    ],
+    "stars": 1,
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物"
+  },
+  "r255": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Zn",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Zn(NO3)2",
+        1
+      ],
+      [
+        "Ag",
+        2
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Zn表面析出Ag",
+    "stars": 1,
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r256": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "Cl2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "AlCl3",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "phenomenon": "金属与氯气反应，生成氯化物",
+    "stars": 1,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r257": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "FeCl2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "Fe",
+        3
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Al表面析出Fe",
+    "stars": 1,
+    "conditionDetail": "水溶液，铝表面氧化膜已去除",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r258": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "FeSO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2(SO4)3",
+        1
+      ],
+      [
+        "Fe",
+        3
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Al表面析出Fe",
+    "stars": 1,
+    "conditionDetail": "水溶液，铝表面氧化膜已去除",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r259": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2(SO4)3",
+        1
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸",
+    "otherConditions": [
+      {
+        "condition": "室温浓硫酸",
+        "outcome": "金属表面钝化，常温下反应受阻。"
+      }
+    ],
+    "phenomenon": "金属逐渐溶解，产生氢气气泡",
+    "gas": [
+      "H2"
+    ],
+    "stars": 1,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r260": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "HCl",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "金属逐渐溶解，产生氢气气泡",
+    "gas": [
+      "H2"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，铝表面氧化膜已去除",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r261": {
+    "reactants": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2(SO4)3",
+        1
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "otherConditions": [
+      {
+        "condition": "强碱足量",
+        "outcome": "Al(OH)₃可溶解形成四羟基合铝酸根 [Al(OH)₄]⁻。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r262": {
+    "reactants": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "HCl",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "AlCl3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "otherConditions": [
+      {
+        "condition": "强碱足量",
+        "outcome": "Al(OH)₃可溶解形成四羟基合铝酸根 [Al(OH)₄]⁻。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r263": {
+    "reactants": [
+      [
+        "Al2O3",
+        1
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2(SO4)3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化铝固体逐渐溶解，生成铝盐和水",
+    "stars": 1,
+    "conditionDetail": "酸足量，必要时加热",
+    "otherConditions": [
+      {
+        "condition": "强碱水溶液",
+        "outcome": "形成四羟基合铝酸根 [Al(OH)₄]⁻。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r264": {
+    "reactants": [
+      [
+        "Al2O3",
+        1
+      ],
+      [
+        "HCl",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化铝固体逐渐溶解，生成铝盐和水",
+    "stars": 1,
+    "conditionDetail": "酸足量，必要时加热",
+    "otherConditions": [
+      {
+        "condition": "强碱水溶液",
+        "outcome": "形成四羟基合铝酸根 [Al(OH)₄]⁻。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r265": {
+    "reactants": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "Ba(OH)2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "BaCl2",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "stars": 1,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r266": {
+    "reactants": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "Ca(OH)2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "CaCl2",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "stars": 1,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r267": {
+    "reactants": [
+      [
+        "AlCl3",
+        1
+      ],
+      [
+        "KOH",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "KCl",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碱适量",
+    "otherConditions": [
+      {
+        "condition": "强碱过量",
+        "outcome": "Al(OH)₃ 沉淀会溶解，形成四羟基合铝酸根 [Al(OH)₄]⁻。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "stars": 1,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）"
+  },
+  "r268": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "CH3COOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ba(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r269": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaCO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入 CO₂",
+        "outcome": "可生成相应的碳酸氢盐；石灰水中的碳酸钙沉淀会溶解。"
+      }
+    ],
+    "phenomenon": "气体被吸收，生成白色沉淀",
+    "precipitate": [
+      "BaCO3"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r270": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "CuSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "BaSO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Cu(OH)2",
+      "BaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r271": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "FeCl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "BaCl2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r272": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        3
+      ],
+      [
+        "FeCl3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        2
+      ],
+      [
+        "BaCl2",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r273": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "FeSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "BaSO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)2",
+      "BaSO4"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r274": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaS",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "酸碱中和，生成硫化钡和水",
+    "precipitate": [],
+    "stars": 1,
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "H₂S 过量",
+        "outcome": "可生成相应的硫氢盐。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r275": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成沉淀",
+    "precipitate": [
+      "BaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r276": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "NH4Cl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "BaCl2",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "产气",
+    "condition": "加热",
+    "phenomenon": "产生有刺激性气味的气体，使湿润的红色石蕊试纸变蓝",
+    "gas": [
+      "NH3"
+    ],
+    "stars": 1,
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物"
+  },
+  "r277": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "BaCO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "BaCO3"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r278": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "BaSO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "BaSO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r279": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "BaSO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "BaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r280": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaSO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入 SO₂",
+        "outcome": "可生成相应的亚硫酸氢盐，例如 NaHSO₃。"
+      }
+    ],
+    "phenomenon": "气体被吸收，生成白色沉淀",
+    "precipitate": [
+      "BaSO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r281": {
+    "reactants": [
+      [
+        "Ba(OH)2",
+        1
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaSO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "气体被吸收，生成白色沉淀",
+    "precipitate": [
+      "BaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r282": {
+    "reactants": [
+      [
+        "BaCl2",
+        1
+      ],
+      [
+        "FeSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaSO4",
+        1
+      ],
+      [
+        "FeCl2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "BaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r283": {
+    "reactants": [
+      [
+        "BaCl2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaSO3",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "BaSO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r284": {
+    "reactants": [
+      [
+        "C",
+        3
+      ],
+      [
+        "Fe2O3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe",
+        4
+      ],
+      [
+        "CO2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "phenomenon": "氧化物被还原，生成金属和二氧化碳",
+    "gas": [
+      "CO2"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r285": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Ca(HCO3)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ca(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "生成二氧化碳气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r286": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Ca(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ca(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r287": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "CaCO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ca(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "生成二氧化碳气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r288": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "CaO",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ca(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r289": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Cu(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r290": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "CuO",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r291": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Fe(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "conditionDetail": "酸足量，避免空气氧化",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r292": {
+    "reactants": [
+      [
+        "CH3COOH",
+        3
+      ],
+      [
+        "Fe(OH)3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(CH3COO)3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r293": {
+    "reactants": [
+      [
+        "CH3COOH",
+        6
+      ],
+      [
+        "Fe2O3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(CH3COO)3",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r294": {
+    "reactants": [
+      [
+        "CH3COOH",
+        1
+      ],
+      [
+        "KOH",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COOK",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r295": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Mg(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Mg(CH3COO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r296": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Na2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COONa",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r297": {
+    "reactants": [
+      [
+        "CH3COOH",
+        1
+      ],
+      [
+        "NaHCO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COONa",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "生成二氧化碳气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r298": {
+    "reactants": [
+      [
+        "CO2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "K2CO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入 CO₂",
+        "outcome": "可生成相应的碳酸氢盐；石灰水中的碳酸钙沉淀会溶解。"
+      }
+    ],
+    "phenomenon": "气体被吸收，溶液碱性减弱",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r299": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "产生二氧化碳，可能伴有微溶的硫酸钙",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "CaSO4"
+    ],
+    "stars": 1,
+    "conditionDetail": "稀酸足量且达到硫酸钙沉淀条件",
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r300": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CaCl2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "生成二氧化碳气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r301": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "NaHCO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "CaCO3"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r302": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO3",
+        1
+      ],
+      [
+        "NaHCO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "CaSO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r303": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "NaHCO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "CaSO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "CaSO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "CaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r304": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "CuSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "CaSO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "CaSO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "CaSO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Cu(OH)2",
+      "CaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r305": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "FeCl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "CaCl2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r306": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        3
+      ],
+      [
+        "FeCl3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        2
+      ],
+      [
+        "CaCl2",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r307": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "FeSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "CaSO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "CaSO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "CaSO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)2",
+      "CaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r308": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "CaSO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "CaSO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r309": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "CaSO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "CaSO4 的离子浓度达到沉淀条件",
+    "otherConditions": [
+      {
+        "condition": "溶液较稀",
+        "outcome": "CaSO4 微溶，离子积未超过溶度积时，该盐可能无明显沉淀。"
+      }
+    ],
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "CaSO4"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r310": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入 SO₂",
+        "outcome": "可生成相应的亚硫酸氢盐，例如 NaHSO₃。"
+      }
+    ],
+    "phenomenon": "气体被吸收，生成白色沉淀",
+    "precipitate": [
+      "CaSO3"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r311": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "气体被吸收，生成白色沉淀",
+    "precipitate": [
+      "CaSO4"
+    ],
+    "stars": 1,
+    "conditionDetail": "离子浓度足以达到沉淀条件",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r312": {
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r313": {
+    "reactants": [
+      [
+        "Cl2",
+        1
+      ],
+      [
+        "Mg",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgCl2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "phenomenon": "金属与氯气反应，生成氯化物",
+    "stars": 1,
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物"
+  },
+  "r314": {
+    "reactants": [
+      [
+        "Cl2",
+        1
+      ],
+      [
+        "Na",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "phenomenon": "金属与氯气反应，生成氯化物",
+    "stars": 1,
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物"
+  },
+  "r315": {
+    "reactants": [
+      [
+        "Cl2",
+        1
+      ],
+      [
+        "Zn",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnCl2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "phenomenon": "金属与氯气反应，生成氯化物",
+    "stars": 1,
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物"
+  },
+  "r316": {
+    "reactants": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuS",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成沉淀",
+    "precipitate": [
+      "CuS"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r317": {
+    "reactants": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r318": {
+    "reactants": [
+      [
+        "CuO",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuS",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r319": {
+    "reactants": [
+      [
+        "CuO",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r320": {
+    "reactants": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuS",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "出现沉淀",
+    "gas": [],
+    "precipitate": [
+      "CuS"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r321": {
+    "reactants": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "K2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Cu(OH)2"
+    ],
+    "stars": 1,
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）"
+  },
+  "r322": {
+    "reactants": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "Mg",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgSO4",
+        1
+      ],
+      [
+        "Cu",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Mg表面析出Cu",
+    "stars": 1,
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r323": {
+    "reactants": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuS",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "CuS"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r324": {
+    "reactants": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeS",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成沉淀",
+    "precipitate": [
+      "FeS"
+    ],
+    "stars": 1,
+    "conditionDetail": "酸足量，避免空气氧化",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r325": {
+    "reactants": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "conditionDetail": "酸足量，避免空气氧化",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r326": {
+    "reactants": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "conditionDetail": "酸足量，避免空气氧化",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r327": {
+    "reactants": [
+      [
+        "Fe(OH)3",
+        2
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe2(SO4)3",
+        1
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r328": {
+    "reactants": [
+      [
+        "Fe2O3",
+        1
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "加热",
+    "phenomenon": "氧化物被还原，生成金属和水",
+    "gas": [],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r329": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "KCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r330": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "Mg",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgCl2",
+        1
+      ],
+      [
+        "Fe",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Mg表面析出Fe",
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r331": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeCO3",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "FeCO3"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r332": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeS",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "FeS"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r333": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeSO3",
+        1
+      ],
+      [
+        "NaCl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "FeSO3"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r334": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "Zn",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnCl2",
+        1
+      ],
+      [
+        "Fe",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Zn表面析出Fe",
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r335": {
+    "reactants": [
+      [
+        "FeCl3",
+        1
+      ],
+      [
+        "KOH",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        1
+      ],
+      [
+        "KCl",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r336": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "K2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r337": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Mg",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgSO4",
+        1
+      ],
+      [
+        "Fe",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Mg表面析出Fe",
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r338": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeCO3",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "FeCO3"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r339": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeS",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "FeS"
+    ],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r340": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeSO3",
+        1
+      ],
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "phenomenon": "生成沉淀",
+    "precipitate": [
+      "FeSO3"
+    ],
+    "stars": 1,
+    "conditionDetail": "水溶液，尽量隔绝空气",
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "亚铁化合物可能继续氧化为铁(III)化合物。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r341": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Zn",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnSO4",
+        1
+      ],
+      [
+        "Fe",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "Zn表面析出Fe",
+    "stars": 1,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物"
+  },
+  "r342": {
+    "reactants": [
+      [
+        "H2S",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "K2S",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "碱足量，完全中和",
+    "otherConditions": [
+      {
+        "condition": "碱量不足，酸相对过量",
+        "outcome": "可先生成酸式盐 KHS。"
+      }
+    ],
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r343": {
+    "reactants": [
+      [
+        "H2S",
+        1
+      ],
+      [
+        "Na2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r344": {
+    "reactants": [
+      [
+        "H2S",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "碱足量，完全中和",
+    "otherConditions": [
+      {
+        "condition": "碱量不足，酸相对过量",
+        "outcome": "可先生成酸式盐 NaHS。"
+      }
+    ],
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r345": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "碱足量，完全中和",
+    "otherConditions": [
+      {
+        "condition": "碱量不足，酸相对过量",
+        "outcome": "可先生成酸式盐 KHSO₄。"
+      }
+    ],
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r346": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "Mg",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgSO4",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸",
+    "phenomenon": "金属逐渐溶解，产生氢气气泡",
+    "gas": [
+      "H2"
+    ],
+    "stars": 1,
+    "otherConditions": [
+      {
+        "condition": "浓硫酸",
+        "outcome": "具有氧化性，不能按稀硫酸只生成氢气的规律判断。"
+      }
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r347": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "Mg(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "phenomenon": "发生中和，生成盐和水",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r348": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "Na",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "稀酸足量，按水参与的总反应表示",
+    "phenomenon": "金属逐渐溶解，产生氢气气泡",
+    "gas": [
+      "H2"
+    ],
+    "stars": 1,
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r349": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "酸足量",
+    "otherConditions": [
+      {
+        "condition": "酸不足，碳酸盐过量",
+        "outcome": "可先生成相应的碳酸氢盐，继续加酸才会放出二氧化碳。"
+      }
+    ],
+    "phenomenon": "生成二氧化碳气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r350": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "Na2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r351": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "有气体生成",
+    "gas": [
+      "H2S"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r352": {
+    "reactants": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "NaHCO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "phenomenon": "生成二氧化碳气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r353": {
+    "reactants": [
+      [
+        "HCl",
+        2
+      ],
+      [
+        "Na",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        2
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "phenomenon": "金属逐渐溶解，产生氢气气泡",
+    "gas": [
+      "H2"
+    ],
+    "stars": 1,
+    "conditionDetail": "稀酸足量，按水参与的总反应表示",
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r354": {
+    "reactants": [
+      [
+        "HCl",
+        2
+      ],
+      [
+        "Na2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "氧化物与酸反应，生成盐和水",
+    "stars": 1,
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）"
+  },
+  "r355": {
+    "reactants": [
+      [
+        "HCl",
+        2
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        2
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "非氧化性酸足量",
+    "otherConditions": [
+      {
+        "condition": "酸量不足",
+        "outcome": "可先生成 NaHSO₃，继续酸化才放出 SO₂。"
+      }
+    ],
+    "phenomenon": "有气体生成",
+    "gas": [
+      "SO2"
+    ],
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r356": {
+    "reactants": [
+      [
+        "KOH",
+        1
+      ],
+      [
+        "NH4Cl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "KCl",
+        1
+      ],
+      [
+        "NH3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "加热",
+    "phenomenon": "产生有刺激性气味的气体，使湿润的红色石蕊试纸变蓝",
+    "gas": [
+      "NH3"
+    ],
+    "stars": 1,
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物"
+  },
+  "r357": {
+    "reactants": [
+      [
+        "KOH",
+        2
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "K2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入 SO₂",
+        "outcome": "可生成相应的亚硫酸氢盐，例如 NaHSO₃。"
+      }
+    ],
+    "phenomenon": "气体被吸收，溶液碱性减弱",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r358": {
+    "reactants": [
+      [
+        "KOH",
+        2
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "气体被吸收，溶液碱性减弱",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r359": {
+    "reactants": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "otherConditions": [
+      {
+        "condition": "继续通入 SO₂",
+        "outcome": "可生成相应的亚硫酸氢盐，例如 NaHSO₃。"
+      }
+    ],
+    "phenomenon": "气体被吸收，溶液碱性减弱",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r360": {
+    "reactants": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "phenomenon": "气体被吸收，溶液碱性减弱",
+    "precipitate": [],
+    "stars": 1,
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物"
+  },
+  "r361": {
+    "reactants": [
+      [
+        "O2",
+        1
+      ],
+      [
+        "Zn",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "ZnO",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "phenomenon": "生成固体金属氧化物",
+    "stars": 1,
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）"
+  },
+  "r362": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "FeSO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2SO4",
+        1
+      ],
+      [
+        "Fe(NO3)2",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "较浓水溶液，达到硫酸银沉淀条件",
+    "phenomenon": "出现硫酸银白色沉淀",
+    "precipitate": [
+      "Ag2SO4"
+    ],
+    "otherConditions": [
+      {
+        "condition": "银离子过量",
+        "outcome": "还可能将 Fe²⁺氧化成 Fe³⁺并析出银。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r363": {
+    "reactants": [
+      [
+        "Mg",
+        3
+      ],
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "MgCl2",
+        3
+      ],
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铝水溶液，按水解与镁反应的总反应表示",
+    "phenomenon": "镁溶解，产生气体及白色沉淀",
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "cardAliases": [
+      [
+        "AlCl3",
+        "Mg"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "水溶液",
+        "outcome": "铝离子水解，不能照搬无水盐中置换出铝的结论。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r364": {
+    "reactants": [
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "Na2SO3",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "SO2",
+        3
+      ],
+      [
+        "NaCl",
+        6
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，双水解",
+    "phenomenon": "产生白色沉淀并逸出二氧化硫",
+    "gas": [
+      "SO2"
+    ],
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "cardAliases": [
+      [
+        "AlCl3",
+        "Na2SO3"
+      ]
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r365": {
+    "reactants": [
+      [
+        "CuSO4",
+        2
+      ],
+      [
+        "Ca(HCO3)2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Cu2(OH)2CO3",
+        1
+      ],
+      [
+        "CaSO4",
+        2
+      ],
+      [
+        "CO2",
+        3
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液，按碱式碳酸铜析出且硫酸钙达到沉淀条件表示",
+    "phenomenon": "出现蓝绿色沉淀并有气泡",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "Cu2(OH)2CO3",
+      "CaSO4"
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r366": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Ca(HCO3)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeCO3",
+        1
+      ],
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液、隔绝空气，离子浓度足够",
+    "phenomenon": "生成沉淀和二氧化碳",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "FeCO3",
+      "CaSO4"
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r367": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "NaHS",
+        1
+      ],
+      [
+        "NaHCO3",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液，初始硫离子少量",
+    "phenomenon": "白色碳酸钙沉淀",
+    "precipitate": [
+      "CaCO3"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r368": {
+    "reactants": [
+      [
+        "Ca(OH)2",
+        1
+      ],
+      [
+        "H2S",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ca(HS)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "中和",
+    "condition": "常温",
+    "conditionDetail": "H₂S 足量，石灰水吸收",
+    "phenomenon": "硫化氢被吸收",
+    "otherConditions": [
+      {
+        "condition": "石灰过量",
+        "outcome": "可能形成硫化钙，水中存在水解平衡。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r369": {
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaS",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "高温",
+    "conditionDetail": "气固反应，按干法吸收表示",
+    "phenomenon": "硫化氢被固体氧化钙吸收",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r370": {
+    "reactants": [
+      [
+        "Fe(OH)2",
+        3
+      ],
+      [
+        "HNO3",
+        10
+      ]
+    ],
+    "products": [
+      [
+        "Fe(NO3)3",
+        3
+      ],
+      [
+        "NO",
+        1
+      ],
+      [
+        "H2O",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "固体溶解、亚铁被氧化并产生一氧化氮",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "含氮还原产物可为 NO₂。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r371": {
+    "reactants": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸，硫酸钙达到沉淀条件",
+    "phenomenon": "表面形成硫酸钙并放出二氧化碳，反应逐渐减慢",
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "CaSO4"
+    ],
+    "otherConditions": [
+      {
+        "condition": "改用稀盐酸",
+        "outcome": "可生成易溶氯化钙，反应更持续。"
+      }
+    ],
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）",
+    "stars": 2
+  },
+  "r372": {
+    "reactants": [
+      [
+        "H2SO4",
+        2
+      ],
+      [
+        "Cu2(OH)2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuSO4",
+        2
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸足量",
+    "phenomenon": "绿色固体溶解，溶液变蓝并产生气泡",
+    "gas": [
+      "CO2"
+    ],
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）",
+    "stars": 2
+  },
+  "r373": {
+    "reactants": [
+      [
+        "CH3COOH",
+        4
+      ],
+      [
+        "Cu2(OH)2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Cu(CH3COO)2",
+        2
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "醋酸足量",
+    "phenomenon": "绿色固体逐渐溶解并产生气泡",
+    "gas": [
+      "CO2"
+    ],
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）",
+    "stars": 2
+  },
+  "r374": {
+    "reactants": [
+      [
+        "CH3COOH",
+        2
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COONa",
+        2
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "醋酸足量",
+    "phenomenon": "生成硫化氢",
+    "gas": [
+      "H2S"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r375": {
+    "reactants": [
+      [
+        "H2S",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHS",
+        1
+      ],
+      [
+        "NaHCO3",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "硫化氢少量，碳酸钠溶液",
+    "phenomenon": "酸碱反应使溶液碱性减弱",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r376": {
+    "reactants": [
+      [
+        "Fe3O4",
+        1
+      ],
+      [
+        "H2SO4",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "Fe2(SO4)3",
+        1
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸足量",
+    "phenomenon": "黑色固体溶解，生成亚铁和铁(III)盐",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r377": {
+    "reactants": [
+      [
+        "Fe3O4",
+        3
+      ],
+      [
+        "HNO3",
+        28
+      ]
+    ],
+    "products": [
+      [
+        "Fe(NO3)3",
+        9
+      ],
+      [
+        "NO",
+        1
+      ],
+      [
+        "H2O",
+        14
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量",
+    "phenomenon": "黑色固体溶解，亚铁被氧化并产生一氧化氮",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "含氮还原产物可能为 NO₂。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r378": {
+    "reactants": [
+      [
+        "FeCl2",
+        3
+      ],
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "Fe(NO3)3",
+        1
+      ],
+      [
+        "NO",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量，按混合盐的形式式表示",
+    "phenomenon": "亚铁被氧化，生成一氧化氮",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓酸、高氯离子浓度",
+        "outcome": "可能发生额外的氧化还原反应。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r379": {
+    "reactants": [
+      [
+        "FeSO4",
+        3
+      ],
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "Fe2(SO4)3",
+        1
+      ],
+      [
+        "Fe(NO3)3",
+        1
+      ],
+      [
+        "NO",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量，按混合盐形式式表示",
+    "phenomenon": "浅绿色溶液转黄并放出一氧化氮",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "含氮还原产物可能为 NO₂。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r380": {
+    "reactants": [
+      [
+        "Na2SO3",
+        3
+      ],
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        3
+      ],
+      [
+        "NO",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸，按硫(IV)氧化为硫酸根表示",
+    "phenomenon": "亚硫酸根被氧化，产生无色一氧化氮",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "含氮还原产物可为 NO₂。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r381": {
+    "reactants": [
+      [
+        "Al",
+        1
+      ],
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "Al(NO3)3",
+        1
+      ],
+      [
+        "NO",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸，氧化膜逐渐溶解，以 NO 为还原产物",
+    "phenomenon": "铝逐渐溶解并产生气体",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "常温浓硝酸",
+        "outcome": "铝表面发生钝化。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r382": {
+    "reactants": [
+      [
+        "Zn",
+        3
+      ],
+      [
+        "HNO3",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "Zn(NO3)2",
+        3
+      ],
+      [
+        "NO",
+        2
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸，以 NO 为含氮还原产物",
+    "phenomenon": "锌溶解并产生一氧化氮",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "可生成 NO₂。"
+      },
+      {
+        "condition": "很稀硝酸",
+        "outcome": "可能进一步还原生成 N₂O 或铵盐等，产物依条件而定。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r383": {
+    "reactants": [
+      [
+        "Mg",
+        3
+      ],
+      [
+        "HNO3",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "Mg(NO3)2",
+        3
+      ],
+      [
+        "NO",
+        2
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸，以 NO 为含氮还原产物的情形",
+    "phenomenon": "镁溶解并产生气体",
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "浓硝酸",
+        "outcome": "可生成 NO₂。"
+      },
+      {
+        "condition": "很稀硝酸",
+        "outcome": "可能生成更低价的含氮产物甚至伴随氢气。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r384": {
+    "reactants": [
+      [
+        "Na[Al(OH)4]",
+        1
+      ],
+      [
+        "HCl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "NaCl",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "盐酸适量",
+    "phenomenon": "白色氢氧化铝沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "盐酸过量",
+        "outcome": "沉淀继续溶解形成 Al³⁺。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r385": {
+    "reactants": [
+      [
+        "Na[Al(OH)4]",
+        2
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸适量",
+    "phenomenon": "白色沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸过量",
+        "outcome": "沉淀溶解形成 Al³⁺。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r386": {
+    "reactants": [
+      [
+        "Na[Al(OH)4]",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "NaNO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸适量",
+    "phenomenon": "白色沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸过量",
+        "outcome": "沉淀溶解。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r387": {
+    "reactants": [
+      [
+        "Na[Al(OH)4]",
+        1
+      ],
+      [
+        "CH3COOH",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "CH3COONa",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "醋酸适量",
+    "phenomenon": "白色沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r388": {
+    "reactants": [
+      [
+        "AlCl3",
+        1
+      ],
+      [
+        "Na[Al(OH)4]",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        4
+      ],
+      [
+        "NaCl",
+        3
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，两种盐按计量混合",
+    "phenomenon": "形成白色沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r389": {
+    "reactants": [
+      [
+        "Na[Al(OH)4]",
+        1
+      ],
+      [
+        "NH4Cl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "NaCl",
+        1
+      ],
+      [
+        "NH3·H2O",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "形成白色沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "加热",
+        "outcome": "氨可逸出。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r390": {
+    "reactants": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "KOH",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "K[Al(OH)4]",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "氢氧化钾足量",
+    "phenomenon": "白色氢氧化铝沉淀溶解",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r391": {
+    "reactants": [
+      [
+        "Al2O3",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "K[Al(OH)4]",
+        2
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "强碱水溶液，必要时加热",
+    "phenomenon": "氧化铝逐渐溶解",
+    "cardAliases": [
+      [
+        "Al2O3",
+        "KOH"
+      ]
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r392": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "KOH",
+        2
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "K[Al(OH)4]",
+        2
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "强碱水溶液",
+    "phenomenon": "铝溶解并产生氢气",
+    "gas": [
+      "H2"
+    ],
+    "cardAliases": [
+      [
+        "Al",
+        "KOH"
+      ]
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r393": {
+    "reactants": [
+      [
+        "NaHCO3",
+        2
+      ],
+      [
+        "Ba(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "BaCO3",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碳酸氢钠相对过量",
+    "phenomenon": "白色碳酸钡沉淀",
+    "precipitate": [
+      "BaCO3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "氢氧化钡过量",
+        "outcome": "可剩余 NaOH，不同投料比产物不同。"
+      }
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r394": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氢氧化钠足量",
+    "phenomenon": "白色碳酸钙沉淀",
+    "precipitate": [
+      "CaCO3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "碱不足",
+        "outcome": "可能保留碳酸氢根。"
+      }
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r395": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "K2CO3",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氢氧化钾足量",
+    "phenomenon": "白色沉淀",
+    "precipitate": [
+      "CaCO3"
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r396": {
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "Ba(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "BaCO3",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "碱足量",
+    "phenomenon": "白色沉淀",
+    "precipitate": [
+      "CaCO3",
+      "BaCO3"
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r397": {
+    "reactants": [
+      [
+        "NaHCO3",
+        2
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "K2CO3",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "强碱足量，按溶液盐的形式式表示",
+    "phenomenon": "碳酸氢根转为碳酸根",
+    "levels": [
+      107
+    ],
+    "textbook": "人教版初中化学 酸碱盐与复分解反应（规律应用）",
+    "stars": 2
+  },
+  "r398": {
+    "reactants": [
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "(NH4)2SO4",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "氨足量，稀硫酸",
+    "phenomenon": "生成硫酸铵",
+    "otherConditions": [
+      {
+        "condition": "氨不足",
+        "outcome": "可生成 NH₄HSO₄。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r399": {
+    "reactants": [
+      [
+        "NH3",
+        1
+      ],
+      [
+        "CH3COOH",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COONH4",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "生成乙酸铵",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r400": {
+    "reactants": [
+      [
+        "NH3",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NH4HS",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "H₂S 足量",
+    "phenomenon": "生成硫氢化铵",
+    "otherConditions": [
+      {
+        "condition": "氨过量",
+        "outcome": "可形成硫化铵溶液。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r401": {
+    "reactants": [
+      [
+        "NH3",
+        2
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "(NH4)2SO3",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "氨水足量",
+    "phenomenon": "吸收二氧化硫",
+    "cardAliases": [
+      [
+        "NH3",
+        "SO2"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "SO₂过量",
+        "outcome": "可形成 NH₄HSO₃。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r402": {
+    "reactants": [
+      [
+        "AlCl3",
+        1
+      ],
+      [
+        "NH3",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "NH4Cl",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氨水足量",
+    "phenomenon": "白色氢氧化铝沉淀",
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "cardAliases": [
+      [
+        "AlCl3",
+        "NH3"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "改用过量强碱",
+        "outcome": "氢氧化铝可继续溶解。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r403": {
+    "reactants": [
+      [
+        "FeCl3",
+        1
+      ],
+      [
+        "NH3",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        1
+      ],
+      [
+        "NH4Cl",
+        3
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氨水",
+    "phenomenon": "红褐色沉淀",
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "cardAliases": [
+      [
+        "FeCl3",
+        "NH3"
+      ]
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r404": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "NH4Cl",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氨水，隔绝空气",
+    "phenomenon": "浅色沉淀",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "cardAliases": [
+      [
+        "FeCl2",
+        "NH3"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "接触空气",
+        "outcome": "沉淀逐渐转为红褐色。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r405": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "(NH4)2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氨水，隔绝空气",
+    "phenomenon": "生成浅色氢氧化亚铁沉淀",
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "cardAliases": [
+      [
+        "FeSO4",
+        "NH3"
+      ]
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r406": {
+    "reactants": [
+      [
+        "CuSO4",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Cu(OH)2",
+        1
+      ],
+      [
+        "(NH4)2SO4",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氨水适量",
+    "phenomenon": "生成蓝色沉淀",
+    "precipitate": [
+      "Cu(OH)2"
+    ],
+    "cardAliases": [
+      [
+        "CuSO4",
+        "NH3"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "氨水过量",
+        "outcome": "沉淀溶解，形成深蓝色四氨合铜(II)配离子。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r407": {
+    "reactants": [
+      [
+        "AgCl",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "[Ag(NH3)2]Cl",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "氨水",
+    "phenomenon": "氯化银白色沉淀溶解",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r408": {
+    "reactants": [
+      [
+        "AgBr",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "[Ag(NH3)2]Br",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "较浓氨水",
+    "phenomenon": "浅黄色溴化银逐渐溶解",
+    "otherConditions": [
+      {
+        "condition": "稀氨水",
+        "outcome": "溴化银难以明显溶解。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r409": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2O",
+        1
+      ],
+      [
+        "NH4NO3",
+        2
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "氨水少量",
+    "phenomenon": "出现棕褐色氧化银沉淀",
+    "precipitate": [
+      "Ag2O"
+    ],
+    "cardAliases": [
+      [
+        "AgNO3",
+        "NH3"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "氨水过量",
+        "outcome": "沉淀溶解，形成银氨配离子。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r410": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ag2O",
+        1
+      ],
+      [
+        "KNO3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "生成棕褐色氧化银沉淀",
+    "precipitate": [
+      "Ag2O"
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r411": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "Ba(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Ag2O",
+        1
+      ],
+      [
+        "Ba(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "生成棕褐色氧化银沉淀",
+    "precipitate": [
+      "Ag2O"
+    ],
+    "levels": [
+      105
+    ],
+    "textbook": "人教版初中化学 酸碱盐与溶解性表（规律应用）",
+    "stars": 2
+  },
+  "r412": {
+    "reactants": [
+      [
+        "Cl2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "KCl",
+        1
+      ],
+      [
+        "KClO",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "冷、稀氢氧化钾溶液",
+    "phenomenon": "氯气被吸收",
+    "otherConditions": [
+      {
+        "condition": "热、浓碱",
+        "outcome": "可生成氯酸钾 KClO₃。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r413": {
+    "reactants": [
+      [
+        "Cl2",
+        2
+      ],
+      [
+        "Ba(OH)2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "BaCl2",
+        1
+      ],
+      [
+        "Ba(ClO)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "冷、稀碱",
+    "phenomenon": "氯气被吸收",
+    "otherConditions": [
+      {
+        "condition": "热、浓碱",
+        "outcome": "歧化可生成氯酸盐。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r414": {
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaBr",
+        1
+      ],
+      [
+        "NaBrO",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "冷、稀碱，按初始歧化表示",
+    "phenomenon": "溴水颜色逐渐变浅",
+    "otherConditions": [
+      {
+        "condition": "加热或放置",
+        "outcome": "次溴酸盐可继续歧化为溴酸盐。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r415": {
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "KBr",
+        1
+      ],
+      [
+        "KBrO",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "冷、稀碱",
+    "phenomenon": "溴水颜色逐渐变浅",
+    "otherConditions": [
+      {
+        "condition": "加热或放置",
+        "outcome": "可转化为溴酸盐。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r416": {
+    "reactants": [
+      [
+        "I2",
+        3
+      ],
+      [
+        "NaOH",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "NaI",
+        5
+      ],
+      [
+        "NaIO3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱足量，按歧化总反应",
+    "phenomenon": "碘的颜色减弱",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r417": {
+    "reactants": [
+      [
+        "I2",
+        3
+      ],
+      [
+        "KOH",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "KI",
+        5
+      ],
+      [
+        "KIO3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱足量，按歧化总反应",
+    "phenomenon": "碘的颜色减弱",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r418": {
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HBr",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "溴适量，水溶液",
+    "phenomenon": "溴水褪色，析出淡黄色硫",
+    "precipitate": [
+      "S"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r419": {
+    "reactants": [
+      [
+        "I2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HI",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碘适量，水溶液",
+    "phenomenon": "碘的颜色消失，析出硫",
+    "precipitate": [
+      "S"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r420": {
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaBr",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "溴适量",
+    "phenomenon": "溴水褪色并析出硫",
+    "precipitate": [
+      "S"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r421": {
+    "reactants": [
+      [
+        "I2",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaI",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碘适量",
+    "phenomenon": "碘的颜色消失并析出硫",
+    "precipitate": [
+      "S"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r422": {
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "HBr",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "溴水褪色",
+    "cardAliases": [
+      [
+        "Br2",
+        "SO2"
+      ]
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r423": {
+    "reactants": [
+      [
+        "I2",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "H2SO4",
+        1
+      ],
+      [
+        "HI",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "碘溶液褪色",
+    "cardAliases": [
+      [
+        "I2",
+        "SO2"
+      ]
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r424": {
+    "reactants": [
+      [
+        "I2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "HI",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "碘溶液褪色",
+    "cardAliases": [
+      [
+        "I2",
+        "Na2SO3"
+      ]
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r425": {
+    "reactants": [
+      [
+        "Cl2",
+        3
+      ],
+      [
+        "FeSO4",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "Fe2(SO4)3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯气足量，按混合盐形式式表示",
+    "phenomenon": "亚铁被氧化成铁(III)",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r426": {
+    "reactants": [
+      [
+        "Br2",
+        3
+      ],
+      [
+        "FeSO4",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "FeBr3",
+        2
+      ],
+      [
+        "Fe2(SO4)3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "溴适量，按混合盐形式式表示",
+    "phenomenon": "亚铁被氧化",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r427": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "S",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "过氧化氢适量",
+    "phenomenon": "析出淡黄色硫",
+    "precipitate": [
+      "S"
+    ],
+    "otherConditions": [
+      {
+        "condition": "过氧化氢过量",
+        "outcome": "硫可继续氧化至硫酸根。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r428": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "S",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "过氧化氢适量",
+    "phenomenon": "析出硫",
+    "precipitate": [
+      "S"
+    ],
+    "otherConditions": [
+      {
+        "condition": "进一步氧化",
+        "outcome": "可形成硫酸盐等。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r429": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "亚硫酸根被氧化为硫酸根",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r430": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "Fe(OH)2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "过氧化氢足量",
+    "phenomenon": "沉淀转为红褐色",
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r431": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "KI",
+        2
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "I2",
+        1
+      ],
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化",
+    "phenomenon": "溶液呈碘的颜色",
+    "otherConditions": [
+      {
+        "condition": "中性或碱性",
+        "outcome": "碘的形态与反应速率可能变化。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r432": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "KI",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "I2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "近中性水溶液，以初期氧化表示",
+    "phenomenon": "出现碘的颜色",
+    "otherConditions": [
+      {
+        "condition": "酸性",
+        "outcome": "加入稀硫酸可使反应更明显；强碱或过量氧化剂可改变碘的存在形式。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r433": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "Cl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HCl",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯水",
+    "phenomenon": "氯水褪色并放出氧气",
+    "gas": [
+      "O2"
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r434": {
+    "reactants": [
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HBr",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "溴水",
+    "phenomenon": "溴水褪色，放出氧气",
+    "gas": [
+      "O2"
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r435": {
+    "reactants": [
+      [
+        "FeCl2",
+        2
+      ],
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀盐酸酸化",
+    "phenomenon": "亚铁被氧化成铁(III)",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r436": {
+    "reactants": [
+      [
+        "MnO2",
+        1
+      ],
+      [
+        "H2O2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MnSO4",
+        1
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化，过氧化氢作还原剂",
+    "phenomenon": "二氧化锰逐渐溶解并产生氧气",
+    "gas": [
+      "O2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r437": {
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "KI",
+        10
+      ],
+      [
+        "H2SO4",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "K2SO4",
+        6
+      ],
+      [
+        "MnSO4",
+        2
+      ],
+      [
+        "I2",
+        5
+      ],
+      [
+        "H2O",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化",
+    "phenomenon": "紫色褪去，生成碘",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r438": {
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "KI",
+        6
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "MnO2",
+        2
+      ],
+      [
+        "I2",
+        3
+      ],
+      [
+        "KOH",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "近中性，按氧化初期表示",
+    "phenomenon": "紫色减弱，出现二氧化锰与碘",
+    "precipitate": [
+      "MnO2"
+    ],
+    "cardAliases": [
+      [
+        "KI",
+        "KMnO4"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "酸性且硫酸足量",
+        "outcome": "高锰酸根还原为 Mn²⁺；氧化剂过量时碘可能继续氧化。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r439": {
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "NaBr",
+        10
+      ],
+      [
+        "H2SO4",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "MnSO4",
+        2
+      ],
+      [
+        "Na2SO4",
+        5
+      ],
+      [
+        "Br2",
+        5
+      ],
+      [
+        "H2O",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化",
+    "phenomenon": "紫色减弱，生成溴",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r440": {
+    "reactants": [
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "Na2S",
+        3
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "MnO2",
+        2
+      ],
+      [
+        "S",
+        3
+      ],
+      [
+        "KOH",
+        2
+      ],
+      [
+        "NaOH",
+        6
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "近中性，硫化钠适量，以生成硫为例",
+    "phenomenon": "出现二氧化锰及硫",
+    "precipitate": [
+      "MnO2",
+      "S"
+    ],
+    "cardAliases": [
+      [
+        "KMnO4",
+        "Na2S"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "氧化剂过量",
+        "outcome": "硫可能进一步氧化为硫酸根。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r441": {
+    "reactants": [
+      [
+        "Na2O2",
+        2
+      ],
+      [
+        "H2SO4",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸足量，按过氧化氢分解后的总反应",
+    "phenomenon": "放出氧气",
+    "gas": [
+      "O2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "反应初期",
+        "outcome": "可先形成 H₂O₂。"
+      }
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r442": {
+    "reactants": [
+      [
+        "Na2O2",
+        2
+      ],
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        4
+      ],
+      [
+        "H2O",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸足量，按总反应表示",
+    "phenomenon": "放出氧气",
+    "gas": [
+      "O2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "反应初期",
+        "outcome": "可先形成 H₂O₂。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r443": {
+    "reactants": [
+      [
+        "Na2O2",
+        2
+      ],
+      [
+        "SO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "气固接触",
+    "phenomenon": "生成硫酸钠并放出氧气",
+    "gas": [
+      "O2"
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r444": {
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO3",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "氧化钙吸收二氧化硫",
+    "phenomenon": "生成亚硫酸钙",
+    "otherConditions": [
+      {
+        "condition": "有氧气",
+        "outcome": "亚硫酸钙可以继续氧化为硫酸钙。"
+      }
+    ],
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r445": {
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "气固反应",
+    "phenomenon": "生成硫酸钙",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r446": {
+    "reactants": [
+      [
+        "Na2O",
+        1
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "酸性氧化物与碱性氧化物反应",
+    "phenomenon": "生成硫酸钠",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r447": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "C2H5OH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "C2H5ONa",
+        2
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "无水乙醇",
+    "phenomenon": "产生氢气",
+    "gas": [
+      "H2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "含水乙醇",
+        "outcome": "钠会优先与水剧烈反应。"
+      }
+    ],
+    "levels": [
+      301
+    ],
+    "textbook": "人教版高中化学 必修第二册 第七章 有机化合物",
+    "stars": 2
+  },
+  "r448": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "CH3COOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CH3COONa",
+        2
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "酸足量，按总反应表示",
+    "phenomenon": "产生氢气",
+    "gas": [
+      "H2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r449": {
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "CH3COOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Mg(CH3COO)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "醋酸足量",
+    "phenomenon": "镁溶解，放出氢气",
+    "gas": [
+      "H2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r450": {
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "CH3COOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Zn(CH3COO)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "醋酸足量",
+    "phenomenon": "锌逐渐溶解，放出氢气",
+    "gas": [
+      "H2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r451": {
+    "reactants": [
+      [
+        "Fe",
+        1
+      ],
+      [
+        "CH3COOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(CH3COO)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "醋酸足量，避免氧化",
+    "phenomenon": "铁逐渐溶解并产生氢气",
+    "gas": [
+      "H2"
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r452": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "CH3COOH",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "Al(CH3COO)3",
+        2
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "置换",
+    "condition": "常温",
+    "conditionDetail": "醋酸足量，氧化膜影响速率，按形式式表示",
+    "phenomenon": "铝缓慢反应并产生氢气",
+    "gas": [
+      "H2"
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r453": {
+    "reactants": [
+      [
+        "Na",
+        6
+      ],
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        6
+      ],
+      [
+        "Fe(OH)3",
+        2
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铁水溶液",
+    "phenomenon": "产生气体和红褐色沉淀",
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "cardAliases": [
+      [
+        "FeCl3",
+        "Na"
+      ]
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r454": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "硫酸亚铁水溶液，隔绝空气",
+    "phenomenon": "产生气体和浅色沉淀",
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "cardAliases": [
+      [
+        "FeSO4",
+        "Na"
+      ]
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r455": {
+    "reactants": [
+      [
+        "Na",
+        6
+      ],
+      [
+        "AlCl3",
+        2
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        6
+      ],
+      [
+        "Al(OH)3",
+        2
+      ],
+      [
+        "H2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铝水溶液，钠适量",
+    "phenomenon": "产生氢气和白色沉淀",
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Al(OH)3"
+    ],
+    "cardAliases": [
+      [
+        "AlCl3",
+        "Na"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "钠过量",
+        "outcome": "生成的过量氢氧化钠可溶解氢氧化铝。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r456": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "AgNO3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        2
+      ],
+      [
+        "Ag2O",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "硝酸银水溶液，按水参与的总反应表示",
+    "phenomenon": "产生气体与棕褐色沉淀",
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Ag2O"
+    ],
+    "cardAliases": [
+      [
+        "AgNO3",
+        "Na"
+      ]
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r457": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2S",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "固体反应",
+    "phenomenon": "生成硫化钠",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r458": {
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgS",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "固体反应",
+    "phenomenon": "生成硫化镁",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r459": {
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnS",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "固体反应",
+    "phenomenon": "生成硫化锌",
+    "levels": [
+      202
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节 硫及其化合物",
+    "stars": 2
+  },
+  "r460": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "S",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2S3",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "高温",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成硫化铝",
+    "otherConditions": [
+      {
+        "condition": "加水",
+        "outcome": "硫化铝发生水解，生成 Al(OH)₃与 H₂S。"
+      }
+    ],
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r461": {
+    "reactants": [
+      [
+        "Mg",
+        3
+      ],
+      [
+        "N2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Mg3N2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "conditionDetail": "氮气气氛",
+    "phenomenon": "生成氮化镁",
+    "otherConditions": [
+      {
+        "condition": "空气中燃烧",
+        "outcome": "主要生成 MgO，并可能有 Mg₃N₂。"
+      }
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r462": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaBr",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成溴化钠",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r463": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "I2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaI",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成碘化钠",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r464": {
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgBr2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成溴化镁",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r465": {
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "I2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgI2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成碘化镁",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r466": {
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnBr2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成溴化锌",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r467": {
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "I2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "ZnI2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成碘化锌",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r468": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "Br2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "AlBr3",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "常温",
+    "conditionDetail": "无水条件，氧化膜影响反应",
+    "phenomenon": "生成溴化铝",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r469": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "I2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "AlI3",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件，需引发",
+    "phenomenon": "生成碘化铝",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r470": {
+    "reactants": [
+      [
+        "Fe",
+        2
+      ],
+      [
+        "Br2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "FeBr3",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "溴足量",
+    "phenomenon": "生成溴化铁",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r471": {
+    "reactants": [
+      [
+        "Fe",
+        1
+      ],
+      [
+        "I2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeI2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成碘化亚铁",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r472": {
+    "reactants": [
+      [
+        "Cu",
+        1
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuBr2",
+        1
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "溴足量",
+    "phenomenon": "生成溴化铜",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r473": {
+    "reactants": [
+      [
+        "Cu",
+        2
+      ],
+      [
+        "I2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CuI",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水条件",
+    "phenomenon": "生成碘化亚铜",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r474": {
+    "reactants": [
+      [
+        "H2",
+        1
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HBr",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "溴蒸气",
+    "phenomenon": "生成溴化氢",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r475": {
+    "reactants": [
+      [
+        "P",
+        2
+      ],
+      [
+        "Cl2",
+        5
+      ]
+    ],
+    "products": [
+      [
+        "PCl5",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "点燃",
+    "conditionDetail": "氯气过量",
+    "phenomenon": "生成五氯化磷",
+    "otherConditions": [
+      {
+        "condition": "氯气不足",
+        "outcome": "主要生成 PCl₃。"
+      }
+    ],
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r476": {
+    "reactants": [
+      [
+        "Al",
+        2
+      ],
+      [
+        "CuO",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2O3",
+        1
+      ],
+      [
+        "Cu",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "固体铝热反应",
+    "phenomenon": "放热，析出铜",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r477": {
+    "reactants": [
+      [
+        "Al",
+        8
+      ],
+      [
+        "Fe3O4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2O3",
+        4
+      ],
+      [
+        "Fe",
+        9
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "铝热反应",
+    "phenomenon": "生成铁和氧化铝",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r478": {
+    "reactants": [
+      [
+        "Al",
+        4
+      ],
+      [
+        "MnO2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al2O3",
+        2
+      ],
+      [
+        "Mn",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "铝热还原",
+    "phenomenon": "生成锰和氧化铝",
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r479": {
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "CuO",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgO",
+        1
+      ],
+      [
+        "Cu",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "固体反应",
+    "phenomenon": "析出铜",
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r480": {
+    "reactants": [
+      [
+        "Mg",
+        3
+      ],
+      [
+        "Fe2O3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgO",
+        3
+      ],
+      [
+        "Fe",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "固体反应",
+    "phenomenon": "生成铁",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r481": {
+    "reactants": [
+      [
+        "Fe3O4",
+        1
+      ],
+      [
+        "H2",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "Fe",
+        3
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "氢气足量",
+    "phenomenon": "生成铁和水蒸气",
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r482": {
+    "reactants": [
+      [
+        "Fe3O4",
+        1
+      ],
+      [
+        "C",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "Fe",
+        3
+      ],
+      [
+        "CO",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "高温",
+    "conditionDetail": "碳足量，以一氧化碳为含碳产物",
+    "phenomenon": "生成铁和一氧化碳",
+    "gas": [
+      "CO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "温度与碳氧比例变化",
+        "outcome": "含碳产物可含 CO₂。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r483": {
+    "reactants": [
+      [
+        "NO",
+        2
+      ],
+      [
+        "CO",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "N2",
+        1
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "催化",
+    "conditionDetail": "尾气催化净化",
+    "phenomenon": "生成氮气和二氧化碳",
+    "gas": [
+      "N2",
+      "CO2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r484": {
+    "reactants": [
+      [
+        "NO2",
+        2
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "KNO2",
+        1
+      ],
+      [
+        "KNO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱液吸收",
+    "phenomenon": "二氧化氮被吸收",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r485": {
+    "reactants": [
+      [
+        "NO2",
+        4
+      ],
+      [
+        "Ba(OH)2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ba(NO2)2",
+        1
+      ],
+      [
+        "Ba(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱液吸收",
+    "phenomenon": "二氧化氮被吸收",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r486": {
+    "reactants": [
+      [
+        "N2O4",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        1
+      ],
+      [
+        "NaNO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱液吸收",
+    "phenomenon": "二聚体被吸收",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r487": {
+    "reactants": [
+      [
+        "N2O4",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "KNO3",
+        1
+      ],
+      [
+        "KNO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱液吸收",
+    "phenomenon": "二聚体被吸收",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r488": {
+    "reactants": [
+      [
+        "NO",
+        1
+      ],
+      [
+        "NO2",
+        1
+      ],
+      [
+        "KOH",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "KNO2",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "两种氮氧化物等物质的量，碱足量",
+    "phenomenon": "气体被吸收",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r489": {
+    "reactants": [
+      [
+        "NH3",
+        2
+      ],
+      [
+        "CuO",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "N2",
+        1
+      ],
+      [
+        "Cu",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "加热",
+    "conditionDetail": "氨气还原氧化铜",
+    "phenomenon": "黑色氧化铜转红，生成氮气和水",
+    "gas": [
+      "N2"
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r490": {
+    "reactants": [
+      [
+        "NH3",
+        8
+      ],
+      [
+        "Cl2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "NH4Cl",
+        6
+      ],
+      [
+        "N2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氨气足量",
+    "phenomenon": "产生白烟和氮气",
+    "gas": [
+      "N2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "氯气过量",
+        "outcome": "反应产物可能不同，不能沿用这个方程式。"
+      }
+    ],
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r491": {
+    "reactants": [
+      [
+        "AgNO3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ag",
+        2
+      ],
+      [
+        "NO2",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "type": "分解",
+    "condition": "加热",
+    "conditionDetail": "硝酸银受热分解",
+    "phenomenon": "析出银并生成红棕色气体",
+    "gas": [
+      "NO2",
+      "O2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r492": {
+    "reactants": [
+      [
+        "AgCl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ag",
+        2
+      ],
+      [
+        "Cl2",
+        1
+      ]
+    ],
+    "type": "分解",
+    "condition": "常温",
+    "conditionDetail": "光照",
+    "phenomenon": "白色氯化银逐渐变暗",
+    "gas": [
+      "Cl2"
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r493": {
+    "reactants": [
+      [
+        "AgBr",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ag",
+        2
+      ],
+      [
+        "Br2",
+        1
+      ]
+    ],
+    "type": "分解",
+    "condition": "常温",
+    "conditionDetail": "光照",
+    "phenomenon": "浅黄色溴化银逐渐变暗",
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r494": {
+    "reactants": [
+      [
+        "Mg(OH)2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "MgO",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "分解",
+    "condition": "加热",
+    "conditionDetail": "氢氧化镁受热",
+    "phenomenon": "生成氧化镁和水",
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r495": {
+    "reactants": [
+      [
+        "C2H5OH",
+        1
+      ],
+      [
+        "CuO",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3CHO",
+        1
+      ],
+      [
+        "Cu",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "加热",
+    "conditionDetail": "乙醇被氧化为乙醛",
+    "phenomenon": "黑色氧化铜逐渐变红",
+    "levels": [
+      301
+    ],
+    "textbook": "人教版高中化学 必修第二册 第七章 有机化合物",
+    "stars": 2
+  },
+  "r496": {
+    "reactants": [
+      [
+        "CH3COOH",
+        1
+      ],
+      [
+        "C2H5OH",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COOC2H5",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "取代",
+    "condition": "加热",
+    "conditionDetail": "浓硫酸催化，酯化反应",
+    "phenomenon": "生成具有特殊气味的乙酸乙酯",
+    "cardAliases": [
+      [
+        "C2H5OH",
+        "CH3COOH",
+        "H2SO4"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "反应为可逆过程",
+        "outcome": "改变平衡条件会影响产率。"
+      }
+    ],
+    "reversible": true,
+    "levels": [
+      301
+    ],
+    "textbook": "人教版高中化学 必修第二册 第七章 第三节 乙醇与乙酸",
+    "stars": 2
+  },
+  "r497": {
+    "reactants": [
+      [
+        "C2H5OH",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "C2H4",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "分解",
+    "condition": "加热",
+    "conditionDetail": "浓硫酸催化，分子内脱水",
+    "phenomenon": "生成乙烯",
+    "gas": [
+      "C2H4"
+    ],
+    "cardAliases": [
+      [
+        "C2H5OH",
+        "H2SO4"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "温度较低",
+        "outcome": "乙醇可能发生分子间脱水生成乙醚。"
+      }
+    ],
+    "levels": [
+      301
+    ],
+    "textbook": "人教版高中化学 必修第二册 第七章 有机化合物",
+    "stars": 2
+  },
+  "r498": {
+    "reactants": [
+      [
+        "CH4",
+        1
+      ],
+      [
+        "Cl2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3Cl",
+        1
+      ],
+      [
+        "HCl",
+        1
+      ]
+    ],
+    "type": "取代",
+    "condition": "常温",
+    "conditionDetail": "光照，甲烷相对过量，按一氯取代表示",
+    "phenomenon": "氯气颜色减弱，生成氯甲烷和氯化氢",
+    "otherConditions": [
+      {
+        "condition": "氯气继续反应",
+        "outcome": "可逐步生成 CH₂Cl₂、CHCl₃、CCl₄。"
+      }
+    ],
+    "levels": [
+      301
+    ],
+    "textbook": "人教版高中化学 必修第二册 第七章 有机化合物",
+    "stars": 2
+  },
+  "r499": {
+    "reactants": [
+      [
+        "KClO3",
+        1
+      ],
+      [
+        "HCl",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "KCl",
+        1
+      ],
+      [
+        "Cl2",
+        3
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "浓盐酸足量，按氯气为主要含氯产物表示",
+    "phenomenon": "生成黄绿色气体",
+    "gas": [
+      "Cl2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "反应条件变化",
+        "outcome": "可能伴随其他含氯氧化产物。"
+      }
+    ],
+    "levels": [
+      8
+    ],
+    "textbook": "人教版高中化学 必修第一册 第一章 第二、三节（离子反应与氧化还原规律应用）",
+    "stars": 2
+  },
+  "r500": {
+    "reactants": [
+      [
+        "AlCl3",
+        1
+      ],
+      [
+        "H2O",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Al(OH)3",
+        1
+      ],
+      [
+        "HCl",
+        3
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，形式式表示微弱的水解平衡",
+    "phenomenon": "溶液呈酸性，一般没有明显沉淀",
+    "otherConditions": [
+      {
+        "condition": "加碱",
+        "outcome": "推动水解并可能形成氢氧化铝沉淀。"
+      }
+    ],
+    "reversible": true,
+    "levels": [
+      201
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第二节、第四章 第二节（铝及其化合物）",
+    "stars": 2
+  },
+  "r501": {
+    "reactants": [
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，形式式表示，避免空气氧化",
+    "phenomenon": "溶液呈弱酸性，一般无明显沉淀",
+    "reversible": true,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r502": {
+    "reactants": [
+      [
+        "FeSO4",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "type": "水解",
+    "condition": "常温",
+    "conditionDetail": "水溶液，形式式表示，避免空气氧化",
+    "phenomenon": "溶液呈弱酸性，一般无明显沉淀",
+    "reversible": true,
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r503": {
+    "reactants": [
+      [
+        "Br2",
+        3
+      ],
+      [
+        "FeCl2",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        4
+      ],
+      [
+        "FeBr3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液，按混合盐的形式式表示",
+    "phenomenon": "亚铁被氧化，溴的颜色减弱",
+    "levels": [
+      5
+    ],
+    "textbook": "人教版高中化学 必修第一册 第二章 第二节 氯及其化合物",
+    "stars": 2
+  },
+  "r504": {
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "FeCl2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        2
+      ],
+      [
+        "Fe(OH)2",
+        1
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化亚铁水溶液，按总反应表示",
+    "phenomenon": "产生氢气及浅色沉淀",
+    "gas": [
+      "H2"
+    ],
+    "precipitate": [
+      "Fe(OH)2"
+    ],
+    "cardAliases": [
+      [
+        "FeCl2",
+        "Na"
+      ]
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r505": {
+    "reactants": [
+      [
+        "NO2",
+        4
+      ],
+      [
+        "Ca(OH)2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Ca(NO2)2",
+        1
+      ],
+      [
+        "Ca(NO3)2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碱液吸收",
+    "phenomenon": "二氧化氮被吸收",
+    "levels": [
+      203
+    ],
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节 氮及其化合物",
+    "stars": 2
+  },
+  "r506": {
+    "reactants": [
+      [
+        "FeCl2",
+        10
+      ],
+      [
+        "KMnO4",
+        2
+      ],
+      [
+        "H2SO4",
+        9
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        6
+      ],
+      [
+        "Fe2(SO4)3",
+        2
+      ],
+      [
+        "MnSO4",
+        2
+      ],
+      [
+        "K2SO4",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ],
+      [
+        "H2O",
+        8
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化，低氯离子浓度，按混合盐形式式表示",
+    "phenomenon": "紫色减弱，亚铁被氧化",
+    "otherConditions": [
+      {
+        "condition": "氯离子浓度较高",
+        "outcome": "可能出现氯离子氧化的副反应，标准亚铁滴定宜用硫酸亚铁体系。"
+      }
+    ],
+    "levels": [
+      7
+    ],
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁及其化合物",
+    "stars": 2
+  },
+  "r507": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "Zn",
+        1
+      ],
+      [
+        "FeCl3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "ZnCl2",
+        1
+      ],
+      [
+        "FeCl2",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铁水溶液过量",
+    "phenomenon": "锌溶解，Fe³⁺还原为 Fe²⁺",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "锌过量",
+        "outcome": "还能进一步还原亚铁离子，析出铁。"
+      }
+    ]
+  },
+  "r508": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "Mg",
+        1
+      ],
+      [
+        "FeCl3",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "MgCl2",
+        1
+      ],
+      [
+        "FeCl2",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铁水溶液过量",
+    "phenomenon": "镁溶解，Fe³⁺还原为 Fe²⁺",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "镁过量",
+        "outcome": "可继续还原亚铁离子并可能与水反应。"
+      }
+    ]
+  },
+  "r509": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "Al",
+        1
+      ],
+      [
+        "FeCl3",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "AlCl3",
+        1
+      ],
+      [
+        "FeCl2",
+        3
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "氯化铁水溶液过量，铝氧化膜被侵蚀",
+    "phenomenon": "铝溶解，Fe³⁺被还原",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "铝过量",
+        "outcome": "可继续还原亚铁离子。"
+      }
+    ]
+  },
+  "r510": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "CuSO4",
+        2
+      ],
+      [
+        "KI",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "CuI",
+        2
+      ],
+      [
+        "I2",
+        1
+      ],
+      [
+        "K2SO4",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "碘化钾水溶液足量",
+    "phenomenon": "产生碘化亚铜白色沉淀及碘",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "precipitate": [
+      "CuI"
+    ]
+  },
+  "r511": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "FeSO4",
+        6
+      ],
+      [
+        "H2O2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "Fe2(SO4)3",
+        2
+      ],
+      [
+        "Fe(OH)3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "未额外加入强酸，按铁(III)部分水解的总式表示",
+    "phenomenon": "Fe²⁺被氧化，可能出现红褐色沉淀",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "硫酸酸化",
+        "outcome": "铁(III)主要以溶解态存在，按酸性条件平衡式计算。"
+      }
+    ]
+  },
+  "r512": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "FeCl2",
+        6
+      ],
+      [
+        "H2O2",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "FeCl3",
+        4
+      ],
+      [
+        "Fe(OH)3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "未额外加入强酸，按部分铁(III)水解表示",
+    "phenomenon": "Fe²⁺被氧化，可能出现红褐色沉淀",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "precipitate": [
+      "Fe(OH)3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "盐酸酸化",
+        "outcome": "铁(III)主要以溶解态存在。"
+      }
+    ]
+  },
+  "r513": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "FeCl3",
+        2
+      ],
+      [
+        "H2O2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "FeCl2",
+        2
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "HCl",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "酸性水溶液，按过氧化氢作还原剂的情形",
+    "phenomenon": "铁(III)可被还原并产生氧气",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "gas": [
+      "O2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "其他 pH 和投料比",
+        "outcome": "铁离子也可催化过氧化氢分解。"
+      }
+    ]
+  },
+  "r514": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "FeSO4",
+        4
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "H2SO4",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Fe2(SO4)3",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化、有氧",
+    "phenomenon": "亚铁逐渐被氧化为铁(III)",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2
+  },
+  "r515": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "CH3COOH",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CH3COONa",
+        1
+      ],
+      [
+        "NaHSO3",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "醋酸适量",
+    "phenomenon": "亚硫酸根结合质子",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "强酸足量",
+        "outcome": "亚硫酸根进一步变成 SO₂和水。"
+      }
+    ]
+  },
+  "r516": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "NH4Cl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHCO3",
+        1
+      ],
+      [
+        "NaCl",
+        1
+      ],
+      [
+        "NH3",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "加热",
+    "conditionDetail": "水溶液，碳酸钠相对足量，按氨逸出阶段表示",
+    "phenomenon": "产生氨",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2,
+    "gas": [
+      "NH3"
+    ]
+  },
+  "r517": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "NH4Cl",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHS",
+        1
+      ],
+      [
+        "NaCl",
+        1
+      ],
+      [
+        "NH3",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "加热",
+    "conditionDetail": "硫化钠相对足量",
+    "phenomenon": "产生氨",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2,
+    "gas": [
+      "NH3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "铵盐相对过量",
+        "outcome": "可能伴随硫化氢生成。"
+      }
+    ]
+  },
+  "r518": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na",
+        2
+      ],
+      [
+        "H2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaH",
+        2
+      ]
+    ],
+    "type": "化合",
+    "condition": "加热",
+    "conditionDetail": "无水氢气",
+    "phenomenon": "形成氢化钠",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "otherConditions": [
+      {
+        "condition": "遇水",
+        "outcome": "氢化钠放出氢气并形成氢氧化钠。"
+      }
+    ]
+  },
+  "r519": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "CaO",
+        1
+      ],
+      [
+        "NH4Cl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "CaCl2",
+        1
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "加热",
+    "conditionDetail": "固体混合，按总反应表示",
+    "phenomenon": "放出氨",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2,
+    "gas": [
+      "NH3"
+    ]
+  },
+  "r520": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "Na2O",
+        1
+      ],
+      [
+        "NH4Cl",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "NaCl",
+        2
+      ],
+      [
+        "NH3",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "加热",
+    "conditionDetail": "碱性氧化物与铵盐，按总式表示",
+    "phenomenon": "放出氨",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2,
+    "gas": [
+      "NH3"
+    ]
+  },
+  "r521": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO3",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "湿法脱硫，二氧化硫适量，按总反应表示",
+    "phenomenon": "二氧化硫被石灰石吸收并产生二氧化碳",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "有氧气",
+        "outcome": "亚硫酸钙可继续氧化成硫酸钙。"
+      }
+    ]
+  },
+  "r522": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "CaCO3",
+        2
+      ],
+      [
+        "SO2",
+        2
+      ],
+      [
+        "O2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        2
+      ],
+      [
+        "CO2",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "石灰石湿法脱硫的含氧总反应",
+    "phenomenon": "形成硫酸钙，放出二氧化碳",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r523": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "CaCO3",
+        1
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO4",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "加热",
+    "conditionDetail": "气固反应",
+    "phenomenon": "生成硫酸钙并放出二氧化碳",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r524": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na2CO3",
+        1
+      ],
+      [
+        "SO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "按酸性氧化物与碳酸盐总反应表示",
+    "phenomenon": "生成硫酸钠与二氧化碳",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ]
+  },
+  "r525": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Ca(HCO3)2",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "CaSO3",
+        1
+      ],
+      [
+        "CO2",
+        2
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "type": "产气",
+    "condition": "常温",
+    "conditionDetail": "二氧化硫适量",
+    "phenomenon": "生成沉淀与二氧化碳",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "CO2"
+    ],
+    "precipitate": [
+      "CaSO3"
+    ],
+    "otherConditions": [
+      {
+        "condition": "SO₂过量",
+        "outcome": "可形成可溶性的亚硫酸氢盐。"
+      }
+    ]
+  },
+  "r526": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHS",
+        1
+      ],
+      [
+        "NaHCO3",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "二氧化碳少量，水溶液",
+    "phenomenon": "硫离子结合质子",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "CO2",
+        "Na2S"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "二氧化碳过量",
+        "outcome": "可生成 NaHCO₃与 H₂S。"
+      }
+    ]
+  },
+  "r527": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "CO2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHSO3",
+        1
+      ],
+      [
+        "NaHCO3",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "常温",
+    "conditionDetail": "含水介质，按酸式盐形成表示",
+    "phenomenon": "有酸碱转化",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "CO2",
+        "Na2SO3"
+      ]
+    ]
+  },
+  "r528": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na2O2",
+        1
+      ],
+      [
+        "H2S",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaOH",
+        2
+      ],
+      [
+        "S",
+        1
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "过氧化钠适量，含水介质",
+    "phenomenon": "形成硫，溶液碱性增强",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "precipitate": [
+      "S"
+    ],
+    "otherConditions": [
+      {
+        "condition": "过氧化物过量",
+        "outcome": "硫可进一步氧化。"
+      }
+    ]
+  },
+  "r529": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na2O2",
+        1
+      ],
+      [
+        "Na2SO3",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ],
+      [
+        "NaOH",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液",
+    "phenomenon": "亚硫酸根被氧化为硫酸根",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "cardAliases": [
+      [
+        "Na2O2",
+        "Na2SO3"
+      ]
+    ]
+  },
+  "r530": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Na2O2",
+        1
+      ],
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "S",
+        1
+      ],
+      [
+        "NaOH",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液，氧化剂适量",
+    "phenomenon": "硫化钠被氧化，出现淡黄色硫",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "precipitate": [
+      "S"
+    ],
+    "cardAliases": [
+      [
+        "Na2O2",
+        "Na2S"
+      ]
+    ],
+    "otherConditions": [
+      {
+        "condition": "氧化剂过量",
+        "outcome": "硫可继续氧化为硫酸根。"
+      }
+    ]
+  },
+  "r531": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Cl2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "AgNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgCl",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ],
+      [
+        "HClO",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "水溶液，氯水中氯离子被沉淀",
+    "phenomenon": "白色氯化银沉淀",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "precipitate": [
+      "AgCl"
+    ],
+    "cardAliases": [
+      [
+        "AgNO3",
+        "Cl2"
+      ]
+    ]
+  },
+  "r532": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "Br2",
+        1
+      ],
+      [
+        "H2O",
+        1
+      ],
+      [
+        "AgNO3",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "AgBr",
+        1
+      ],
+      [
+        "HNO3",
+        1
+      ],
+      [
+        "HBrO",
+        1
+      ]
+    ],
+    "type": "沉淀",
+    "condition": "常温",
+    "conditionDetail": "溴水中溴离子被沉淀",
+    "phenomenon": "浅黄色溴化银沉淀",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "precipitate": [
+      "AgBr"
+    ],
+    "cardAliases": [
+      [
+        "AgNO3",
+        "Br2"
+      ]
+    ]
+  },
+  "r533": {
+    "levels": [
+      301
+    ],
+    "reactants": [
+      [
+        "C2H5OH",
+        5
+      ],
+      [
+        "KMnO4",
+        4
+      ],
+      [
+        "H2SO4",
+        6
+      ]
+    ],
+    "products": [
+      [
+        "CH3COOH",
+        5
+      ],
+      [
+        "MnSO4",
+        4
+      ],
+      [
+        "K2SO4",
+        2
+      ],
+      [
+        "H2O",
+        11
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硫酸酸化，氧化剂足量",
+    "phenomenon": "紫色减弱，乙醇被氧化至乙酸",
+    "textbook": "人教版高中化学 必修第二册 第七章 第三节（乙醇与乙酸）",
+    "stars": 2
+  },
+  "r534": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "KI",
+        6
+      ],
+      [
+        "HNO3",
+        8
+      ]
+    ],
+    "products": [
+      [
+        "KNO3",
+        6
+      ],
+      [
+        "I2",
+        3
+      ],
+      [
+        "NO",
+        2
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "稀硝酸，按生成碘的情形",
+    "phenomenon": "出现碘的颜色与气体",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2,
+    "gas": [
+      "NO"
+    ],
+    "otherConditions": [
+      {
+        "condition": "强氧化剂过量",
+        "outcome": "碘也可能进一步氧化成碘酸盐。"
+      }
+    ]
+  },
+  "r535": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NaBr",
+        2
+      ],
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "products": [
+      [
+        "NaNO3",
+        2
+      ],
+      [
+        "Br2",
+        1
+      ],
+      [
+        "NO2",
+        2
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "浓硝酸，按溴离子氧化表示",
+    "phenomenon": "产生溴及红棕色气体",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2,
+    "gas": [
+      "NO2"
+    ]
+  },
+  "r536": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "NaCl",
+        1
+      ],
+      [
+        "H2SO4",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "NaHSO4",
+        1
+      ],
+      [
+        "HCl",
+        1
+      ]
+    ],
+    "type": "复分解",
+    "condition": "加热",
+    "conditionDetail": "固体食盐与浓硫酸，按酸式盐阶段表示",
+    "phenomenon": "产生氯化氢",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "HCl"
+    ],
+    "otherConditions": [
+      {
+        "condition": "更高温度、食盐足量",
+        "outcome": "可主要生成 Na₂SO₄。"
+      }
+    ]
+  },
+  "r537": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "NaBr",
+        2
+      ],
+      [
+        "H2SO4",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "NaHSO4",
+        2
+      ],
+      [
+        "Br2",
+        1
+      ],
+      [
+        "SO2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "加热",
+    "conditionDetail": "浓硫酸过量，按酸式盐表示",
+    "phenomenon": "生成溴和二氧化硫",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "SO2"
+    ],
+    "otherConditions": [
+      {
+        "condition": "稀硫酸水溶液",
+        "outcome": "不发生这种氧化还原。"
+      }
+    ]
+  },
+  "r538": {
+    "levels": [
+      202
+    ],
+    "reactants": [
+      [
+        "KI",
+        8
+      ],
+      [
+        "H2SO4",
+        9
+      ]
+    ],
+    "products": [
+      [
+        "KHSO4",
+        8
+      ],
+      [
+        "I2",
+        4
+      ],
+      [
+        "H2S",
+        1
+      ],
+      [
+        "H2O",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "浓硫酸过量，以还原至硫化氢的一种情形表示",
+    "phenomenon": "产生碘和硫化氢",
+    "textbook": "人教版高中化学 必修第二册 第五章 第一节（硫及其化合物及氧化还原规律应用）",
+    "stars": 2,
+    "gas": [
+      "H2S"
+    ],
+    "otherConditions": [
+      {
+        "condition": "投料比和条件变化",
+        "outcome": "硫酸的还原产物也可能为 SO₂或 S。"
+      }
+    ]
+  },
+  "r539": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "N2O4",
+        2
+      ],
+      [
+        "O2",
+        1
+      ],
+      [
+        "H2O",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "HNO3",
+        4
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "用水吸收，氧气足量",
+    "phenomenon": "气体被吸收形成硝酸",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2
+  },
+  "r540": {
+    "levels": [
+      203
+    ],
+    "reactants": [
+      [
+        "NO2",
+        2
+      ],
+      [
+        "H2O2",
+        1
+      ]
+    ],
+    "products": [
+      [
+        "HNO3",
+        2
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "水溶液，过氧化氢吸收氧化",
+    "phenomenon": "红棕色气体被吸收",
+    "textbook": "人教版高中化学 必修第二册 第五章 第二节（氮及其化合物）",
+    "stars": 2
+  },
+  "r541": {
+    "levels": [
+      7
+    ],
+    "reactants": [
+      [
+        "Fe(OH)3",
+        2
+      ],
+      [
+        "H2S",
+        3
+      ]
+    ],
+    "products": [
+      [
+        "FeS",
+        2
+      ],
+      [
+        "S",
+        1
+      ],
+      [
+        "H2O",
+        6
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "湿润固体，硫化氢吸收",
+    "phenomenon": "固体变黑并可能析出硫",
+    "textbook": "人教版高中化学 必修第一册 第三章 第一节（铁及其化合物）",
+    "stars": 2,
+    "precipitate": [
+      "FeS",
+      "S"
     ]
   }
 }

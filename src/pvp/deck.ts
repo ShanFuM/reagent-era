@@ -1,5 +1,6 @@
 import deckData from '../../data/duel-decks.json';
-import { REACTIONS, lookupListedReaction, reactionCardOptions } from '../engine/data';
+import { REACTIONS, lookupListedReaction, reactionCardOptions, substance } from '../engine/data';
+import { conditionText } from '../engine/equation';
 import type { Reaction } from '../engine/data';
 
 export const DUEL_HAND_SIZE = 9;
@@ -32,6 +33,19 @@ export function duelReaction(cards: string[]): { id: string; reaction: Reaction 
 const variants = Object.keys(REACTIONS).flatMap((id) => reactionCardOptions(id)
   .filter((cards) => duelReaction(cards)?.id === id)
   .map((cards) => ({ id, cards })));
+
+/** 只提示当前手牌中恰好缺少的一种反应物；不把未收录的组合解释成绝对不反应。 */
+export function duelSelectionHint(selected: string[], hand: string[]): string {
+  if (selected.length > 0 && selected.length < 3 && new Set(selected).size === selected.length) {
+    const match = variants.find(({ cards }) => cards.length === selected.length + 1 &&
+      selected.every(id => cards.includes(id)) && cards.every(id => hand.includes(id)));
+    if (match) {
+      const missing = match.cards.find(id => !selected.includes(id))!;
+      return `试试再加入${substance(missing).name}，反应条件为${conditionText(REACTIONS[match.id])}。`;
+    }
+  }
+  return '这组试剂暂未匹配到对战题库中的反应，请检查所需条件和其他反应物后重选。';
+}
 
 export function optionsFor(hand: string[]) {
   const cards = new Set(hand);

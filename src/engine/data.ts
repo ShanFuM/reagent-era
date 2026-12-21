@@ -13,6 +13,7 @@ export type ReactionType =
   | '燃烧'
   | '氧化还原'
   | '水解'
+  | '取代'
   | '复分解';
 
 export interface Substance {

@@ -628,5 +628,330 @@
     "name": "硝酸铝",
     "formula": "Al(NO3)3",
     "kind": "盐"
+  },
+  "Ag2SO4": {
+    "name": "硫酸银",
+    "formula": "Ag2SO4",
+    "kind": "盐"
+  },
+  "Fe(NO3)2": {
+    "name": "硝酸亚铁",
+    "formula": "Fe(NO3)2",
+    "kind": "盐"
+  },
+  "Ag2SO3": {
+    "name": "亚硫酸银",
+    "formula": "Ag2SO3",
+    "kind": "盐"
+  },
+  "Zn(NO3)2": {
+    "name": "硝酸锌",
+    "formula": "Zn(NO3)2",
+    "kind": "盐"
+  },
+  "Ba(CH3COO)2": {
+    "name": "乙酸钡",
+    "formula": "Ba(CH3COO)2",
+    "kind": "盐"
+  },
+  "BaS": {
+    "name": "硫化钡",
+    "formula": "BaS",
+    "kind": "盐"
+  },
+  "BaSO3": {
+    "name": "亚硫酸钡",
+    "formula": "BaSO3",
+    "kind": "盐"
+  },
+  "Ca(CH3COO)2": {
+    "name": "乙酸钙",
+    "formula": "Ca(CH3COO)2",
+    "kind": "盐"
+  },
+  "Cu(CH3COO)2": {
+    "name": "乙酸铜",
+    "formula": "Cu(CH3COO)2",
+    "kind": "盐"
+  },
+  "Fe(CH3COO)2": {
+    "name": "乙酸亚铁",
+    "formula": "Fe(CH3COO)2",
+    "kind": "盐"
+  },
+  "Fe(CH3COO)3": {
+    "name": "乙酸铁",
+    "formula": "Fe(CH3COO)3",
+    "kind": "盐"
+  },
+  "CH3COOK": {
+    "name": "乙酸钾",
+    "formula": "CH3COOK",
+    "kind": "盐"
+  },
+  "Mg(CH3COO)2": {
+    "name": "乙酸镁",
+    "formula": "Mg(CH3COO)2",
+    "kind": "盐"
+  },
+  "K2CO3": {
+    "name": "碳酸钾",
+    "formula": "K2CO3",
+    "kind": "盐"
+  },
+  "CaSO3": {
+    "name": "亚硫酸钙",
+    "formula": "CaSO3",
+    "kind": "盐"
+  },
+  "CuS": {
+    "name": "硫化铜",
+    "formula": "CuS",
+    "kind": "盐"
+  },
+  "FeCO3": {
+    "name": "碳酸亚铁",
+    "formula": "FeCO3",
+    "kind": "盐"
+  },
+  "FeSO3": {
+    "name": "亚硫酸亚铁",
+    "formula": "FeSO3",
+    "kind": "盐"
+  },
+  "K2S": {
+    "name": "硫化钾",
+    "formula": "K2S",
+    "kind": "盐"
+  },
+  "K2SO3": {
+    "name": "亚硫酸钾",
+    "formula": "K2SO3",
+    "kind": "盐"
+  },
+  "Ca(HS)2": {
+    "name": "硫氢化钙",
+    "formula": "Ca(HS)2",
+    "kind": "盐"
+  },
+  "CaS": {
+    "name": "硫化钙",
+    "formula": "CaS",
+    "kind": "盐"
+  },
+  "K[Al(OH)4]": {
+    "name": "四羟基合铝酸钾",
+    "formula": "K[Al(OH)4]",
+    "kind": "盐"
+  },
+  "(NH4)2SO4": {
+    "name": "硫酸铵",
+    "formula": "(NH4)2SO4",
+    "kind": "盐"
+  },
+  "CH3COONH4": {
+    "name": "乙酸铵",
+    "formula": "CH3COONH4",
+    "kind": "盐"
+  },
+  "NH4HS": {
+    "name": "硫氢化铵",
+    "formula": "NH4HS",
+    "kind": "盐"
+  },
+  "(NH4)2SO3": {
+    "name": "亚硫酸铵",
+    "formula": "(NH4)2SO3",
+    "kind": "盐"
+  },
+  "[Ag(NH3)2]Cl": {
+    "name": "氯化二氨合银(I)",
+    "formula": "[Ag(NH3)2]Cl",
+    "kind": "盐"
+  },
+  "[Ag(NH3)2]Br": {
+    "name": "溴化二氨合银(I)",
+    "formula": "[Ag(NH3)2]Br",
+    "kind": "盐"
+  },
+  "KClO": {
+    "name": "次氯酸钾",
+    "formula": "KClO",
+    "kind": "盐"
+  },
+  "Ba(ClO)2": {
+    "name": "次氯酸钡",
+    "formula": "Ba(ClO)2",
+    "kind": "盐"
+  },
+  "NaBrO": {
+    "name": "次溴酸钠",
+    "formula": "NaBrO",
+    "kind": "盐"
+  },
+  "KBrO": {
+    "name": "次溴酸钾",
+    "formula": "KBrO",
+    "kind": "盐"
+  },
+  "NaI": {
+    "name": "碘化钠",
+    "formula": "NaI",
+    "kind": "盐"
+  },
+  "NaIO3": {
+    "name": "碘酸钠",
+    "formula": "NaIO3",
+    "kind": "盐"
+  },
+  "KIO3": {
+    "name": "碘酸钾",
+    "formula": "KIO3",
+    "kind": "盐"
+  },
+  "FeBr3": {
+    "name": "溴化铁",
+    "formula": "FeBr3",
+    "kind": "盐"
+  },
+  "C2H5ONa": {
+    "name": "乙醇钠",
+    "formula": "C2H5ONa",
+    "kind": "有机物"
+  },
+  "Zn(CH3COO)2": {
+    "name": "乙酸锌",
+    "formula": "Zn(CH3COO)2",
+    "kind": "盐"
+  },
+  "Al(CH3COO)3": {
+    "name": "乙酸铝",
+    "formula": "Al(CH3COO)3",
+    "kind": "盐"
+  },
+  "MgS": {
+    "name": "硫化镁",
+    "formula": "MgS",
+    "kind": "盐"
+  },
+  "ZnS": {
+    "name": "硫化锌",
+    "formula": "ZnS",
+    "kind": "盐"
+  },
+  "Al2S3": {
+    "name": "硫化铝",
+    "formula": "Al2S3",
+    "kind": "盐"
+  },
+  "Mg3N2": {
+    "name": "氮化镁",
+    "formula": "Mg3N2",
+    "kind": "盐"
+  },
+  "MgBr2": {
+    "name": "溴化镁",
+    "formula": "MgBr2",
+    "kind": "盐"
+  },
+  "MgI2": {
+    "name": "碘化镁",
+    "formula": "MgI2",
+    "kind": "盐"
+  },
+  "ZnBr2": {
+    "name": "溴化锌",
+    "formula": "ZnBr2",
+    "kind": "盐"
+  },
+  "ZnI2": {
+    "name": "碘化锌",
+    "formula": "ZnI2",
+    "kind": "盐"
+  },
+  "AlBr3": {
+    "name": "溴化铝",
+    "formula": "AlBr3",
+    "kind": "盐"
+  },
+  "AlI3": {
+    "name": "碘化铝",
+    "formula": "AlI3",
+    "kind": "盐"
+  },
+  "FeI2": {
+    "name": "碘化亚铁",
+    "formula": "FeI2",
+    "kind": "盐"
+  },
+  "CuBr2": {
+    "name": "溴化铜",
+    "formula": "CuBr2",
+    "kind": "盐"
+  },
+  "CuI": {
+    "name": "碘化亚铜",
+    "formula": "CuI",
+    "kind": "盐"
+  },
+  "PCl5": {
+    "name": "五氯化磷",
+    "formula": "PCl5",
+    "kind": "盐"
+  },
+  "Mn": {
+    "name": "锰",
+    "formula": "Mn",
+    "kind": "单质"
+  },
+  "KNO2": {
+    "name": "亚硝酸钾",
+    "formula": "KNO2",
+    "kind": "盐"
+  },
+  "Ba(NO2)2": {
+    "name": "亚硝酸钡",
+    "formula": "Ba(NO2)2",
+    "kind": "盐"
+  },
+  "CH3CHO": {
+    "name": "乙醛",
+    "formula": "CH3CHO",
+    "kind": "有机物"
+  },
+  "CH3COOC2H5": {
+    "name": "乙酸乙酯",
+    "formula": "CH3COOC2H5",
+    "kind": "有机物"
+  },
+  "C2H4": {
+    "name": "乙烯",
+    "formula": "C2H4",
+    "kind": "有机物"
+  },
+  "CH3Cl": {
+    "name": "一氯甲烷",
+    "formula": "CH3Cl",
+    "kind": "有机物"
+  },
+  "Ca(NO2)2": {
+    "name": "亚硝酸钙",
+    "formula": "Ca(NO2)2",
+    "kind": "盐"
+  },
+  "NaH": {
+    "name": "氢化钠",
+    "formula": "NaH",
+    "kind": "盐"
+  },
+  "KHSO4": {
+    "name": "硫酸氢钾",
+    "formula": "KHSO4",
+    "kind": "盐"
+  },
+  "NaHSO4": {
+    "name": "硫酸氢钠",
+    "formula": "NaHSO4",
+    "kind": "盐"
   }
 }

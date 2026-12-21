@@ -29,7 +29,7 @@ const warnings = [];
 const fail = (msg) => errors.push(msg);
 const warn = (msg) => warnings.push(msg);
 
-const REACTION_TYPES = ['置换', '中和', '沉淀', '产气', '分解', '化合', '燃烧', '氧化还原', '水解', '复分解'];
+const REACTION_TYPES = ['置换', '中和', '沉淀', '产气', '分解', '化合', '燃烧', '氧化还原', '水解', '复分解', '取代'];
 
 // ---------- 1. 物质表 ----------
 for (const [id, s] of Object.entries(substances)) {

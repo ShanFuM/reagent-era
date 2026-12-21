@@ -96,7 +96,7 @@ const CASES: Case[] = [
   { pair: ['HCl', 'FeS'], expect: true, products: ['FeCl2', 'H2S'], gas: ['H2S'] },
   { pair: ['HCl', 'Na2SO3'], expect: true, products: ['NaCl', 'SO2', 'H2O'], gas: ['SO2'] },
   { pair: ['HCl', 'CH3COONa'], expect: true, products: ['CH3COOH', 'NaCl'], gas: [] },
-  { pair: ['HNO3', 'Na2SO3'], expect: false, note: '氧化性酸不套用产气规则' },
+  { pair: ['HNO3', 'Na2SO3'], expect: true, products: ['Na2SO4', 'NO', 'H2O'], gas: ['NO'], note: '稀硝酸氧化亚硫酸根，不能按非氧化性酸的产气反应处理' },
   { pair: ['H2SO4', 'BaCl2'], expect: true },
 
   // —— 氧化还原特例 ——

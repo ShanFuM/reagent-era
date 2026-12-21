@@ -94,10 +94,10 @@ const repeat = submitSelection({ ...fallback, selected: [0, 1] });
 assert.equal(repeat.reactionCounts[iron], 2);
 assert.equal(repeat.lastResult?.reactionKey, iron);
 
-const generated = lookupReaction(['Mg', 'CuSO4'])?.id;
+const generated = lookupReaction(['Mg', 'CuCl2'])?.id;
 const magnesiumAcid = lookupReaction(['Mg', 'HCl'])?.id;
 assert(generated?.startsWith('gen:') && magnesiumAcid);
-const generatedBattle = createBattle({ ...smallLevel, shelf: ['Mg', 'CuSO4', 'HCl'] });
+const generatedBattle = createBattle({ ...smallLevel, shelf: ['Mg', 'CuCl2', 'HCl'] });
 const generatedFallback = advance({ ...generatedBattle, phase: 'resolving', reactionCounts: { [magnesiumAcid]: 1 } });
 assert.equal(lookupReaction(generatedFallback.hand.slice(0, 2))?.id, generated);
 
