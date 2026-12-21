@@ -299,8 +299,10 @@ function Lobby({ room, enabled, connecting, send, cancel, backToResult }: {
   const finished = room?.phase === 'finish';
   const chemist = CHEMISTS[inspected];
   const copy = async () => {
-    try { await navigator.clipboard.writeText(location.href); setCopied(true); }
-    catch { window.prompt('复制邀请链接', location.href); }
+    const invitation = new URL(location.href);
+    invitation.searchParams.delete('desktopFallback');
+    try { await navigator.clipboard.writeText(invitation.href); setCopied(true); }
+    catch { window.prompt('复制邀请链接', invitation.href); }
   };
   return <div className="duel-lobby">
     <div className="duel-lobby-status">

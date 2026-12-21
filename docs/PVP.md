@@ -23,3 +23,7 @@
 4. 部署后访问 `https://reagent-era.pages.dev/api/pvp/health`，再运行 `node scripts/duel-online.mjs https://reagent-era.pages.dev/api/pvp https://reagent-era.pages.dev` 验证同域名的 HTTP、WebSocket、断线重连及完整对局。国内可达性需在实际国内网络验证。
 
 席位凭证仅在创建或加入时发给对应客户端。房间服务只发本人的手牌、当前反应和双方可公开状态，双方操作在揭晓前保密。选人面板展示八位祝福继承者以及对应真实化学家的史实、肖像与来源。对战显示相向站立的全身继承者和对应的研究主题特效，祝福强化以实际结算为准。单文件中的「闯关模式」可以离线玩，「双人对战」按钮会在浏览器中打开正式线上版本。
+
+## Windows 独立运行包
+
+Windows EXE 同时内置完整网页构建和单文件构建。Electron 在游戏专用会话以正式站域名加载本地资源，好友房 HTTP 请求和 WebSocket 使用原 Pages 同域名联机入口。闯关无需网络，双人对战需要网络，网页版玩家与 EXE 玩家可使用同一房间码。启动器如遇 Electron 启动失败，可通过 Edge 应用窗口进入同一在线对战页面。发布前执行 `pnpm build`、`pnpm build:single` 和 `node --test scripts/windows/desktop-protocol.test.cjs`，然后重新打包 EXE。

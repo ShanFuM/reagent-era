@@ -7,6 +7,7 @@ interface ModeActions {
   duel: () => void;
   back: () => void;
   opensOnline: boolean;
+  opensInWindow?: boolean;
 }
 
 export default function TitleScreen({ onStart, modes, audioControl }: {
@@ -31,7 +32,7 @@ export default function TitleScreen({ onStart, modes, audioControl }: {
           </div>
           <div className="title-mode-foot">
             <SoundButton sound="back" className="btn-ghost small" onClick={modes.back}>返回</SoundButton>
-            {modes.opensOnline && <span>双人对战将在浏览器中打开在线版。</span>}
+            {modes.opensOnline && <span>{modes.opensInWindow ? '双人对战需要网络连接，将在本窗口内打开。' : '双人对战将在浏览器中打开在线版。'}</span>}
           </div>
         </div> : <div className="title-actions">
           <SoundButton sound="enter" className="btn-primary big" onClick={onStart}>
