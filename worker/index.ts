@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { isChemist } from '../src/pvp/chemists';
 import type { ChemistId } from '../src/pvp/chemists';
-import { coefficientsOf, duelReaction, MAX_HP, otherSeat, REVEAL_MS, ROUND_MS,
+import { applyDuelSwap, canDuelSwap, coefficientsOf, duelReaction, MAX_HP, optionsFor, otherSeat, REVEAL_MS, ROUND_MS,
   settleDuel, shuffledHands, swapOptionsForRound } from '../src/pvp/rules';
 import type { Attack, Fighter, Move, SeatIndex } from '../src/pvp/rules';
 import { ROOM_CODE, SOCKET_PROTOCOL } from '../src/pvp/protocol';
@@ -36,6 +36,7 @@ interface Room {
   attacks: [Attack, Attack] | null;
   history?: RoundRecord[];
   difficultyDamage?: boolean;
+  rebalancedBlessings?: boolean;
 }
 interface SocketData { seat: SeatIndex; window: number; count: number }
 const ROOM_LIFETIME = 10 * 60 * 1000;
@@ -190,12 +191,14 @@ export class DuelRoom extends DurableObject<Env> {
           !answer.every((n) => Number.isInteger(n) && n >= 1 && n <= 30))) return fail('请提交完整的正整数系数。');
         player.locked = { reactionId: player.pending, coefficients: answer };
         if (room.players.every((item) => item?.locked)) this.progress(room, now);
-      } else if (message.type === 'swap' && !player.pending && player.chemist === 'mendeleev' &&
-        player.fighter && player.fighter.uses === 0 && typeof message.index === 'number' &&
+      } else if (message.type === 'swap' && !player.pending && player.fighter &&
+        canDuelSwap(player.fighter, room.rebalancedBlessings === true) && typeof message.index === 'number' &&
         Number.isInteger(message.index) && typeof message.id === 'string' &&
         swapOptionsForRound(player.hand, room.hands, room.round)[message.index]?.includes(message.id)) {
+        const before = optionsFor(player.hand);
         player.hand[message.index] = message.id;
-        player.fighter.uses++;
+        const added = [...optionsFor(player.hand)].filter(id => !before.has(id));
+        player.fighter = applyDuelSwap(player.fighter, added, room.rebalancedBlessings === true);
       } else return fail('这项操作当前不可用。');
     } else return fail('对局已推进，请按当前界面操作。');
     this.persist(room, prior !== room.deadline || room.phase === 'finish');
@@ -238,6 +241,7 @@ export class DuelRoom extends DurableObject<Env> {
   private start(room: Room, now: number) {
     room.hands = shuffledHands(crypto.getRandomValues(new Uint32Array(1))[0]);
     room.difficultyDamage = true;
+    room.rebalancedBlessings = true;
     room.match++;
     room.round = 0;
     room.forfeit = false;
@@ -275,7 +279,8 @@ export class DuelRoom extends DurableObject<Env> {
       const [left, right] = room.players;
       if (!left.fighter || !right?.fighter) return;
       const moveFor = (player: Seat): Move => player.locked ?? { reactionId: player.pending, coefficients: null };
-      const result = settleDuel([left.fighter, right.fighter], [moveFor(left), moveFor(right)], room.round, room.difficultyDamage === true);
+      const result = settleDuel([left.fighter, right.fighter], [moveFor(left), moveFor(right)], room.round,
+        room.difficultyDamage === true, room.rebalancedBlessings === true);
       [left.fighter, right.fighter] = result.fighters;
       room.phase = 'reveal';
       room.deadline = now + REVEAL_MS;
@@ -307,13 +312,15 @@ export class DuelRoom extends DurableObject<Env> {
       deadline: room.deadline, serverTime: Date.now(), winner: room.phase === 'finish' ? room.winner : null,
       forfeit: room.forfeit, attacks: room.attacks,
       difficultyDamage: room.difficultyDamage,
+      rebalancedBlessings: room.rebalancedBlessings,
+      swapReward: room.phase === 'plan' ? player.fighter?.swapReward : undefined,
       result: room.phase === 'finish' && room.players[0].fighter && room.players[1]?.fighter ? {
         chemists: [room.players[0].fighter.chemist, room.players[1].fighter.chemist],
         completedRounds: room.attacks ? room.round : Math.max(0, room.round - 1),
         history: room.history ?? [],
       } : undefined,
-      swaps: room.phase === 'plan' && player.chemist === 'mendeleev' && !player.pending &&
-        !player.locked && player.fighter?.uses === 0 ? swapOptionsForRound(player.hand, room.hands, room.round) : [],
+      swaps: room.phase === 'plan' && !player.pending && !player.locked && player.fighter &&
+        canDuelSwap(player.fighter, room.rebalancedBlessings === true) ? swapOptionsForRound(player.hand, room.hands, room.round) : [],
     };
   }
 
