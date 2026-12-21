@@ -7,7 +7,7 @@ export const DUEL_HAND_SIZE = 9;
 
 const DECKS: string[][][] = deckData;
 
-/** 开局选中一个覆盖八回合的发牌方案，再打乱回合及牌面顺序。 */
+/** 随机选择方案、起始回合、方向及牌面顺序，保留生成时优化的相邻回合顺序。 */
 export function shuffledHands(seed: number): string[][] {
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -21,7 +21,9 @@ export function shuffledHands(seed: number): string[][] {
     return items;
   };
   const deck = DECKS[Math.floor(random() * DECKS.length)];
-  return shuffle(deck.map((hand) => shuffle(hand.slice())));
+  const start = Math.floor(random() * deck.length);
+  const direction = random() < .5 ? -1 : 1;
+  return deck.map((_, index) => shuffle(deck[(start + index * direction + deck.length) % deck.length].slice()));
 }
 
 export function duelReaction(cards: string[]): { id: string; reaction: Reaction } | null {
@@ -56,7 +58,8 @@ export function optionsFor(hand: string[]) {
   return known;
 }
 
-export function swapOptions(hand: string[], index: number, otherRounds: ReadonlySet<string> = new Set(), disjoint = false) {
+export function swapOptions(hand: string[], index: number, otherRounds: ReadonlySet<string> = new Set(), disjoint = false,
+  reagentPriority: ReadonlyMap<string, number> = new Map()) {
   if (!Number.isInteger(index) || index < 0 || index >= hand.length) return [];
   const held = hand.filter((_, at) => at !== index);
   const heldCards = new Set(held);
@@ -80,16 +83,22 @@ export function swapOptions(hand: string[], index: number, otherRounds: Readonly
       fresh: added.filter((id) => !otherRounds.has(id)).length };
   });
   return candidates.filter((entry) => entry.added > 0 && (!disjoint || entry.overlap === 0))
-    .sort((a, b) => a.overlap - b.overlap || b.fresh - a.fresh || b.added - a.added || a.card.localeCompare(b.card))
+    .sort((a, b) => a.overlap - b.overlap || (reagentPriority.get(a.card) ?? 0) - (reagentPriority.get(b.card) ?? 0)
+      || b.fresh - a.fresh || b.added - a.added || a.card.localeCompare(b.card))
     .slice(0, 2).map((entry) => entry.card);
 }
 
 /** 同一方案的其他回合用于换牌排序，兼容更新前已发出六张手牌的房间。 */
 export function swapOptionsForRound(hand: string[], hands: string[][], round: number) {
   const reserved = new Set<string>();
+  const reagentPriority = new Map<string, number>();
   for (const [index, otherHand] of hands.entries()) {
     if (index === round - 1) continue;
     for (const id of optionsFor(otherHand)) reserved.add(id);
+    for (const card of otherHand) {
+      const penalty = Math.abs(index - (round - 1)) === 1 ? 10 : 1;
+      reagentPriority.set(card, (reagentPriority.get(card) ?? 0) + penalty);
+    }
   }
-  return hand.map((_, index) => swapOptions(hand, index, reserved, hand.length === DUEL_HAND_SIZE));
+  return hand.map((_, index) => swapOptions(hand, index, reserved, hand.length === DUEL_HAND_SIZE, reagentPriority));
 }

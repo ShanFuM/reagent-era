@@ -38,6 +38,7 @@ export interface RoomView {
   winner: Winner;
   forfeit: boolean;
   attacks: [Attack, Attack] | null;
+  difficultyDamage?: boolean;
   result?: MatchResult;
   swaps: string[][];
 }

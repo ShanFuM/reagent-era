@@ -35,6 +35,7 @@ interface Room {
   forfeit: boolean;
   attacks: [Attack, Attack] | null;
   history?: RoundRecord[];
+  difficultyDamage?: boolean;
 }
 interface SocketData { seat: SeatIndex; window: number; count: number }
 const ROOM_LIFETIME = 10 * 60 * 1000;
@@ -236,6 +237,7 @@ export class DuelRoom extends DurableObject<Env> {
 
   private start(room: Room, now: number) {
     room.hands = shuffledHands(crypto.getRandomValues(new Uint32Array(1))[0]);
+    room.difficultyDamage = true;
     room.match++;
     room.round = 0;
     room.forfeit = false;
@@ -273,7 +275,7 @@ export class DuelRoom extends DurableObject<Env> {
       const [left, right] = room.players;
       if (!left.fighter || !right?.fighter) return;
       const moveFor = (player: Seat): Move => player.locked ?? { reactionId: player.pending, coefficients: null };
-      const result = settleDuel([left.fighter, right.fighter], [moveFor(left), moveFor(right)], room.round);
+      const result = settleDuel([left.fighter, right.fighter], [moveFor(left), moveFor(right)], room.round, room.difficultyDamage === true);
       [left.fighter, right.fighter] = result.fighters;
       room.phase = 'reveal';
       room.deadline = now + REVEAL_MS;
@@ -304,6 +306,7 @@ export class DuelRoom extends DurableObject<Env> {
       hand: player.hand, pending: player.pending, round: room.round, match: room.match,
       deadline: room.deadline, serverTime: Date.now(), winner: room.phase === 'finish' ? room.winner : null,
       forfeit: room.forfeit, attacks: room.attacks,
+      difficultyDamage: room.difficultyDamage,
       result: room.phase === 'finish' && room.players[0].fighter && room.players[1]?.fighter ? {
         chemists: [room.players[0].fighter.chemist, room.players[1].fighter.chemist],
         completedRounds: room.attacks ? room.round : Math.max(0, room.round - 1),

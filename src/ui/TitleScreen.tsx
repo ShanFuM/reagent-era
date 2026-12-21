@@ -21,9 +21,9 @@ export default function TitleScreen({ onStart, modes, audioControl }: {
         <h1 className="title-main">试剂纪元</h1>
         <div className="title-en">REAGENT ERA</div>
         <p className="title-desc">
-          你是裂谷里最后一个配方师。
+          元素灾变之后，配方师们重建了实验站。
           <br />
-          选取试剂、配平方程式，用化学反应击败对手。
+          深入裂谷远征，与同伴演练，用化学守护文明。
         </p>
         {modes ? <div className="title-mode-menu" aria-label="选择模式">
           <div className="title-actions">

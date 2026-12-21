@@ -4,7 +4,7 @@ import { CHEMISTS, CHEMIST_IDS } from '../pvp/chemists';
 import type { ChemistId } from '../pvp/chemists';
 import { roomFromHash, useDuel } from '../pvp/client';
 import type { ClientAction, RoomView, SeatView } from '../pvp/protocol';
-import { attackImpact, MAX_HP, MAX_ROUNDS, otherSeat } from '../pvp/rules';
+import { attackImpact, duelDamageProfile, MAX_HP, MAX_ROUNDS, otherSeat } from '../pvp/rules';
 import type { Attack } from '../pvp/rules';
 import { REACTIONS, substance } from '../engine/data';
 import type { Reaction } from '../engine/data';
@@ -59,19 +59,24 @@ function Countdown({ deadline, offset }: { deadline: number; offset: number }) {
   return <span className={seconds <= 5 ? 'duel-countdown urgent' : 'duel-countdown'}>{seconds}s</span>;
 }
 
-function Balance({ reaction, enabled, deadline, offset, onLock, onBack }: {
-  reaction: Reaction; enabled: boolean; deadline: number; offset: number;
+function Balance({ reaction, enabled, deadline, offset, difficultyDamage, onLock, onBack }: {
+  reaction: Reaction; enabled: boolean; deadline: number; offset: number; difficultyDamage?: boolean;
   onLock: (values: number[] | null) => void; onBack: () => void;
 }) {
   const terms = [...reaction.reactants, ...reaction.products];
   const [values, setValues] = useState(() => terms.map(() => 1));
   const left = reaction.reactants.length;
+  const profile = duelDamageProfile(reaction);
   const bump = (index: number, amount: number) => setValues((prev) =>
     prev.map((value, i) => i === index ? Math.max(1, Math.min(30, value + amount)) : value));
   return <div className="duel-overlay">
     <section className="duel-dialog" aria-label="限时配平">
       <div className="duel-dialog-heading"><h2>限时配平</h2><Countdown deadline={deadline} offset={offset} /></div>
       <p>{reaction.type} · {conditionText(reaction)} · 将系数调为最简整数比</p>
+      {difficultyDamage ? <div className="duel-damage-preview">
+        <span>{profile.difficulty}反应</span><span>基础伤害 <b>{profile.base}</b></span>
+        <span>正确配平 <b>+{profile.bonus}</b></span><span>合计 <b>{profile.base + profile.bonus}</b></span>
+      </div> : <p>基础伤害 13 · 正确配平 +5</p>}
       <div className="duel-equation">
         {terms.map(([id], i) => <div className="duel-term" key={`${i}-${id}`}>
           {i > 0 && <strong>{i === left ? equationOperator(reaction) : '+'}</strong>}
@@ -150,7 +155,8 @@ function AttackCard({ label, attack, opposing, chemist }: { label: string; attac
   return <div className="duel-report" data-accuracy={attack.accuracy}>
     <div className="duel-report-head"><span>{label}</span><strong>{attackLabels[attack.accuracy]}</strong></div>
     <div className="duel-report-formula">{reaction ? equationText(reaction) : '—'}</div>
-    {reaction && <small className="duel-report-condition">{conditionText(reaction)}</small>}
+    {reaction && <small className="duel-report-condition">{conditionText(reaction)}{attack.difficulty && ` · ${attack.difficulty}`}
+      {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}</small>}
     <p><b>{dealt}</b> 伤害 {blocked > 0 && `· 格挡 ${blocked} `}
       {attack.healing > 0 && `· 回复 ${attack.healing} `}{attack.pierce > 0 && `· 穿透 ${attack.pierce}`}</p>
     {attack.blessing && <b>{chemist ? CHEMISTS[chemist].title : attack.blessing}</b>}
@@ -281,7 +287,7 @@ function Arena({ room, enabled, offset, send }: {
         </div>
       </section>
     </div>}
-    {pending && room.phase === 'plan' && !own.locked && <Balance key={room.pending} reaction={pending}
+    {pending && room.phase === 'plan' && !own.locked && <Balance key={room.pending} reaction={pending} difficultyDamage={room.difficultyDamage}
       enabled={enabled} deadline={room.deadline} offset={offset} onLock={(coefficients) => send({ type: 'lock', coefficients, ...action })}
       onBack={() => send({ type: 'cancel', ...action })} />}
   </>;
@@ -309,7 +315,7 @@ function Lobby({ room, enabled, connecting, send, cancel, backToResult }: {
       <div>
         <h2>{finished ? '再战 · 挑选化学家' : '挑选化学家'}</h2>
         <p>{finished ? '留在原好友房，可重新选择祝福。双方同意后开始下一局。' :
-          '裂谷实验站里保存着八位化学家的手记。点亮一件旧仪器，继承本局祝福。'}</p>
+          '灾变后的实验站保存着八位化学家的手记。选择一件旧仪器，继承祝福，参与远征前的对决演练。'}</p>
       </div>
       {room ? <div className="duel-room-code"><span>房间码</span><b>{room.code}</b>
         <SoundButton sound="confirm" className="btn-ghost small" onClick={() => { void copy(); }}>
@@ -395,7 +401,7 @@ export default function DuelScreen({ onExit, audioControl }: { onExit: () => voi
       : <div className="duel-entrance">
         <div className="duel-entrance-copy">
           <h2>元素裂谷实验站</h2>
-          <p>从八位化学家中选择一位。和好友在同一倒计时内配方、配平，用反应决定胜负。</p>
+          <p>远征之前，配方师们在这里进行模拟演练。继承化学家的祝福，与好友比拼反应选择和配平技巧。</p>
         </div>
         <div className="duel-entry-card">
           <SoundButton sound="enter" className="btn-primary"

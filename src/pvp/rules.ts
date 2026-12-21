@@ -15,6 +15,24 @@ export { DUEL_HAND_SIZE, duelReaction, optionsFor, shuffledHands, swapOptions, s
 export const coefficientsOf = (reaction: Reaction) =>
   [...reaction.reactants, ...reaction.products].map(([, n]) => n);
 
+const DAMAGE_TIERS = [
+  { difficulty: '基础', base: 12, bonus: 4 },
+  { difficulty: '进阶', base: 13, bonus: 6 },
+  { difficulty: '困难', base: 14, bonus: 8 },
+  { difficulty: '专家', base: 15, bonus: 10 },
+] as const;
+
+type DuelDifficulty = typeof DAMAGE_TIERS[number]['difficulty'];
+
+/** 项数和从全 1 系数达到最简整数比的操作量共同衡量限时配平难度。 */
+export function duelDamageProfile(reaction: Reaction) {
+  const coefficients = coefficientsOf(reaction);
+  const score = Math.max(0, coefficients.length - 3) + coefficients.reduce((sum, n) => sum + n - 1, 0);
+  const tier = score <= 2 ? 0 : score <= 5 ? 1 : score <= 9 ? 2 : 3;
+  const profile = DAMAGE_TIERS[tier];
+  return { ...profile, wrong: Math.round(profile.base * .75) };
+}
+
 export function isBalanced(reaction: Reaction, supplied: number[] | null) {
   const expected = coefficientsOf(reaction);
   return supplied !== null && supplied.length === expected.length && supplied.every((n, i) => n === expected[i]);
@@ -40,6 +58,8 @@ export interface Attack {
   healing: number;
   pierce: number;
   blessing: string | null;
+  difficulty?: DuelDifficulty;
+  balanceBonus?: number;
 }
 
 /** 计算入射伤害及实际格挡量，供伤害结算、动画和整局复盘共用。 */
@@ -48,7 +68,7 @@ export function attackImpact(incoming: Attack, defender: Attack) {
   return { blocked, damage: incoming.damage - blocked };
 }
 
-function attackFor(fighter: Fighter, move: Move): Attack {
+function attackFor(fighter: Fighter, move: Move, difficultyDamage: boolean): Attack {
   const reaction = move.reactionId ? REACTIONS[move.reactionId] : undefined;
   const attack: Attack = { reactionId: reaction ? move.reactionId : null, accuracy: 'passed',
     damage: 0, shield: 0, healing: 0, pierce: 0, blessing: null };
@@ -57,7 +77,15 @@ function attackFor(fighter: Fighter, move: Move): Attack {
   attack.accuracy = balanced ? 'balanced' : move.coefficients !== null ? 'wrong' : 'skipped';
   const repetition = fighter.seen[move.reactionId] ?? 0;
   const multiplier = [1, .9, .75, .65][Math.min(3, repetition)];
-  const baseDamage = Math.round((balanced ? 18 : attack.accuracy === 'wrong' ? 10 : 13) * multiplier);
+  const profile = duelDamageProfile(reaction);
+  const raw = difficultyDamage
+    ? balanced ? profile.base + profile.bonus : attack.accuracy === 'wrong' ? profile.wrong : profile.base
+    : balanced ? 18 : attack.accuracy === 'wrong' ? 10 : 13;
+  const baseDamage = Math.round(raw * multiplier);
+  if (difficultyDamage) {
+    attack.difficulty = profile.difficulty;
+    attack.balanceBonus = balanced ? baseDamage - Math.round(profile.base * multiplier) : 0;
+  }
   attack.damage = baseDamage;
   const gas = Boolean(reaction.gas?.length);
   const uses = fighter.uses;
@@ -85,8 +113,8 @@ function attackFor(fighter: Fighter, move: Move): Attack {
   return attack;
 }
 
-export function settleDuel(fighters: [Fighter, Fighter], moves: [Move, Move], round: number) {
-  const attacks: [Attack, Attack] = [attackFor(fighters[0], moves[0]), attackFor(fighters[1], moves[1])];
+export function settleDuel(fighters: [Fighter, Fighter], moves: [Move, Move], round: number, difficultyDamage = true) {
+  const attacks: [Attack, Attack] = [attackFor(fighters[0], moves[0], difficultyDamage), attackFor(fighters[1], moves[1], difficultyDamage)];
   const apply = (seat: SeatIndex): Fighter => {
     const old = fighters[seat];
     const own = attacks[seat];
