@@ -15,7 +15,7 @@
     "check:ui": "vite build --ssr scripts/smoke.tsx --outDir .check/ui --emptyOutDir && node .check/ui/smoke.js",
     "check:sim": "vite build --ssr scripts/sim.ts --outDir .check/sim --emptyOutDir && node .check/sim/sim.js",
     "check:pvp": "vite build --ssr scripts/duel-check.ts --outDir .check/pvp --emptyOutDir && node .check/pvp/duel-check.js",
-    "check:pvp-worker": "wrangler types .check/pvp-worker.d.ts --config worker/wrangler.jsonc && tsc --noEmit --target ES2022 --module esnext --moduleResolution bundler --resolveJsonModule --allowJs --strict --skipLibCheck --lib ES2022 .check/pvp-worker.d.ts worker/index.ts",
+    "check:pvp-worker": "wrangler types .check/pvp-worker.d.ts --config worker/wrangler.jsonc && tsc --noEmit --target ES2022 --module esnext --moduleResolution bundler --resolveJsonModule --allowJs --strict --skipLibCheck --lib ES2022 .check/pvp-worker.d.ts worker/index.ts functions/api/pvp/[[path]].ts",
     "dev:pvp": "wrangler dev --config worker/wrangler.jsonc --port 8787 --ip 127.0.0.1",
     "deploy:pvp": "wrangler deploy --config worker/wrangler.jsonc",
     "check": "pnpm check:data && pnpm check:types && pnpm check:chem && pnpm check:ui && pnpm check:pvp",

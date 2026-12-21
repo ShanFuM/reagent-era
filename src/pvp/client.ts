@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ROOM_CODE, SOCKET_PROTOCOL } from './protocol';
 import type { ClientAction, RoomView, ServerEvent, Ticket } from './protocol';
 
-const ENDPOINT = import.meta.env.VITE_PVP_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8787' :
-  'https://reagent-era-pvp.zhaomu-couple.workers.dev');
+const ENDPOINT = (import.meta.env.VITE_PVP_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8787' :
+  '/api/pvp')).replace(/\/+$/, '');
+const duelUrl = (path: string) => new URL(ENDPOINT + path, location.origin);
 export const duelAvailable = import.meta.env.MODE !== 'single' &&
   (typeof location === 'undefined' || location.protocol !== 'file:');
 export const roomFromHash = () => {
@@ -47,7 +48,7 @@ export function useDuel() {
     const connect = () => {
       if (cancelled) return;
       setStatus(tries ? 'retry' : 'connecting');
-      const url = new URL(`/rooms/${ticket.code}/socket`, ENDPOINT);
+      const url = duelUrl(`/rooms/${ticket.code}/socket`);
       url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
       const socket = new WebSocket(url, [SOCKET_PROTOCOL, ticket.token]);
       ws.current = socket;
@@ -82,7 +83,7 @@ export function useDuel() {
         tries++;
         if (tries === 1) {
           try {
-            const check = await fetch(new URL(`/rooms/${ticket.code}/session`, ENDPOINT), {
+            const check = await fetch(duelUrl(`/rooms/${ticket.code}/session`), {
               headers: { Authorization: `Bearer ${ticket.token}` },
               signal: AbortSignal.timeout(3500),
             });
@@ -118,7 +119,7 @@ export function useDuel() {
       const existing = code ? restoreTicket(code) : null;
       let next = existing;
       if (!next) {
-        const response = await fetch(new URL(code ? `/rooms/${code}/join` : '/rooms', ENDPOINT), {
+        const response = await fetch(duelUrl(code ? `/rooms/${code}/join` : '/rooms'), {
           method: 'POST', signal: AbortSignal.any([request.signal, AbortSignal.timeout(8000)]),
         });
         const result = await response.json();
