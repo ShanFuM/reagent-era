@@ -1,4 +1,4 @@
-.combat-flight, .counter-flight-area {
+.combat-flight {
   position: absolute;
   pointer-events: none;
 }
@@ -232,16 +232,6 @@
 }
 
 .reaction-preview .hit-cue { animation-delay: 226ms; }
-
-.counter-flight-area {
-  inset: 0 auto auto 0;
-  width: 57%;
-  height: 156px;
-  transform: rotate(12deg);
-  transform-origin: left center;
-  z-index: 5;
-  --flight-inset: 12%;
-}
 
 .duel-attack-motif { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
 .duel-attack-motif > g > g { filter: drop-shadow(0 0 4px #e3d0a780); }

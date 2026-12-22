@@ -510,7 +510,7 @@ export function useHint(s: BattleState): BattleState {
   return pushLog(
     { ...s, hintsLeft: s.hintsLeft - 1, hint: combo, selected: [] },
     'info',
-    `已高亮 ${combo.length} 种可参与反应的试剂。剩余提示 ${s.hintsLeft - 1} 次。`,
+    `${combo.length === 1 ? '高亮试剂可单独发生反应，选择后即可出招。' : `选择高亮的 ${combo.length} 种试剂即可出招。`}剩余提示 ${s.hintsLeft - 1} 次。`,
   );
 }
 

@@ -78,6 +78,8 @@ export const INTERFACE_SOUNDS = {
   urgent: { tones: [wood(523), wood(523, .16)] },
   timeout: { tones: [pluck(349), pluck(220, .1)] },
   perfect: { tones: [pluck(440), ...glass(587, .067), ...glass(880, .15)] },
+  finisherCharge: { tones: [brass(147, 0, .62), brass(220, .16, .56), ...glass(659, .43, .06)], noise: [brush(980, .44, .09, .12)] },
+  finisherBurst: { tones: [...strike(110, .16), ...glass(784, .13, .057)], noise: [brush(540, .56, .19), brush(2300, .34, .10, .045)] },
   win: {
     tones: [brass(147, 0, 2.3), brass(220, .06, 2), brass(294, .23, 2.2),
       brass(440, .47, 2.1), ...glass(880, .51)],
