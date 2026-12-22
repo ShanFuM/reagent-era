@@ -8,6 +8,7 @@ export type LogKind = 'info' | 'hit' | 'enemy' | 'effect' | 'warn' | 'phase' | '
 
 export interface LogEntry {
   id: number;
+  turn: number;
   kind: LogKind;
   text: string;
 }
@@ -116,6 +117,10 @@ export const BOSS_PHASE_EXTRA_TURNS = 4;
 export const OFF_CHAIN_DAMAGE = 0.5;
 /** 每关可以点几次提示 */
 export const HINTS_PER_LEVEL = 3;
+const SHIELD_GAIN = 12;
+const BURN_DAMAGE = 6;
+const BURN_TURNS = 3;
+const CHOKE_TURNS = 2;
 
 const TYPE_PROFILE: Record<ReactionType, { base: number; effect: string }> = {
   置换: { base: 1.2, effect: 'corrode' },
@@ -149,13 +154,11 @@ const ACC_COEF: Record<Accuracy, number> = {
 };
 
 export const EFFECT_TEXT: Record<string, string> = {
-  corrode: '腐蚀：敌方护甲 -1',
-  cleanse: '净化：清除自身异常',
-  shield: '成壳：获得 12 点护盾',
-  choke: '窒息：敌方下回合伤害 -30%',
-  draw: '催化：额外抽 1 张牌',
-  burn: '灼烧：敌方持续掉血 3 回合',
-  none: '',
+  corrode: '敌方护甲 −1',
+  shield: `护盾 +${SHIELD_GAIN}`,
+  choke: `敌方接下来 ${CHOKE_TURNS} 次反击伤害降低 30%`,
+  draw: '下回合额外获得 1 张试剂牌',
+  burn: `灼烧 ${BURN_TURNS} 回合，每回合 ${BURN_DAMAGE} 点伤害`,
 };
 
 const shuffle = <T,>(arr: T[]): T[] => {
@@ -271,25 +274,8 @@ function pushLog(s: BattleState, kind: LogKind, text: string): BattleState {
   return {
     ...s,
     logSeq: id,
-    log: [...s.log, { id, kind, text }].slice(-40),
+    log: [...s.log, { id, turn: s.turn, kind, text }],
   };
-}
-
-function drawCards(s: BattleState, n: number): BattleState {
-  const hand = s.hand.slice();
-  let deck = s.deck.slice();
-  let discard = s.discard.slice();
-  for (let i = 0; i < n; i += 1) {
-    if (hand.length >= HAND_LIMIT) break;
-    if (deck.length === 0) {
-      if (discard.length === 0) break;
-      deck = shuffle(discard);
-      discard = [];
-    }
-    const card = deck.pop();
-    if (card) hand.push(card);
-  }
-  return { ...s, hand, deck, discard };
 }
 
 /** 找一组可出的牌，先比较方程式使用次数，再比较弱点和张数。 */
@@ -339,7 +325,7 @@ function ensurePlayable(s: BattleState): BattleState {
 
   if (!combo) {
     // 整副牌都凑不出反应——理论上不该发生（数据校验会拦），兜底原样返回
-    return pushLog(s, 'warn', '整副试剂都凑不出可发生的反应，这局没法打了。');
+    return pushLog(s, 'warn', '当前试剂库没有可用反应。');
   }
 
   const picked = combo.map((i) => pool[i]);
@@ -353,7 +339,7 @@ function ensurePlayable(s: BattleState): BattleState {
   return pushLog(
     { ...s, hand, deck: rest, discard: [], hint: [] },
     'info',
-    '手牌凑不出反应，已重新整理牌堆——保证这一手有可打的组合。',
+    '当前手牌无可用反应，已重新发牌。',
   );
 }
 
@@ -401,7 +387,7 @@ function chooseFiller(hand: string[], deck: string[], discard: string[], played:
  * 某条反应所需物质各一张 + 2 张干扰牌。
  * 牌堆里没有就先翻弃牌堆，保证凑得齐。
  */
-function dealHand(s: BattleState): BattleState {
+function dealHand(s: BattleState, extraCards = 0): BattleState {
   const cards = chooseDealCards(s, new Set([...s.deck, ...s.discard]));
   if (!cards) return s;
 
@@ -423,7 +409,7 @@ function dealHand(s: BattleState): BattleState {
 
   for (const id of cards) take(id);
   const played = Object.keys(s.reactionCounts).filter((id) => s.reactionCounts[id] > 0).map(reactionCardOptions);
-  for (let i = 0; i < 3 && deck.length + discard.length > 0; i += 1) {
+  for (let i = 0; i < 3 + extraCards && hand.length < HAND_LIMIT && deck.length + discard.length > 0; i += 1) {
     take(chooseFiller(hand, deck, discard, played));
   }
 
@@ -511,7 +497,7 @@ export function useHint(s: BattleState): BattleState {
         return pushLog(
           { ...s, hintsLeft: s.hintsLeft - 1, hint: combo, selected: [] },
           'info',
-          `提示：按工序，这一步要打「${cards.map((id) => substance(id).name).join(' + ')}」（本关还剩 ${s.hintsLeft - 1} 次）。`,
+          `工序提示：选择 ${cards.map((id) => substance(id).name).join(' + ')}。剩余提示 ${s.hintsLeft - 1} 次。`,
         );
       }
     }
@@ -519,12 +505,12 @@ export function useHint(s: BattleState): BattleState {
 
   const combo = findCombo(s.hand, { counts: s.reactionCounts, weakness: enemyWeaknessOf(s) });
   if (!combo) {
-    return pushLog(s, 'warn', '手牌里确实没有能反应的组合了，只能先弃一回合。');
+    return pushLog(s, 'warn', '当前手牌暂时没有可用反应。');
   }
   return pushLog(
     { ...s, hintsLeft: s.hintsLeft - 1, hint: combo, selected: [] },
     'info',
-    `提示：高亮的 ${combo.length} 种物质之间可以发生反应（本关还剩 ${s.hintsLeft - 1} 次）。`,
+    `已高亮 ${combo.length} 种可参与反应的试剂。剩余提示 ${s.hintsLeft - 1} 次。`,
   );
 }
 
@@ -550,13 +536,13 @@ export function submitSelection(s: BattleState): BattleState {
     const suggestion = missing
       ? `可以再选「${substance(missing).name}」完成这条反应${nearby?.conditionDetail ? `（${nearby.conditionDetail}）` : ''}。`
       : combo
-        ? `试试只选「${combo.map((index) => names[index]).join(' + ')}」。多余的牌无需选，系数会在配平时填写。`
-        : '核对参与反应的物质和条件。反应物每种只需选一张牌。';
+        ? `可尝试选择 ${combo.map((index) => names[index]).join(' + ')}。每种反应物只需选择一张试剂牌。`
+        : '请检查反应物、所需条件以及是否缺少其他参与反应的物质。';
     // 不立刻结算敌方回合：先让界面把「不反应」讲清楚，玩家关掉弹窗再推进
     const next = pushLog(
       s,
       'warn',
-      `「${names.join(' + ')}」没有匹配到本作支持的反应，本回合出招失败。`,
+      `${names.join(' + ')} 暂未匹配到已收录的反应，本回合出招失败。`,
     );
     return { ...next, selected: [], hint: [], boost: false, phase: 'misfire', misfire: { names, suggestion } };
   }
@@ -631,7 +617,7 @@ function advanceChain(s: BattleState, reaction: Reaction, total: number): Battle
       : `工序 ${step}/${total} 完成。`,
   );
   if (step >= total) {
-    next = pushLog(next, 'phase', '全部工序完成——这一阶段不再有伤害折半。');
+    next = pushLog(next, 'phase', '当前阶段全部工序已完成，后续反应伤害恢复正常。');
   }
   return next;
 }
@@ -654,7 +640,7 @@ function resolveEnemyDefeat(s: BattleState, text: string): BattleState {
       blocked = pushLog(
         blocked,
         'warn',
-        '最后一击被弹开了——这一关必须至少完成一次「完美配平」，或使用一次「强化」，才能真正终结它。',
+        '通关限定条件尚未满足，敌方保留 1 点生命。请完成一次完美配平或使用一次强化出招。',
       );
     }
     return blocked;
@@ -665,8 +651,8 @@ function resolveEnemyDefeat(s: BattleState, text: string): BattleState {
   }
   const winText =
     phases.length > 0
-      ? `${s.level.enemy.name} 的 ${phases.length} 个形态全部瓦解。`
-      : `${s.level.enemy.name} ${text}。`;
+      ? `已击败 ${s.level.enemy.name} 的全部 ${phases.length} 个阶段，挑战成功。`
+      : `已击败 ${s.level.enemy.name}，挑战成功。`;
   const next: BattleState = { ...s, phase: 'win' };
   return pushLog(next, 'win', winText);
 }
@@ -703,7 +689,7 @@ function enterNextBossPhase(s: BattleState, brokenText: string): BattleState {
   next = pushLog(
     next,
     'effect',
-    `阶段切换：回复 ${healed - s.playerHp} HP，能量回满，护盾清零，工序重新开始。`,
+    `回复 ${healed - s.playerHp} 点生命，能量已重置，护盾清零，开始新阶段工序。`,
   );
   return next;
 }
@@ -757,7 +743,7 @@ function settle(
       resist,
       accuracy,
       balanceFeedback,
-      effects: [profile.effect],
+      effects: [],
       comboBonus,
       boosted,
       offChain,
@@ -770,18 +756,18 @@ function settle(
 
   const accText =
     accuracy === 'perfect'
-      ? '完美配平！'
+      ? '，完美配平'
       : accuracy === 'correct'
-        ? '配平正确。'
+        ? '，配平正确'
         : accuracy === 'wrong'
-          ? '配平有误。'
+          ? '，配平有误'
         : accuracy === 'skip'
-          ? '跳过了配平。'
+          ? '，跳过配平'
           : '';
   next = pushLog(
     next,
     'hit',
-    `${reaction.type}反应${accText} 造成 ${damage} 点伤害${weak ? '（命中弱点 ×2）' : resist ? '（被抗性削弱）' : ''}`,
+    `${reaction.type}反应${accText}，造成 ${damage} 点伤害${weak ? '（命中弱点 ×2）' : resist ? '（抗性减伤）' : ''}。`,
   );
   if (reaction.phenomenon) next = pushLog(next, 'effect', reaction.phenomenon);
 
@@ -798,39 +784,45 @@ function settle(
   if (onChain) next = advanceChain(next, reaction, requiredSteps(s).length);
 
   if (usedTimes === 0) {
-    next = pushLog(next, 'effect', '首次使用这个反应 · 伤害 ×1.1');
+    next = pushLog(next, 'effect', '首次使用该反应，伤害提高 10%。');
   } else if (usedTimes >= 1) {
-    next = pushLog(next, 'warn', `同一个反应第 ${usedTimes + 1} 次使用 · 伤害衰减到 ×${variety}`);
+    next = pushLog(next, 'warn', `第 ${usedTimes + 1} 次使用该反应，伤害倍率降至 ×${variety}。`);
   }
 
   // 附加效果
+  const effects: string[] = [];
   switch (profile.effect) {
     case 'burn':
-      next = { ...next, burn: 3 };
-      next = pushLog(next, 'effect', '敌方进入灼烧状态。');
+      next = { ...next, burn: BURN_TURNS };
+      next = pushLog(next, 'effect', `敌方受到灼烧，持续 ${BURN_TURNS} 回合，每回合损失 ${BURN_DAMAGE} 点生命。`);
+      effects.push('burn');
       break;
     case 'choke':
-      next = { ...next, choke: 2 };
-      next = pushLog(next, 'effect', '敌方窒息，下回合伤害降低。');
+      next = { ...next, choke: CHOKE_TURNS };
+      next = pushLog(next, 'effect', `敌方接下来 ${CHOKE_TURNS} 次反击伤害降低 30%。`);
+      effects.push('choke');
       break;
     case 'shield':
-      next = { ...next, shield: next.shield + 12 };
-      next = pushLog(next, 'effect', '你获得 12 点护盾。');
+      next = { ...next, shield: next.shield + SHIELD_GAIN };
+      next = pushLog(next, 'effect', `获得 ${SHIELD_GAIN} 点护盾。`);
+      effects.push('shield');
       break;
     case 'corrode':
       if (next.enemyArmor > 0) {
         next = { ...next, enemyArmor: next.enemyArmor - 1 };
-        next = pushLog(next, 'effect', '敌方护甲被腐蚀 -1。');
+        next = pushLog(next, 'effect', '敌方护甲降低 1 点。');
+        effects.push('corrode');
       }
       break;
     case 'draw':
-      next = drawCards(next, 1);
+      next = pushLog(next, 'effect', '下回合额外获得 1 张试剂牌。');
+      effects.push('draw');
       break;
     default:
       break;
   }
 
-  return next;
+  return { ...next, lastResult: { ...next.lastResult!, effects } };
 }
 
 export function confirmBalance(s: BattleState, coefficients: number[], perfect: boolean): BattleState {
@@ -859,7 +851,7 @@ function balanceFeedback(reaction: Reaction, coefficients: number[]): string | u
   const right = reaction.products.map(([formula], i) => ({ formula, n: coefficients[offset + i] }));
   const { atomDiff, chargeDiff } = checkBalance(left, right);
   const elements = Object.keys(atomDiff);
-  if (elements.length > 0) return `重新数一数左右两边的原子：${elements.join('、')} 的数目还不相等。`;
+  if (elements.length > 0) return `等号两侧 ${elements.join('、')} 的原子数不相等，请重新调整系数。`;
   if (chargeDiff !== 0) return '等号两边总电荷还不相等。';
   const divisor = gcdAll(coefficients);
   if (divisor > 1) return `原子数和电荷已守恒，所有系数再同时除以 ${divisor}，就得到最简整数比。`;
@@ -900,7 +892,7 @@ export function enemyTurn(s: BattleState): BattleState {
   );
   if (next.playerHp <= 0) {
     next = { ...next, phase: 'lose' };
-    next = pushLog(next, 'warn', '实验失败——你被反噬了。');
+    next = pushLog(next, 'warn', '生命值耗尽，挑战失败。');
   }
   return next;
 }
@@ -916,7 +908,7 @@ export function endTurn(s: BattleState): BattleState {
   }
 
   if (next.burn > 0) {
-    const burnDmg = 6;
+    const burnDmg = BURN_DAMAGE;
     next = {
       ...next,
       enemyHp: Math.max(0, next.enemyHp - burnDmg),
@@ -936,12 +928,13 @@ export function endTurn(s: BattleState): BattleState {
   if (next.phase === 'lose') return next;
 
   // 回合结束：整手弃掉，重新发一手「必定有反应」的牌
+  const extraCards = next.phase === 'resolving' && next.lastResult?.effects.includes('draw') ? 1 : 0;
   next = dealHand({
     ...next,
     hand: [],
     discard: [...next.discard, ...next.hand],
     selected: [],
-  });
+  }, extraCards);
   next = {
     ...next,
     turn: next.turn + 1,
@@ -952,7 +945,7 @@ export function endTurn(s: BattleState): BattleState {
   };
   if (next.turn > next.maxTurns) {
     next = { ...next, phase: 'lose' };
-    next = pushLog(next, 'warn', '回合耗尽——试剂用完了。');
+    next = pushLog(next, 'warn', '已达到回合上限，挑战失败。');
   }
   return ensurePlayable(next);
 }
@@ -971,7 +964,7 @@ export function resolveMisfire(s: BattleState): BattleState {
 /** 平衡关的选择题：答对给 1 点能量，答错不给 */
 export function applyQuizResult(s: BattleState, correct: boolean): BattleState {
   if (!correct) {
-    return pushLog(s, 'warn', '平衡移动判断错了——这一击没有额外能量。');
+    return pushLog(s, 'warn', '平衡移动判断有误，未获得额外能量。');
   }
   return pushLog({ ...s, energy: s.energy + 1 }, 'effect', '判断正确，获得 1 点能量。');
 }

@@ -7,6 +7,7 @@ import {
   chainView,
   confirmBalance,
   createBattle,
+  EFFECT_TEXT,
   enemyResistOf,
   enemyWeaknessOf,
   resolveMisfire,
@@ -24,6 +25,7 @@ import { formatFormula } from '../engine/formula.js';
 import { conditionText, equationText } from '../engine/equation';
 import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
 import BalancePad from './BalancePad';
+import BattleLog from './BattleLog';
 import ReactionConditions from './ReactionConditions';
 import { EnemySprite, PlayerSprite, CardIcon } from './Sprite';
 import { CombatEffect, enemyCombatLook, reactionCombatLook, PLAYER_HIT_EFFECT } from './CombatEffect';
@@ -51,7 +53,7 @@ const verdictText = (accuracy: string): string =>
       ? '配平正确'
       : accuracy === 'wrong'
         ? '配平有误'
-        : '跳过了配平';
+        : '跳过配平';
 
 const verdictClass = (accuracy: string): string =>
   accuracy === 'none' || accuracy === 'perfect' || accuracy === 'correct'
@@ -75,6 +77,7 @@ interface Props {
 export default function BattleScreen({ level, line, onExit, onCleared, onNext, audioControl }: Props) {
   const [state, setState] = useState<BattleState>(() => createBattle(level));
   const [hintOpen, setHintOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const previousBattle = useRef(state);
   const playerMotion = useRef<HTMLDivElement>(null);
   const enemyMotion = useRef<HTMLDivElement>(null);
@@ -198,6 +201,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
   const restart = () => {
     tipShown.current = false;
     setChainTip(false);
+    setLogOpen(false);
     setQuizOpen(false);
     setQuizPicked(null);
     setCounter(null);
@@ -281,8 +285,8 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             </span>
           )}
           {gate.required && (
-            <span className={`gate-pill ${gate.satisfied ? 'ok' : 'todo'}`}>
-              {gate.satisfied ? '✓ 收尾条件已达' : '收尾需：完美配平 ×1 或 强化 ×1'}
+            <span className={`gate-pill ${gate.satisfied ? 'ok' : 'todo'}`} title="本关至少完成一次完美配平或使用一次强化出招，方可通关。">
+              {gate.satisfied ? '✓ 通关限定条件已满足' : '通关限定条件：完美配平或强化 ×1'}
             </span>
           )}
           <span className="turn-pill">
@@ -340,16 +344,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             </SoundButton>
           </div>
 
-          <div className="panel log-panel">
-            <div className="panel-label">实验记录</div>
-            <div className="log">
-              {state.log.slice(-7).map((entry) => (
-                <div key={entry.id} className={`log-line ${entry.kind}`}>
-                  {entry.text}
-                </div>
-              ))}
-            </div>
-          </div>
+          <BattleLog entries={state.log} onToggle={() => setLogOpen(true)} />
         </aside>
 
         <main className="arena">
@@ -414,8 +409,8 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
                 </div>
                 {chainTip && (
                   <div className="chain-tip" role="status">
-                    这一击没按工序来，伤害减半 —— 跟着链条走
-                    {nextNode ? `，下一步「${nextNode.name}」` : ''}
+                    工序顺序未满足，伤害减半。
+                    {nextNode ? ` 下一步：${nextNode.name}。` : ''}
                   </div>
                 )}
               </div>
@@ -427,15 +422,21 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
               <div className="phase-shift-title">
                 第 {state.bossIndex + 1} / {phaseTotal} 阶段 · {bossPhase.name}
               </div>
-              <div className="phase-shift-sub">回复 30 HP · 能量回满 · 护盾清零 · 工序重置</div>
+              <div className="phase-shift-sub">最多回复 30 点生命 · 能量回满 · 护盾清零 · 工序重置</div>
             </div>
           )}
         </main>
 
         <aside className="side right">
           <div className="panel guide-panel">
-            <div className="panel-label">战术提示</div>
-            <p className="guide-text">{level.guide}</p>
+            <div className="guide-heading"><span aria-hidden="true" />战术提示</div>
+            {weaknessTags.length > 0 && (
+              <div className="guide-priority"><span>优先使用 · 伤害 ×2</span><strong>{weaknessTags.join('、')}</strong></div>
+            )}
+            {resistTags.length > 0 && (
+              <div className="guide-resist"><span>谨慎使用 · 伤害 ×0.5</span><strong>{resistTags.join('、')}</strong></div>
+            )}
+            <p className="guide-text">{bossPhase?.intro ?? level.guide}</p>
           </div>
           <div className="panel book-panel">
             <div className="panel-label">教材出处</div>
@@ -482,10 +483,10 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
         <div className="action-panel">
           <div className="action-hint">
             {state.selected.length === 0
-              ? '选择参与反应的物质，判断它们能否反应'
+              ? '选择参与反应的试剂，每种只需选择一张。'
               : state.selected.length === 1
-                ? '可以添加其他反应物。若反应物只有一种，可直接出招。'
-                : `已选 ${state.selected.length} 种 · 能反应就命中，不能反应浪费一回合`}
+                ? '已选 1 种试剂，可添加其他反应物或直接出招。'
+                : `已选 ${state.selected.length} 种试剂，请确认组合后出招。`}
           </div>
           <SoundButton
             sound="hint"
@@ -501,7 +502,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             disabled={state.selected.length === 0 || state.phase !== 'select'}
             onClick={() => setState((s) => submitSelection(s))}
           >
-            出 招
+            出招
           </SoundButton>
         </div>
       </div>
@@ -523,7 +524,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
           <div className="hint-card" onClick={(e) => e.stopPropagation()}>
             <div className="hint-head">
               <div>
-                <div className="hint-title">标准答案 · {level.name}</div>
+                <div className="hint-title">反应参考 · {level.name}</div>
                 <div className="hint-sub">
                   弱点：{level.enemy.weakness.join(' / ')}　|　{level.textbook}
                 </div>
@@ -534,7 +535,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             </div>
             <div className="hint-list">
               {solutions.length === 0 && (
-                <div className="hint-empty">这一关没有内置答案，先按弱点类型试组合。</div>
+                <div className="hint-empty">请根据当前敌方弱点选择反应类型。</div>
               )}
               {solutions.map(({ id, reaction }) => (
                 <div className="hint-item" key={id}>
@@ -547,7 +548,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
                 </div>
               ))}
             </div>
-            <div className="hint-foot">先自己试试；卡住再看。答案不唯一，命中弱点的组合都算。</div>
+            <div className="hint-foot">本关收录的典型反应可供参考，其他有效组合也能出招。</div>
           </div>
         </div>
       )}
@@ -574,6 +575,18 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
                 </span>
               )}
             </div>
+            {(state.lastResult.effects.length > 0 || state.lastResult.boosted || state.lastResult.comboBonus > 0) && (
+              <div className="solution-effects" role="status">
+                <span className="solution-effects-label">附加效果</span>
+                {state.lastResult.effects.map((effect) => (
+                  <span className={`solution-effect effect-${effect}`} key={effect}>
+                    <span aria-hidden="true">✦</span>{EFFECT_TEXT[effect]}
+                  </span>
+                ))}
+                {state.lastResult.boosted && <span className="solution-effect">强化伤害 +25%</span>}
+                {state.lastResult.comboBonus > 0 && <span className="solution-effect">连锁伤害 +{Math.round(state.lastResult.comboBonus * 100)}%</span>}
+              </div>
+            )}
             <div className="solution-eq">{equationText(state.lastResult.reaction)}</div>
             <div className="solution-tags">
               <span className="tag">{state.lastResult.reaction.type}</span>
@@ -598,7 +611,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
               className="btn-primary"
               onClick={closeSolution}
             >
-              记住了 · 继续
+              继续
             </SoundButton>
           </div>
         </div>
@@ -658,13 +671,13 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
             </div>
             <div className="misfire-pair">{state.misfire.names.join(' + ')}</div>
             <p className="misfire-text">
-              这组试剂没有匹配到游戏支持的反应，本回合出招失败。
+              当前试剂组合未匹配到已收录的反应，本回合无法造成伤害。
             </p>
             <p className="misfire-hint">
               {state.misfire.suggestion}
             </p>
             <SoundButton className="btn-primary" onClick={() => setState((s) => resolveMisfire(s))}>
-              知道了 · 继续
+              继续
             </SoundButton>
           </div>
         </div>
@@ -680,16 +693,16 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
                   <CombatEffect look={PLAYER_HIT_EFFECT} className="reaction-hit-fx" />
                 </div>
               )}
-              <div className="result-title">{state.phase === 'win' ? '实验成功' : '实验失败'}</div>
+              <div className="result-title">{state.phase === 'win' ? '通关成功' : '挑战失败'}</div>
             </div>
             <div className="result-sub">
               {state.phase === 'win'
                 ? state.level.phases
-                  ? `${state.level.enemy.name} 的三道形态全部瓦解。`
-                  : `${state.level.enemy.name} 被你彻底分解。`
+                  ? `已击败 ${state.level.enemy.name} 的全部阶段。`
+                  : `已击败 ${state.level.enemy.name}。`
                 : state.playerHp <= 0
-                  ? '你被反噬了。调整一下试剂搭配再试。'
-                  : '回合耗尽——试剂不够用了。'}
+                  ? '生命值耗尽，可以调整策略后再次挑战。'
+                  : '已达到回合上限，可以调整策略后再次挑战。'}
             </div>
             <div className="result-stats">
               <div>
@@ -721,7 +734,15 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
               <SoundButton sound="back" className="btn-ghost" onClick={onExit}>
                 返回关卡
               </SoundButton>
+              <SoundButton className="btn-ghost" onClick={() => setLogOpen(true)}>实验记录</SoundButton>
             </div>
+          </div>
+        </div>
+      )}
+      {logOpen && (
+        <div className="overlay log-overlay" onClick={() => setLogOpen(false)}>
+          <div className="log-dialog" role="dialog" aria-label="完整实验记录" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+            <BattleLog entries={state.log} expanded onToggle={() => setLogOpen(false)} />
           </div>
         </div>
       )}

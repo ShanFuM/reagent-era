@@ -174,6 +174,8 @@ const textbookCases = [
   { ids: ['Br2', 'H2O'], equation: 'Br₂ + H₂O ⇌ HBr + HBrO' },
   { ids: ['NO2', 'O2', 'H2O'], equation: '4NO₂ + O₂ + 2H₂O = 4HNO₃' },
   { ids: ['Al', 'NaOH'], equation: '2Al + 2NaOH + 6H₂O = 2Na[Al(OH)₄] + 3H₂↑' },
+  { ids: ['Na2S', 'O2'], equation: 'Na₂S + 2O₂ = Na₂SO₄' },
+  { ids: ['Na2S', 'O2', 'H2O'], equation: 'Na₂S + 2O₂ = Na₂SO₄' },
 ];
 for (const { ids, equation } of textbookCases) {
   const hit = lookupReaction(ids);
