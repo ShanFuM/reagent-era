@@ -98,7 +98,7 @@ export default function BalancePad({ reaction, timeLimit, combo, implicitWater, 
             <div>
               <div className="pad-title">配平</div>
               <div className="pad-sub">
-                {reaction.type} · {conditionText(reaction)} · 把系数调到最简整数比
+                {reaction.type} · {conditionText(reaction)} · 将系数调整为最简整数比
               </div>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function BalancePad({ reaction, timeLimit, combo, implicitWater, 
           <div className="pad-phenomenon">现象 · {reaction.phenomenon}</div>
           <ReactionConditions reaction={reaction} />
           {reaction.trap && <div className="pad-trap">⚠ {reaction.trap}</div>}
-          {combo > 0 && <span className="pad-combo">连击 ×{combo}</span>}
+          {combo > 0 && <span className="pad-combo">连锁 ×{combo}</span>}
         </div>
 
         <div className="pad-actions">

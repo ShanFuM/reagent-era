@@ -43,6 +43,25 @@ assert.equal(won.stats.turns, 1);
 const misfire = submitSelection({ ...testBattle, hand: [...testHand, 'H2O'], selected: [0, 1, 2] });
 assert.match(misfire.misfire?.suggestion ?? '', /铁.*盐酸/);
 assert.equal(resolveMisfire(misfire).stats.turns, 1);
+// 附加效果以实际结算为准，记录可完整保存至关卡结束。
+const shieldInput = { ...createBattle(testLevel), hand: ['AgNO3', 'HCl'], selected: [0, 1] };
+const shieldResult = skipBalance(submitSelection(shieldInput));
+assert.equal(shieldResult.shield, 12);
+assert.deepEqual(shieldResult.lastResult?.effects, ['shield']);
+assert(shieldResult.log.some((entry) => entry.text.includes('获得 12 点护盾')));
+let history = createBattle(testLevel);
+for (let i = 0; i < 60; i++) {
+  history = { ...history, hintsLeft: 1 };
+  history = useHint(history);
+}
+assert(history.log.length > 60);
+assert.equal(history.log[0].id, 1);
+assert(history.log.every((entry) => entry.turn === 1));
+const decompositionInput = { ...createBattle(testLevel), hand: ['H2O2'], selected: [0], enemyHp: 500 };
+const decomposition = skipBalance(submitSelection(decompositionInput));
+assert(decomposition.lastResult?.effects.includes('draw'));
+const afterDecomposition = advance(decomposition);
+assert(afterDecomposition.hand.length >= 5, '分解增益需要在下一回合实际增加手牌');
 const bossLevel = LEVELS.find((level) => level.id === 12)!;
 const bossOpening = createBattle(bossLevel);
 const firstStep = bossLevel.phases?.[0].required?.[0];

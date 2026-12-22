@@ -20029,5 +20029,45 @@
       "FeS",
       "S"
     ]
+  },
+  "r542": {
+    "levels": [
+      204
+    ],
+    "reactants": [
+      [
+        "Na2S",
+        1
+      ],
+      [
+        "O2",
+        2
+      ]
+    ],
+    "products": [
+      [
+        "Na2SO4",
+        1
+      ]
+    ],
+    "cardAliases": [
+      [
+        "Na2S",
+        "O2",
+        "H2O"
+      ]
+    ],
+    "type": "氧化还原",
+    "condition": "催化",
+    "conditionDetail": "水溶液，足量氧气并充分氧化",
+    "phenomenon": "硫化物逐渐氧化为硫酸盐，无特征性可见现象",
+    "otherConditions": [
+      {
+        "condition": "水相氧化初期或氧化不充分",
+        "outcome": "可能生成 Na₂S₂O₃、Na₂SO₃。本题按完全氧化生成 Na₂SO₄ 的总反应配平。"
+      }
+    ],
+    "textbook": "高中化学氧化还原反应规律拓展（硫化物氧化）",
+    "stars": 2
   }
 }
