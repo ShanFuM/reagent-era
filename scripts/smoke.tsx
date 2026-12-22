@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import TitleScreen from '../src/ui/TitleScreen';
 import LevelSelect from '../src/ui/LevelSelect';
 import BattleScreen from '../src/ui/BattleScreen';
+import { EnemyCounter, enemyAttackProfile } from '../src/ui/EnemyCounter';
 import { GRADE_LINES, LEVELS, levelsOfLine, nextLevelInLine } from '../src/engine/data';
 
 const noop = () => undefined;
@@ -66,6 +67,7 @@ for (const line of GRADE_LINES) {
   console.log(`${line}线下一关链  OK  ${list[0].order} → ${list[list.length - 1].order}`);
 }
 
+const techniques = new Set<string>();
 for (const level of LEVELS) {
   const line = level.lines.includes('高三') ? '高三' : level.lines[0];
   html = renderToString(
@@ -76,6 +78,19 @@ for (const level of LEVELS) {
     process.exit(1);
   }
   console.log(`第 ${String(level.id).padStart(2)} 关   OK  ${html.length} 字符`);
+  const phases = level.phases?.length || 1;
+  for (let phase = 0; phase < phases; phase++) {
+    const profile = enemyAttackProfile(level.id, phase);
+    assert(!techniques.has(profile.technique), `敌方攻击主题重复：${profile.technique}`);
+    techniques.add(profile.technique);
+    const counter = renderToString(<EnemyCounter level={level} event={{ key: 1, profile, guarded: false,
+      source: { x: 790, y: 265, width: 310, height: 242 }, target: { x: 90, y: 105, width: 112, height: 144 } }}/>);
+    assert.match(counter, new RegExp(`data-technique="${profile.technique}"`));
+    assert.doesNotMatch(counter, /flight-trail/);
+  }
 }
+assert.equal(enemyAttackProfile(7, 0).motion, 'shield');
+assert.equal(enemyAttackProfile(7, 0).delivery, 'melee');
+console.log(`✓ ${techniques.size} 个独立敌方反击主题`);
 
 console.log('\n✓ 全部界面渲染通过');
