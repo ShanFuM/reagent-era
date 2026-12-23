@@ -5928,6 +5928,12 @@
     "type": "氧化还原",
     "condition": "常温",
     "conditionDetail": "稀盐酸酸化，有氧",
+    "otherConditions": [
+      {
+        "condition": "未额外加酸的氯化亚铁水溶液接触空气",
+        "outcome": "氧化伴随水解，可生成 FeCl₃ 和 Fe(OH)₃ 沉淀，按对应的水相氧化方程式配平。"
+      }
+    ],
     "trap": "保存亚铁盐溶液时，可用铁单质帮助减少 Fe³⁺ 的积累。",
     "phenomenon": "酸性溶液中 Fe²⁺ 被氧化为 Fe³⁺。",
     "textbook": "人教版高中化学 必修第一册 第三章 第一节 铁盐和亚铁盐",
@@ -20068,6 +20074,29 @@
       }
     ],
     "textbook": "高中化学氧化还原反应规律拓展（硫化物氧化）",
+    "stars": 2
+  },
+  "r543": {
+    "levels": [7],
+    "reactants": [["FeCl2", 12], ["O2", 3], ["H2O", 6]],
+    "products": [["FeCl3", 8], ["Fe(OH)3", 4]],
+    "cardAliases": [["FeCl2", "O2"]],
+    "type": "氧化还原",
+    "condition": "常温",
+    "conditionDetail": "未额外加酸的氯化亚铁水溶液，接触氧气，氧化伴随水解",
+    "phenomenon": "浅绿色溶液逐渐变黄，可出现红褐色沉淀",
+    "precipitate": ["Fe(OH)3"],
+    "otherConditions": [
+      {
+        "condition": "稀盐酸酸化",
+        "outcome": "4FeCl₂ + O₂ + 4HCl = 4FeCl₃ + 2H₂O。酸性抑制 Fe³⁺ 水解。"
+      },
+      {
+        "condition": "碱性水溶液",
+        "outcome": "Fe²⁺ 先生成 Fe(OH)₂，随后被氧气氧化，可形成 Fe(OH)₃。实际产物受 pH 和氧化程度影响。"
+      }
+    ],
+    "textbook": "高中化学必修第一册 铁盐和亚铁盐、氧化还原反应规律拓展",
     "stars": 2
   }
 }

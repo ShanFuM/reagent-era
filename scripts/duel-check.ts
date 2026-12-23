@@ -33,6 +33,11 @@ assert.deepEqual(sulfide.reaction.products, [['Na2SO4', 1]]);
 assert(isBalanced(sulfide.reaction, [1, 2, 1]));
 assert(sulfide.reaction.otherConditions?.some(({ outcome }) => outcome.includes('Na₂S₂O₃')));
 assert.equal(duelReaction(['H2O', 'O2', 'Na2S'])?.id, sulfide.id);
+const ferrousOxidation = duelReaction(['O2', 'FeCl2']);
+assert.equal(ferrousOxidation?.id, 'r543');
+assert(isBalanced(ferrousOxidation!.reaction, [12, 3, 6, 8, 4]));
+assert.equal(duelReaction(['FeCl2', 'O2', 'H2O'])?.id, 'r543');
+assert.equal(duelReaction(['FeCl2', 'O2', 'HCl'])?.id, 'r161');
 for (const cards of [['FeCl3','Zn'], ['CuSO4','KI'], ['NaHCO3','KOH'], ['HNO3','Na2SO3'], ['AlCl3','Na2SO3'], ['CaO','NH4Cl'], ['Na[Al(OH)4]','HCl'], ['C2H5OH','CuO'], ['AgCl'], ['NH3','AlCl3','H2O']]) {
   assert(duelReaction(cards), `缺少教材规律反应 ${cards.join('+')}`);
 }

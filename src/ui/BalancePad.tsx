@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Reaction } from '../engine/data';
 import { formatFormula } from '../engine/formula.js';
-import { conditionText, equationOperator, productMark } from '../engine/equation';
-import ReactionConditions from './ReactionConditions';
+import { equationOperator, productMark } from '../engine/equation';
+import ReactionConditions, { ReactionConditionLabel } from './ReactionConditions';
 import { PlayerSprite } from './Sprite';
 import { CHARGE_EFFECT, CombatEffect } from './CombatEffect';
 import { sfx } from '../audio/sound';
@@ -98,13 +98,14 @@ export default function BalancePad({ reaction, timeLimit, combo, implicitWater, 
             <div>
               <div className="pad-title">配平</div>
               <div className="pad-sub">
-                {reaction.type} · {conditionText(reaction)} · 将系数调整为最简整数比
+                {reaction.type} · 将系数调整为最简整数比
               </div>
             </div>
           </div>
           <BalanceCountdown deadline={deadline} duration={duration} />
         </div>
 
+        <ReactionConditionLabel reaction={reaction} />
         <div className="equation">
           {reaction.reactants.map(([id], i) => (
             <span className="eq-term" key={`l${id}`}>
