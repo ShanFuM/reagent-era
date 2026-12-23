@@ -22,11 +22,11 @@ import type { BattleState } from '../engine/battle';
 import { isBossLevel, nextLevelInLine, solutionReactions, substance } from '../engine/data';
 import type { GradeLine, Level } from '../engine/data';
 import { formatFormula } from '../engine/formula.js';
-import { conditionText, equationText } from '../engine/equation';
+import { equationText } from '../engine/equation';
 import { playAttackSound, setMusicFocus, setMusicScene, sfx } from '../audio/sound';
 import BalancePad from './BalancePad';
 import BattleLog from './BattleLog';
-import ReactionConditions from './ReactionConditions';
+import ReactionConditions, { ReactionConditionLabel } from './ReactionConditions';
 import { EnemySprite, PlayerSprite, CardIcon } from './Sprite';
 import { CombatEffect, reactionCombatLook, PLAYER_HIT_EFFECT } from './CombatEffect';
 import { CombatFlight } from './CombatFlight';
@@ -555,9 +555,10 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
               )}
               {solutions.map(({ id, reaction }) => (
                 <div className="hint-item" key={id}>
+                  <ReactionConditionLabel reaction={reaction} showType />
                   <div className="hint-eq">{equationText(reaction)}</div>
                   <div className="hint-meta">
-                    {reaction.type} · {conditionText(reaction)} · {reaction.phenomenon}
+                    {reaction.phenomenon}
                   </div>
                   {reaction.textbook && <div className="hint-meta">教材 · {reaction.textbook}</div>}
                   <ReactionConditions reaction={reaction} />
@@ -603,11 +604,8 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
                 {state.lastResult.comboBonus > 0 && <span className="solution-effect">连锁伤害 +{Math.round(state.lastResult.comboBonus * 100)}%</span>}
               </div>
             )}
+            <ReactionConditionLabel reaction={state.lastResult.reaction} showType />
             <div className="solution-eq">{equationText(state.lastResult.reaction)}</div>
-            <div className="solution-tags">
-              <span className="tag">{state.lastResult.reaction.type}</span>
-              <span className="tag">{conditionText(state.lastResult.reaction)}</span>
-            </div>
             <div className="solution-phen">
               现象 · {state.lastResult.reaction.phenomenon}
             </div>
@@ -637,6 +635,7 @@ export default function BattleScreen({ level, line, onExit, onCleared, onNext, a
         <div className="overlay">
           <div className="quiz">
             <div className="quiz-title">平衡移动</div>
+            <ReactionConditionLabel reaction={state.lastResult.reaction} />
             <div className="quiz-eq">{equationText(state.lastResult.reaction)}</div>
             <div className="quiz-question">{state.lastResult.reaction.quiz.question}</div>
             <div className="quiz-options">

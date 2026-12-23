@@ -1,10 +1,11 @@
 import { REACTIONS } from '../engine/data';
-import { conditionText, equationText } from '../engine/equation';
+import { equationText } from '../engine/equation';
 import { CHEMISTS } from '../pvp/chemists';
 import type { RoomView } from '../pvp/protocol';
 import { attackImpact, MAX_HP, MAX_ROUNDS, otherSeat } from '../pvp/rules';
 import type { Attack, SeatIndex } from '../pvp/rules';
 import SoundButton from './SoundButton';
+import { ReactionConditionLabel } from './ReactionConditions';
 
 export const attackLabels = { balanced: '配平正确', wrong: '配平有误', skipped: '基础伤害', passed: '本回合未出招' };
 
@@ -19,8 +20,9 @@ function finishReason(room: RoomView) {
 function RecordedAttack({ attack }: { attack: Attack }) {
   const reaction = attack.reactionId ? REACTIONS[attack.reactionId] : undefined;
   return <div>
+    {reaction && <ReactionConditionLabel reaction={reaction} />}
     <strong>{reaction ? equationText(reaction) : '—'}</strong>
-    <small>{attackLabels[attack.accuracy]}{reaction && ` · ${conditionText(reaction)}`}{attack.difficulty && ` · ${attack.difficulty}`}
+    <small>{attackLabels[attack.accuracy]}{attack.difficulty && ` · ${attack.difficulty}`}
       {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}
       {attack.blessing && <span> · {attack.blessing}{attack.blessingDamage ? ` +${attack.blessingDamage} 伤害` : ''}</span>}</small>
   </div>;

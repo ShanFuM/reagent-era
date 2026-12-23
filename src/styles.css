@@ -1440,6 +1440,28 @@ button:focus-visible {
   color: var(--dim);
 }
 
+.reaction-condition-label {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  padding: 9px 15px;
+  border: 1px solid #b69565;
+  border-radius: 8px;
+  background: #453827;
+  color: #ffe4b3;
+  text-align: center;
+  line-height: 1.45;
+}
+.reaction-condition-label > span { font-size: 15px; color: #e4b77c; font-weight: 700; }
+.reaction-condition-label > strong { font-family: inherit; font-size: 19px; font-weight: 750; }
+.reaction-condition-label > small { color: #d9c8ad; font-size: 14px; }
+.pad > .reaction-condition-label { margin-bottom: 10px; }
+.hint-item .reaction-condition-label { justify-content: flex-start; padding: 6px 10px; }
+.hint-item .reaction-condition-label > strong { font-size: 16px; }
+
 .reaction-conditions {
   width: 100%;
   padding: 10px 14px;
@@ -1813,11 +1835,6 @@ button:focus-visible {
   color: #f0ede6;
   padding: 6px 0 2px;
   letter-spacing: 0.5px;
-}
-
-.solution-tags {
-  display: flex;
-  gap: 8px;
 }
 
 .solution-phen {

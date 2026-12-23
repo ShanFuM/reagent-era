@@ -24,6 +24,10 @@ import type { BattleState } from '../src/engine/battle';
 // 走玩家实际出招入口，覆盖「能配平但未约分」和最后一击的校对卡。
 const testLevel = LEVELS.find((level) => level.id === 3)!;
 const testHand = ['Fe', 'HCl'];
+const ferrousBattle = submitSelection({ ...createBattle(LEVELS.find(level => level.id === 7)!), hand: ['O2', 'FeCl2'], selected: [0, 1] });
+assert.equal(ferrousBattle.phase, 'balance');
+assert.equal(ferrousBattle.pendingKey, 'r543');
+assert.equal(confirmBalance(ferrousBattle, [12, 3, 6, 8, 4], true).lastResult?.accuracy, 'perfect');
 const testBattle = { ...createBattle(testLevel), hand: testHand, enemyHp: 1 };
 const selected = testHand.reduce((state, _, i) => toggleCard(state, i), testBattle);
 const balance = submitSelection(selected);

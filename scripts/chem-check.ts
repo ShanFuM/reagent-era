@@ -176,6 +176,8 @@ const textbookCases = [
   { ids: ['Al', 'NaOH'], equation: '2Al + 2NaOH + 6H₂O = 2Na[Al(OH)₄] + 3H₂↑' },
   { ids: ['Na2S', 'O2'], equation: 'Na₂S + 2O₂ = Na₂SO₄' },
   { ids: ['Na2S', 'O2', 'H2O'], equation: 'Na₂S + 2O₂ = Na₂SO₄' },
+  { ids: ['FeCl2', 'O2'], equation: '12FeCl₂ + 3O₂ + 6H₂O = 8FeCl₃ + 4Fe(OH)₃↓' },
+  { ids: ['O2', 'FeCl2', 'H2O'], equation: '12FeCl₂ + 3O₂ + 6H₂O = 8FeCl₃ + 4Fe(OH)₃↓' },
 ];
 for (const { ids, equation } of textbookCases) {
   const hit = lookupReaction(ids);
