@@ -17,7 +17,7 @@ import { InheritorSprite, ResearchCast } from './DuelInheritor';
 import { DuelAttackEffect } from './DuelAttackEffect';
 import { CAST_DURATION_MS, CAST_IMPACT_MS, CAST_RELEASE_MS, CAST_STAGGER_MS } from './duelTiming';
 import DuelResult, { attackLabels } from './DuelResult';
-import ReactionConditions, { ReactionConditionLabel } from './ReactionConditions';
+import ReactionConditions, { ReactionConditionLabel, ReactionTypeLabel } from './ReactionConditions';
 import SoundButton from './SoundButton';
 import portraitAtlas from '../assets/chemists/chemist-atlas.webp';
 import inheritorAtlas from '../assets/chemists/inheritor-atlas.webp';
@@ -81,7 +81,7 @@ function Balance({ reaction, enabled, deadline, offset, difficultyDamage, blessi
   return <div className="duel-overlay">
     <section className="duel-dialog" aria-label="限时配平">
       <div className="duel-dialog-heading"><h2>限时配平</h2><Countdown deadline={deadline} offset={offset} /></div>
-      <p>{reaction.type} · 将系数调为最简整数比</p>
+      <p>将系数调为最简整数比</p>
       {difficultyDamage ? <div className="duel-damage-preview">
         <span>{profile.difficulty}反应</span><span>基础伤害 <b>{profile.base}</b></span>
         <span>正确配平 <b>+{profile.bonus}</b></span><span>合计 <b>{profile.base + profile.bonus}</b></span>
@@ -103,6 +103,7 @@ function Balance({ reaction, enabled, deadline, offset, difficultyDamage, blessi
           <span>{formatFormula(id)}{i >= left && productMark(reaction, id)}</span>
         </div>)}
       </div>
+      <div className="duel-reaction-type"><ReactionTypeLabel reaction={reaction} /></div>
       {reaction.reactants.some(([id]) => id === 'H2O') && reaction.cardAliases?.some(cards => !cards.includes('H2O')) && (
         <p>水溶液中的水可省选试剂牌，配平时仍须计入。</p>
       )}
@@ -172,7 +173,7 @@ function AttackCard({ label, attack, opposing, chemist }: { label: string; attac
     <div className="duel-report-head"><span>{label}</span><strong>{attackLabels[attack.accuracy]}</strong></div>
     {reaction && <ReactionConditionLabel reaction={reaction} />}
     <div className="duel-report-formula">{reaction ? equationText(reaction) : '—'}</div>
-    {reaction && <small className="duel-report-condition">{attack.difficulty && `${attack.difficulty}`}
+    {reaction && <small className="duel-report-condition"><ReactionTypeLabel reaction={reaction} />{attack.difficulty && ` · ${attack.difficulty}`}
       {Boolean(attack.balanceBonus) && <span className="duel-balance-bonus"> · 配平 +{attack.balanceBonus}</span>}</small>}
     <p><b>{dealt}</b> 伤害 {blocked > 0 && `· 格挡 ${blocked} `}
       {attack.healing > 0 && `· 回复 ${attack.healing} `}{attack.pierce > 0 && `· 穿透 ${attack.pierce}`}</p>

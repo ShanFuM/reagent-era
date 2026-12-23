@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Reaction } from '../engine/data';
 import { formatFormula } from '../engine/formula.js';
 import { equationOperator, productMark } from '../engine/equation';
-import ReactionConditions, { ReactionConditionLabel } from './ReactionConditions';
+import ReactionConditions, { ReactionConditionLabel, ReactionTypeLabel } from './ReactionConditions';
 import { PlayerSprite } from './Sprite';
 import { CHARGE_EFFECT, CombatEffect } from './CombatEffect';
 import { sfx } from '../audio/sound';
@@ -98,7 +98,7 @@ export default function BalancePad({ reaction, timeLimit, combo, implicitWater, 
             <div>
               <div className="pad-title">配平</div>
               <div className="pad-sub">
-                {reaction.type} · 将系数调整为最简整数比
+                将系数调整为最简整数比
               </div>
             </div>
           </div>
@@ -145,6 +145,7 @@ export default function BalancePad({ reaction, timeLimit, combo, implicitWater, 
         </div>
 
         <div className="pad-note">
+          <ReactionTypeLabel reaction={reaction} />
           {implicitWater && <div className="pad-sub">水溶液中的 H₂O 参与反应，需要计入配平。</div>}
           <div className="pad-phenomenon">现象 · {reaction.phenomenon}</div>
           <ReactionConditions reaction={reaction} />

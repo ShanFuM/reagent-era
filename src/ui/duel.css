@@ -279,6 +279,7 @@
 .duel-report .reaction-condition-label > strong, .duel-review-row .reaction-condition-label > strong { font-family: inherit; font-size: 15px; line-height: 1.4; font-weight: 700; color: #ffe4b3; }
 .duel-report .reaction-condition-label > span, .duel-review-row .reaction-condition-label > span { font-size: 14px; }
 .duel-report-condition { display: block; color: #bdb4a4; font-size: 16px; }
+.duel-reaction-type { margin-top: 9px; }
 .duel-balance-bonus { color: #d6e9a2; font-weight: 700; }
 .duel-report p b { font: 750 29px var(--formula); color: #ffd3ad; }
 
