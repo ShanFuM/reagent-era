@@ -8,9 +8,14 @@ import TitleScreen from '../src/ui/TitleScreen';
 import LevelSelect from '../src/ui/LevelSelect';
 import BattleScreen from '../src/ui/BattleScreen';
 import { EnemyCounter, enemyAttackProfile } from '../src/ui/EnemyCounter';
-import { GRADE_LINES, LEVELS, levelsOfLine, nextLevelInLine } from '../src/engine/data';
+import { ReactionConditionLabel, ReactionTypeLabel } from '../src/ui/ReactionConditions';
+import { GRADE_LINES, LEVELS, levelsOfLine, nextLevelInLine, REACTIONS } from '../src/engine/data';
 
 const noop = () => undefined;
+const ordinaryReaction = Object.values(REACTIONS).find(r => r.condition === '常温' && !r.conditionDetail)!;
+assert.equal(renderToString(<ReactionConditionLabel reaction={ordinaryReaction} />), '');
+assert.match(renderToString(<ReactionConditionLabel reaction={REACTIONS.r543} />), /氯化亚铁水溶液，未另加酸/);
+assert.match(renderToString(<ReactionTypeLabel reaction={REACTIONS.r543} />), /氧化还原/);
 
 let html = renderToString(<TitleScreen onStart={noop} />);
 assert.match(html, /开始实验<\/button><\/div><div class="title-formula">2H₂ \+ O₂ → 2H₂O<\/div>/);

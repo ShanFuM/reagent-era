@@ -887,7 +887,7 @@
     "stars": 3,
     "otherConditions": [
       {
-        "condition": "改用水、按教材沸水条件",
+        "condition": "FeCl₃ 饱和溶液滴入沸水",
         "outcome": "可形成 Fe(OH)₃ 胶体。常温下配成溶液时只发生部分水解。"
       }
     ]
@@ -5930,7 +5930,7 @@
     "conditionDetail": "稀盐酸酸化，有氧",
     "otherConditions": [
       {
-        "condition": "未额外加酸的氯化亚铁水溶液接触空气",
+        "condition": "氯化亚铁溶液接触空气（未另加酸）",
         "outcome": "氧化伴随水解，可生成 FeCl₃ 和 Fe(OH)₃ 沉淀，按对应的水相氧化方程式配平。"
       }
     ],
@@ -20083,7 +20083,7 @@
     "cardAliases": [["FeCl2", "O2"]],
     "type": "氧化还原",
     "condition": "常温",
-    "conditionDetail": "未额外加酸的氯化亚铁水溶液，接触氧气，氧化伴随水解",
+    "conditionDetail": "氯化亚铁水溶液，未另加酸",
     "phenomenon": "浅绿色溶液逐渐变黄，可出现红褐色沉淀",
     "precipitate": ["Fe(OH)3"],
     "otherConditions": [

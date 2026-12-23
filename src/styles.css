@@ -1457,7 +1457,9 @@ button:focus-visible {
 }
 .reaction-condition-label > span { font-size: 15px; color: #e4b77c; font-weight: 700; }
 .reaction-condition-label > strong { font-family: inherit; font-size: 19px; font-weight: 750; }
-.reaction-condition-label > small { color: #d9c8ad; font-size: 14px; }
+.reaction-type-label { display: inline-flex; align-self: flex-start; font-size: var(--small); }
+.solution > .reaction-type-label { align-self: center; }
+.hint-meta .reaction-type-label { margin-right: 7px; }
 .pad > .reaction-condition-label { margin-bottom: 10px; }
 .hint-item .reaction-condition-label { justify-content: flex-start; padding: 6px 10px; }
 .hint-item .reaction-condition-label > strong { font-size: 16px; }
